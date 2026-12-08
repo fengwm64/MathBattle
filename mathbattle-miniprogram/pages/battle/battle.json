@@ -1,0 +1,12 @@
+{
+  "usingComponents": {
+    "navigation-bar": "/components/navigation-bar/navigation-bar"
+  },
+  "disableScroll": true,
+  "navigationStyle": "custom",
+  "enablePullDownRefresh": false,
+  "disableSwipeBack": true,
+  "navigationBarTitleText": "MathBattle对战",
+  "backgroundTextStyle": "light",
+  "backgroundColor": "#FFFFFF"
+}

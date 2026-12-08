@@ -1,0 +1,41 @@
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# Build outputs
+**/target/
+**/build/
+*.jar
+*.war
+*.ear
+
+# IDE & OS
+**/.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Logs & runtime
+logs/
+*.log
+**/logs/
+
+# Local Spring configs
+**/application-local.yml
+**/application-local.yaml
+
+# Legacy baseline & internal docs (local only; never commit)
+/source/
+/docs/
+/doc/
+
+# Release archives
+*.zip
+*.tar
+*.tar.gz
+
+# Python & notebooks
+**/__pycache__/
+*.pyc
+.ipynb_checkpoints/

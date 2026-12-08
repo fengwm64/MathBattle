@@ -1,0 +1,15 @@
+.git
+.github
+source
+docs
+mathbattle-miniprogram
+.env
+.env.*
+!.env.example
+**/target
+*.log
+.DS_Store
+README.md
+*.zip
+*.tar
+*.tar.gz

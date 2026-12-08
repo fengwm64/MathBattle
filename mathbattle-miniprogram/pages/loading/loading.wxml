@@ -1,0 +1,33 @@
+<!--pages/loading/loading.wxml-->
+<view class="container">
+  <view class="player-section {{showDoorAnimation ? 'slide-up' : ''}}">
+    <view class="player-info">
+      <image class="player-avatar" src="{{player.avatar || '/assets/user-avatar.png'}}" mode="aspectFill"></image>
+      <view class="player-name">{{player.name || '玩家'}}</view>
+    </view>
+    <view class="vs-container">
+      <text class="vs-text">VS</text>
+    </view>
+  </view>
+
+  <view class="opponent-section {{showDoorAnimation ? 'slide-down' : ''}}">
+    <view class="opponent-info">
+      <image class="opponent-avatar" src="{{opponent.avatar || '/assets/opponent-avatar.png'}}" mode="aspectFill"></image>
+      <view class="opponent-name">{{opponent.name}}</view>
+    </view>
+  </view>
+
+  <view class="progress-container" wx:if="{{showProgress}}">
+    <view class="progress-bar">
+      <view class="progress-fill" style="width: {{loadingProgress}}%;"></view>
+    </view>
+    <view class="progress-text">{{statusText}}</view>
+    <button class="cancel-match-btn" wx:if="{{canCancelMatch}}" bindtap="cancelMatch">取消匹配</button>
+  </view>
+
+  <button class="retry-button" wx:if="{{canRetry}}" bindtap="retryLoad">重新加载</button>
+
+  <view class="ready-text {{animationFinished ? 'fade-in' : ''}}" wx:if="{{animationFinished}}">
+    准备就绪!
+  </view>
+</view>

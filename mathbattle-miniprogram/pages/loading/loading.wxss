@@ -1,0 +1,292 @@
+/* 页面容器 */
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  background: linear-gradient(135deg, #43cea2, #185a9d); /* 新的渐变背景：绿色到蓝色 */
+}
+
+/* 标题 */
+.title {
+  font-size: 24px;
+  font-weight: bold;
+  margin-bottom: 20px;
+}
+
+/* 状态文字 */
+.status {
+  font-size: 16px;
+  color: #666;
+  margin-bottom: 20px;
+}
+
+/* 进度条容器 */
+.progress-container {
+  width: 80%; /* 设置容器宽度 */
+  margin-bottom: 10px;
+}
+
+/* 进度条 */
+.progress-bar {
+  width: 100%; /* 进度条宽度填满容器 */
+  height: 10px;
+  background: linear-gradient(135deg, #f0f0f0, #ddd); /* 进度条的渐变背景 */
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+/* 进度条 */
+.progress {
+  height: 100%;
+  background: linear-gradient(135deg, #43cea2, #185a9d); /* 进度条的渐变色 */
+  transition: width 0.3s ease-in-out;
+}
+
+/* 进度文本 */
+.progress-text {
+  font-size: 14px;
+  color: #444;
+  margin-bottom: 20px;
+}
+
+/* 按钮组 */
+.button-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* 通用按钮样式 */
+.start-button,
+.redownload-button {
+  width: 220px;
+  height: 50px;
+  font-size: 16px;
+  font-weight: bold;
+  border-radius: 25px;
+  text-align: center;
+  border: none;
+  transition: all 0.3s ease-in-out;
+  margin-bottom: 15px;
+}
+
+/* 启用状态（渐变色） */
+.start-button.enabled {
+  background: linear-gradient(135deg, #43cea2, #185a9d);
+  color: #fff;
+}
+
+.redownload-button.enabled {
+  background: linear-gradient(135deg, #ff9966, #ff5e62);
+  color: #fff;
+}
+
+/* 禁用状态（灰色） */
+.start-button.disabled,
+.redownload-button.disabled {
+  background: #ccc;
+  color: #999;
+  box-shadow: none;
+}
+
+/* 按钮按下动画 */
+.start-button:active,
+.redownload-button:active {
+  transform: scale(0.95);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* 容器样式 */
+.container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+  background: linear-gradient(to bottom, #2c3e50, #3498db);
+}
+
+/* 玩家部分 */
+.player-section {
+  height: 50vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #3498db, #2c3e50);
+  position: relative;
+  transition: transform 0.8s ease;
+  z-index: 2;
+}
+
+/* 对手部分 */
+.opponent-section {
+  height: 50vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #e74c3c, #c0392b);
+  position: relative;
+  transition: transform 0.8s ease;
+  z-index: 1;
+}
+
+/* 玩家信息样式 */
+.player-info, .opponent-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 头像样式 */
+.player-avatar, .opponent-avatar {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 50%;
+  border: 4rpx solid #fff;
+  box-shadow: 0 0 20rpx rgba(0, 0, 0, 0.3);
+  margin-bottom: 20rpx;
+}
+
+/* 名字样式 */
+.player-name, .opponent-name {
+  font-size: 32rpx;
+  color: #fff;
+  font-weight: bold;
+  text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.5);
+}
+
+/* VS容器 */
+.vs-container {
+  position: absolute;
+  top: calc(50vh - 40rpx);
+  z-index: 10;
+  width: 80rpx;
+  height: 80rpx;
+  background-color: #f39c12;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 20rpx rgba(0, 0, 0, 0.4);
+}
+
+/* VS文本 */
+.vs-text {
+  font-size: 40rpx;
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.5);
+}
+
+/* 进度条容器 */
+.progress-container {
+  position: fixed;
+  bottom: 60rpx;
+  left: 5%;
+  width: 90%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 20;
+}
+
+/* 进度条 */
+.progress-bar {
+  width: 100%;
+  height: 20rpx;
+  background-color: rgba(255, 255, 255, 0.3);
+  border-radius: 10rpx;
+  overflow: hidden;
+  box-shadow: 0 0 10rpx rgba(0, 0, 0, 0.2);
+}
+
+/* 进度填充 */
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(to right, #2ecc71, #27ae60);
+  border-radius: 10rpx;
+  transition: width 0.3s ease;
+}
+
+/* 进度文本 */
+.progress-text {
+  margin-top: 10rpx;
+  font-size: 28rpx;
+  color: #fff;
+  text-shadow: 0 1rpx 2rpx rgba(0, 0, 0, 0.5);
+}
+
+/* 重试按钮 */
+.retry-button {
+  position: fixed;
+  bottom: 120rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, #ff9966, #ff5e62);
+  color: #fff;
+  font-size: 32rpx;
+  padding: 20rpx 60rpx;
+  border-radius: 40rpx;
+  box-shadow: 0 5rpx 15rpx rgba(0, 0, 0, 0.3);
+  border: none;
+  z-index: 20;
+}
+
+/* 准备就绪文本 */
+.ready-text {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 60rpx;
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 0 4rpx 8rpx rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  z-index: 15;
+}
+
+/* 动画类 */
+.slide-up {
+  transform: translateY(-100%);
+}
+
+.slide-down {
+  transform: translateY(100%);
+}
+
+.fade-in {
+  opacity: 1;
+  animation: fadeIn 0.5s forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+.cancel-match-btn {
+  margin-top: 24rpx;
+  padding: 12rpx 40rpx;
+  font-size: 28rpx;
+  color: #ffffff;
+  background: rgba(231, 76, 60, 0.85);
+  border-radius: 36rpx;
+  border: 1rpx solid rgba(255, 255, 255, 0.5);
+  line-height: 1.4;
+}
+

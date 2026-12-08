@@ -1,0 +1,161 @@
+<!--pages/battle/battle.wxml-->
+<view class="battle-container">
+  <view class="dynamic-background"></view>
+
+  <navigation-bar
+    title="{{isPractice ? '练习' : (battleType === 'BOT_PRACTICE' ? 'AI陪练' : '实时排位')}}"
+    back="{{true}}"
+    color="white"
+    background="transparent"
+    bindback="canvasOut"></navigation-bar>
+
+  <!-- 练习模式顶部进度条 -->
+  <view class="fun-progress-container" wx:if="{{isPractice}}">
+    <view class="fun-progress-track" style="width: {{totalQuestions > 0 ? ((currentQuestionIndex) / totalQuestions * 100) : 0}}%"></view>
+    <view class="fun-progress-text">第 {{currentQuestionIndex}}/{{totalQuestions}} 题</view>
+  </view>
+
+  <!-- 实时对战信息栏 -->
+  <view class="battle-info-container" wx:if="{{!isPractice}}">
+    <view class="player-info left">
+      <view class="player-avatar">
+        <image src="{{player.avatar}}" mode="aspectFill" binderror="onAvatarError" data-type="player"></image>
+      </view>
+      <view class="player-name">{{player.name || '玩家'}} <text wx:if="{{comboCount > 1}}" class="combo-tag">{{comboCount}}连击</text></view>
+      <view class="player-progress">
+        <text class="progress-text">{{player.score}}/{{totalQuestions}}</text>
+        <view class="progress-bar">
+          <view class="progress-fill" style="width: {{totalQuestions > 0 ? (player.score / totalQuestions * 100) : 0}}%"></view>
+        </view>
+      </view>
+    </view>
+
+    <view class="battle-vs">VS</view>
+    <view class="battle-intro">{{battleType === 'BOT_PRACTICE' ? 'AI 陪练 · 不计分' : '实时对抗'}}</view>
+
+    <view class="player-info right">
+      <view class="player-avatar opponent">
+        <image src="{{opponent.avatar}}" mode="aspectFill" binderror="onAvatarError" data-type="opponent"></image>
+      </view>
+      <view class="player-name">{{opponent.name || '对手'}}</view>
+      <view class="player-progress">
+        <text class="progress-text">{{opponent.score}}/{{totalQuestions}}</text>
+        <view class="progress-bar">
+          <view class="progress-fill opponent" style="width: {{totalQuestions > 0 ? (opponent.score / totalQuestions * 100) : 0}}%"></view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 准备 / 倒计时 / 结算中状态提示（倒计时期间零题目下发） -->
+  <view class="phase-overlay-card" wx:if="{{roomPhase === 'READY' || roomPhase === 'COUNTDOWN' || roomPhase === 'SETTLING'}}">
+    <view class="phase-title" wx:if="{{roomPhase === 'READY'}}">等待双方准备就绪...</view>
+    <view class="phase-title countdown-num" wx:if="{{roomPhase === 'COUNTDOWN'}}">{{phaseCountdownSec || 3}}</view>
+    <view class="phase-sub" wx:if="{{roomPhase === 'COUNTDOWN'}}">对战即将开始</view>
+    <view class="phase-title" wx:if="{{roomPhase === 'SETTLING'}}">对局结束，正在结算战果...</view>
+  </view>
+
+  <!-- 题目展示区域（无 N+1 预览） -->
+  <view class="question-area" wx:if="{{roomPhase === 'PLAYING'}}">
+    <view class="study-tip-bar" wx:if="{{studyTip}}">{{studyTip}}</view>
+    <view class="question-container">
+      <view class="question current-question {{isShaking ? 'shake' : ''}}">
+        <text>{{questionBeforeBank}}</text>
+        <view class="answer-placeholder-wrapper">
+          <text class="answer-placeholder {{answerStatus}}">{{userAnswer || '_____'}}</text>
+          <view class="checkmark" wx:if="{{answerStatus === 'correct'}}">✓</view>
+          <view class="cross-mark show" wx:if="{{answerStatus === 'wrong'}}">✕</view>
+        </view>
+        <text>{{questionAfterBank}}</text>
+      </view>
+      <view class="input-hint-bar" wx:if="{{currentQuestion && currentQuestion.answerSpec}}">
+        <text wx:if="{{inferenceMode === 'SINGLE_CHAR'}}">手写单字符自动提交</text>
+        <text wx:elif="{{inferenceMode === 'DECIMAL_KEYPAD'}}">支持小数输入（写完或点击提交）</text>
+        <text wx:else>手写多字符识别后可点击提交（限 {{currentQuestion.answerSpec.maxLength}} 位）</text>
+        <text wx:if="{{cooldownSec > 0}}" class="cooldown-warn"> · 冷却 {{cooldownSec}}s</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 手写答题区与辅助修正键盘 -->
+  <view class="answer-area">
+    <view class="timer-container {{!isPractice && remainingMatchSec <= 15 ? 'timer-warning' : ''}}">
+      {{formattedTime}}
+    </view>
+
+    <view class="drawing-area">
+      <view class="drawing-label">手写答案区域</view>
+      <canvas
+        class="canvas"
+        id="white-boad"
+        disable-scroll="true"
+        bindtouchmove="canvasMove"
+        bindtouchend="canvasEnd"
+        touchcancel="canvasEnd"
+        type="2d">
+      </canvas>
+    </view>
+
+    <!-- 多字符与小数作答控制栏 -->
+    <view class="answer-controls" wx:if="{{roomPhase === 'PLAYING'}}">
+      <view class="quick-keypad">
+        <view
+          class="keypad-key"
+          wx:for="{{keypadChars}}"
+          wx:key="*this"
+          bindtap="onKeypadChar"
+          data-ch="{{item}}">{{item}}</view>
+      </view>
+      <view class="action-buttons" wx:if="{{inferenceMode !== 'SINGLE_CHAR'}}">
+        <button class="ctrl-btn clear" bindtap="onClearAnswer" size="mini">清空</button>
+        <button class="ctrl-btn back" bindtap="onBackspaceAnswer" size="mini">退格</button>
+        <button
+          class="ctrl-btn submit"
+          bindtap="submitManualAnswer"
+          disabled="{{!userAnswer || submitting || cooldownSec > 0}}"
+          size="mini">{{submitting ? '提交中...' : '提交答案'}}</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 草稿纸浮动按钮 -->
+  <view
+    class="scratchpad-btn"
+    bindtap="toggleScratchpad"
+    bindtouchmove="moveScratchpadBtn"
+    bindtouchstart="startMoveScratchpadBtn"
+    bindtouchend="endMoveScratchpadBtn"
+    style="{{scratchpadBtnStyle}}">
+    <text class="scratchpad-text">🖊️ 草稿纸</text>
+  </view>
+
+  <!-- 全屏草稿纸 -->
+  <view class="scratchpad-container {{showScratchpad ? 'show' : ''}}" catchtap="keepScratchpad">
+    <view class="scratchpad-content">
+      <view class="scratchpad-question">
+        <view class="scratchpad-question-title">当前题目：</view>
+        <view class="scratchpad-question-content">
+          <text>{{questionBeforeBank}}</text>
+          <text class="scratchpad-question-blank">________</text>
+          <text>{{questionAfterBank}}</text>
+        </view>
+      </view>
+      <view class="scratchpad-toolbar">
+        <view class="toolbar-btn pen {{scratchpadTool === 'pen' ? 'active' : ''}}" bindtap="selectTool" data-tool="pen"><text>笔</text></view>
+        <view class="toolbar-btn eraser {{scratchpadTool === 'eraser' ? 'active' : ''}}" bindtap="selectTool" data-tool="eraser"><text>橡皮</text></view>
+        <view class="toolbar-btn clear" bindtap="clearScratchpad"><text>清空</text></view>
+        <view class="toolbar-btn close" bindtap="toggleScratchpad"><text>返回</text></view>
+      </view>
+      <canvas
+        class="scratchpad-canvas"
+        id="scratchpad-canvas"
+        disable-scroll="true"
+        bindtouchmove="scratchpadMove"
+        bindtouchstart="scratchpadStart"
+        bindtouchend="scratchpadEnd"
+        touchcancel="scratchpadEnd"
+        type="2d">
+      </canvas>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,7 @@
+{
+  "usingComponents": {},
+  "disableScroll": false,
+  "navigationBarTitleText": "个人信息",
+  "enablePullDownRefresh": false,
+  "backgroundTextStyle": "light"
+}

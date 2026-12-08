@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-ci:
+    name: Backend Test, DAG Audit & Package
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Run unit tests (live tests skipped without external services)
+        working-directory: mathbattle-server
+        run: mvn -B test
+
+      - name: Verify Hexagonal DAG compile boundaries
+        working-directory: mathbattle-server
+        run: |
+          mvn -B -pl mathbattle-domain dependency:tree -Dscope=compile -DoutputFile="${RUNNER_TEMP}/domain-deps.txt"
+          test -f "${RUNNER_TEMP}/domain-deps.txt"
+          if grep -qE '(\+- |\\- )' "${RUNNER_TEMP}/domain-deps.txt"; then
+            echo "ERROR: mathbattle-domain must remain free of external compile dependencies"
+            cat "${RUNNER_TEMP}/domain-deps.txt"
+            exit 1
+          fi
+          mvn -B -pl mathbattle-ws-gateway dependency:tree -Dscope=compile -DoutputFile="${RUNNER_TEMP}/ws-deps.txt"
+          test -f "${RUNNER_TEMP}/ws-deps.txt"
+          if grep -qiE '(springframework|mathbattle-infra|micrometer)' "${RUNNER_TEMP}/ws-deps.txt"; then
+            echo "ERROR: mathbattle-ws-gateway must not depend on Spring, infra, or Micrometer"
+            cat "${RUNNER_TEMP}/ws-deps.txt"
+            exit 1
+          fi
+
+      - name: Package executable Fat JAR
+        working-directory: mathbattle-server
+        run: mvn -B -pl mathbattle-app -am package -DskipTests
+
+  frontend-ci:
+    name: Mini Program Tests & Static Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run frontend offline tests & static audit
+        run: node --test mathbattle-miniprogram/tests/*.test.js
+
+  docker-build-check:
+    name: Docker Image Build Check (linux/amd64)
+    needs: [backend-ci, frontend-ci]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker image without pushing
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

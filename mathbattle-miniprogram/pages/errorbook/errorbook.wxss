@@ -1,0 +1,615 @@
+/* pages/errorbook/errorbook.wxss */
+page {
+  background-color: #f5f5f5;
+  font-size: 28rpx;
+  height: 100%;
+}
+
+.container {
+  padding: 20rpx;
+  margin-top: 70rpx;
+  box-sizing: border-box;
+  min-height: 100vh;
+  height: 100vh; /* 使容器占据整个视口高度 */
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden; /* 防止内容溢出造成滚动 */
+}
+
+/* 加载状态 */
+.loading-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(255, 255, 255, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+}
+
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background-color: rgba(0, 0, 0, 0.6);
+  border-radius: 10rpx;
+  padding: 30rpx 40rpx;
+}
+
+.loading-icon {
+  width: 60rpx;
+  height: 60rpx;
+  border: 6rpx solid #f3f3f3;
+  border-top: 6rpx solid #3498db;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 20rpx;
+}
+
+.loading-text {
+  color: #ffffff;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* 卡片公共样式 */
+.card-container {
+  background-color: #ffffff;
+  border-radius: 12rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* 卡片标题栏公共样式 */
+.card-header {
+  background-color: #4a90e2;
+  color: white;
+  padding: 20rpx 30rpx;
+}
+
+/* 标题行布局 */
+.header-flex {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+/* 卡片标题文本公共样式 */
+.card-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: white;
+}
+
+/* 卡片内容区域公共样式 */
+.card-content {
+  padding: 20rpx 30rpx;
+}
+
+/* 统计信息卡片 */
+.stats-container {
+  border-radius: 12rpx;
+  margin-bottom: 15rpx; /* 减少底部边距 */
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  width: 100%;
+  flex-shrink: 0; /* 防止被压缩 */
+  flex: 0 0 auto; /* 不伸展，不收缩，基于内容尺寸 */
+}
+
+.stats-header {
+  background-color: #4a90e2;
+  color: white;
+  padding: 20rpx 30rpx;
+}
+
+.stats-title {
+  font-size: 32rpx;
+  font-weight: bold;
+}
+
+.stats-content {
+  padding: 20rpx 30rpx;
+}
+
+.stats-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15rpx;
+}
+
+.stats-label {
+  color: #666;
+}
+
+.stats-value {
+  font-weight: bold;
+  color: #4a90e2;
+  font-size: 36rpx;
+}
+
+/* 高频错题 */
+.frequent-container {
+  margin-top: 20rpx;
+  border-top: 1rpx solid #eee;
+  padding-top: 15rpx;
+}
+
+.frequent-header {
+  margin-bottom: 10rpx;
+}
+
+.frequent-title {
+  font-size: 28rpx;
+  color: #666;
+  font-weight: bold;
+}
+
+.frequent-content {
+  width: 100%;
+}
+
+.frequent-item {
+  background-color: #f9f9f9;
+  padding: 10rpx 15rpx;
+  border-radius: 8rpx;
+  margin-bottom: 8rpx;
+  position: relative;
+  overflow: hidden;
+}
+
+.frequent-item-bg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(to left, rgba(231, 76, 60, 0.2), rgba(231, 76, 60, 0.5));
+  z-index: 1;
+  border-radius: 0 8rpx 8rpx 0;
+}
+
+.frequent-item-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+  min-height: 40rpx;
+}
+
+.frequent-question {
+  flex: 3;
+  color: #333;
+  word-break: break-all;
+  font-size: 26rpx;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-right: 10rpx;
+}
+
+.frequent-answer {
+  flex: 1;
+  color: #2ecc71;
+  font-size: 24rpx;
+  font-weight: bold;
+  text-align: center;
+  background-color: rgba(46, 204, 113, 0.1);
+  border: 1px solid #2ecc71;
+  border-radius: 6rpx;
+  padding: 0 8rpx;
+  margin: 0 10rpx;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.error-count {
+  flex: 0.8;
+  color: #e74c3c;
+  font-size: 22rpx;
+  white-space: nowrap;
+  font-weight: bold;
+  text-align: right;
+}
+
+.empty-frequent {
+  text-align: center;
+  color: #999;
+  padding: 20rpx 0;
+}
+
+/* 模式筛选 */
+.filter-container {
+  margin-top: 25rpx; /* 减少顶部边距 */
+  background-color: #ffffff;
+  border-radius: 12rpx;
+  padding: 15rpx 20rpx;
+  margin-bottom: 15rpx; /* 减少底部边距 */
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.1);
+  width: 100%;
+  box-sizing: border-box;
+  flex-shrink: 0; /* 防止被压缩 */
+  flex: 0 0 auto; /* 不伸展，不收缩，基于内容尺寸 */
+}
+
+.filter-header {
+  margin-bottom: 12rpx;
+}
+
+.filter-title {
+  font-size: 28rpx;
+  color: #666;
+  font-weight: bold;
+}
+
+.filter-content {
+  width: 100%;
+}
+
+.filter-scroll {
+  width: 100%;
+  height: 60rpx;
+}
+
+.filter-items {
+  display: flex;
+  flex-wrap: nowrap;
+  padding-bottom: 10rpx;
+}
+
+.filter-item {
+  display: inline-block;
+  padding: 10rpx 20rpx;
+  background-color: #f1f1f1;
+  border-radius: 30rpx;
+  margin-right: 15rpx;
+  font-size: 26rpx;
+  color: #666;
+  white-space: nowrap;
+}
+
+.filter-item.active {
+  background-color: #4a90e2;
+  color: white;
+}
+
+/* 错题列表 */
+.errorlist-container {
+  background-color: #ffffff;
+  border-radius: 12rpx;
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.1);
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto; /* 修改为flex-grow:1, flex-shrink:1, flex-basis:auto */
+  min-height: 0; /* 关键：允许容器在flex布局中缩小到小于内容高度 */
+  overflow: hidden; /* 防止内容溢出 */
+  padding: 0;
+  margin-bottom: 30rpx; /* 减小底部边距，确保不被tab遮挡但不浪费空间 */
+}
+
+.errorlist-header {
+  /* 移除旧的样式，统一使用card-header */
+  width: 100%;
+  flex-shrink: 0; /* 防止标题被压缩 */
+}
+
+.errorlist-content {
+  flex: 1 1 auto; /* 修改为flex-grow:1, flex-shrink:1, flex-basis:auto */
+  min-height: 0; /* 关键：允许容器在flex布局中缩小到小于内容高度 */
+  background-color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.error-scroll-view {
+  flex: 1 1 auto; /* 修改为flex-grow:1, flex-shrink:1, flex-basis:auto */
+  min-height: 0; /* 关键：允许滚动区域在flex布局中正确伸展 */
+  width: 100%;
+}
+
+.empty-list {
+  padding: 40rpx 0;
+  text-align: center;
+  color: #999;
+  flex: 1;
+}
+
+.error-item {
+  padding: 20rpx;
+  border-bottom: 1rpx solid #eee;
+  margin-bottom: 15rpx;
+  background-color: #fff;
+  border-radius: 8rpx;
+  box-shadow: 0 1rpx 3rpx rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+}
+
+/* 按钮统一样式 */
+.btn {
+  font-size: 26rpx;
+  padding: 8rpx 20rpx;
+  border-radius: 30rpx;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.btn-primary {
+  background-color: #4a90e2;
+  color: white;
+}
+
+.btn-success {
+  background-color: #2ecc71;
+  color: white;
+}
+
+.btn-danger {
+  background-color: #e74c3c;
+  color: white;
+}
+
+.btn-sm {
+  font-size: 24rpx;
+  padding: 6rpx 16rpx;
+  min-width: 80rpx;
+}
+
+.btn-md {
+  min-width: 120rpx;
+}
+
+/* 使用自定义按钮类 */
+.practice-btn {
+  background-color: #2ecc71;
+  color: white;
+  font-size: 26rpx;
+  padding: 8rpx 20rpx;
+  border-radius: 30rpx;
+  line-height: 1.5;
+  min-width: 120rpx;
+  margin-left: auto; /* 确保按钮靠右 */
+}
+
+.practice-btn[disabled] {
+  background-color: #aaa;
+  color: #fff;
+}
+
+.delete-btn {
+  font-size: 20rpx; /* 保持字体小 */
+  padding: 2rpx 10rpx;
+  background-color: #2ecc71; /* 从红色改为绿色，符合"已掌握"的积极含义 */
+  color: white;
+  border-radius: 30rpx;
+  line-height: 1.4;
+  min-width: 60rpx; /* 稍微增加宽度以适应新文本 */
+  max-width: 100rpx; /* 增加最大宽度以适应"已掌握"文本 */
+  margin-left: auto; /* 确保靠右 */
+  text-align: center;
+  align-self: flex-end; /* 在flex布局中靠右对齐 */
+  width: auto; /* 自适应内容宽度 */
+}
+
+.empty-list {
+  padding: 40rpx 0;
+  text-align: center;
+  color: #999;
+  flex: 1;
+}
+
+.question-content {
+  margin-bottom: 15rpx;
+}
+
+.mode-tag {
+  display: inline-block;
+  background-color: #f39c12;
+  color: white;
+  font-size: 24rpx;
+  padding: 4rpx 12rpx;
+  border-radius: 6rpx;
+  margin-right: 10rpx;
+  vertical-align: top;
+}
+
+.question-text {
+  font-size: 32rpx;
+  color: #333;
+  font-weight: bold;
+  word-break: break-all;
+  display: inline-block;
+  max-width: calc(100% - 90rpx);
+  vertical-align: middle;
+  margin-left: 10rpx;
+}
+
+.question-text text {
+  white-space: normal;
+  word-break: break-all;
+}
+
+.answer-content {
+  display: flex;
+  justify-content: space-between; /* 修改为两端对齐 */
+  margin-bottom: 15rpx;
+  width: 100%;
+}
+
+.answer-group {
+  /* 移除 flex: 1 使宽度自适应内容 */
+  /* 移除右边距 */
+  display: flex;
+  align-items: center;
+}
+
+.correct-answer-highlight {
+  display: inline-block;
+  color: #2ecc71;
+  font-weight: bold;
+  background-color: rgba(46, 204, 113, 0.1);
+  border: 1px solid #2ecc71;
+  border-radius: 6rpx;
+  padding: 0 10rpx;
+  margin: 0 4rpx;
+}
+
+.wrong-answer {
+  color: #e74c3c;
+  font-weight: bold;
+}
+
+.operation {
+  display: flex;
+  justify-content: space-between; /* 已经有两端对齐，确保生效 */
+  align-items: center;
+  font-size: 24rpx;
+  width: 100%; /* 确保占据全宽 */
+}
+
+.error-time-container {
+  display: flex;
+  flex-direction: column;
+  color: #999;
+  /* 移除可能影响对齐的边距 */
+}
+
+.error-count-text {
+  font-size: 24rpx;
+  color: #666;
+}
+
+.error-date {
+  font-size: 22rpx;
+  color: #999;
+  margin-top: 4rpx;
+}
+
+.error-time {
+  color: #999;
+}
+
+.loading-more {
+  text-align: center;
+  padding: 20rpx 0;
+  color: #999;
+  font-size: 26rpx;
+}
+
+/* 按钮在标题栏中的样式调整 */
+.card-header .btn {
+  margin-left: auto; /* 确保靠右对齐 */
+  min-height: auto;
+  line-height: 1.5;
+}
+
+.card-header .btn-success {
+  background-color: #26bb9a;
+  border: 1px solid #ffffff;
+}
+
+.card-header .btn-success[disabled] {
+  background-color: #aaa;
+  opacity: 0.7;
+}
+
+/* 模态弹窗 */
+.modal-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+}
+
+.modal {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 30rpx;
+  box-sizing: border-box;
+}
+
+.modal-content {
+  width: 80%;
+  background: white;
+  border-radius: 10rpx;
+  overflow: hidden;
+}
+
+.modal-header {
+  padding: 30rpx;
+  text-align: center;
+  font-weight: bold;
+  border-bottom: 1rpx solid #eee;
+  font-size: 32rpx;
+}
+
+.modal-body {
+  padding: 40rpx 30rpx;
+  text-align: center;
+  color: #666;
+}
+
+.modal-footer {
+  display: flex;
+  border-top: 1rpx solid #eee;
+}
+
+.cancel-btn, .confirm-btn {
+  flex: 1;
+  padding: 20rpx 0;
+  text-align: center;
+  font-size: 28rpx;
+  border-radius: 0;
+}
+
+.cancel-btn {
+  background-color: #f5f5f5;
+  color: #666;
+  border-right: 1rpx solid #eee;
+}
+
+.confirm-btn {
+  background-color: #e74c3c;
+  color: white;
+}
+
+/* 题目空格样式 */
+.question-blank {
+  display: inline-block;
+  width: 60rpx;
+  height: 4rpx;
+  background-color: #333;
+  margin: 0 8rpx;
+  position: relative;
+  top: -8rpx;
+}
+
+/* 添加底部安全区域 */
+.safe-bottom {
+  height: 50rpx;
+  width: 100%;
+}

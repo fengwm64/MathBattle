@@ -1,0 +1,147 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  verify:
+    name: Verify Backend, DAG & Mini Program
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Run backend unit tests
+        working-directory: mathbattle-server
+        run: mvn -B test
+
+      - name: Verify Hexagonal DAG compile boundaries
+        working-directory: mathbattle-server
+        run: |
+          mvn -B -pl mathbattle-domain dependency:tree -Dscope=compile -DoutputFile="${RUNNER_TEMP}/domain-deps.txt"
+          test -f "${RUNNER_TEMP}/domain-deps.txt"
+          if grep -qE '(\+- |\\- )' "${RUNNER_TEMP}/domain-deps.txt"; then
+            cat "${RUNNER_TEMP}/domain-deps.txt"
+            exit 1
+          fi
+          mvn -B -pl mathbattle-ws-gateway dependency:tree -Dscope=compile -DoutputFile="${RUNNER_TEMP}/ws-deps.txt"
+          test -f "${RUNNER_TEMP}/ws-deps.txt"
+          if grep -qiE '(springframework|mathbattle-infra|micrometer)' "${RUNNER_TEMP}/ws-deps.txt"; then
+            cat "${RUNNER_TEMP}/ws-deps.txt"
+            exit 1
+          fi
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run frontend offline tests & static audit
+        run: node --test mathbattle-miniprogram/tests/*.test.js
+
+  docker-and-release:
+    name: Build Docker Image & Publish GitHub Release
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Build release artifacts (Backend JAR & Mini Program archive)
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          mkdir -p dist
+
+          cd mathbattle-server
+          mvn -B -pl mathbattle-app -am package -DskipTests
+          cp mathbattle-app/target/mathbattle-app-[0-9]*.jar "../dist/mathbattle-server-${TAG}.jar"
+          cd ..
+
+          cd mathbattle-miniprogram
+          zip -r "../dist/mathbattle-miniprogram-${TAG}.zip" . -x "tests/*" ".DS_Store"
+          cd ..
+
+          cd dist
+          sha256sum "mathbattle-server-${TAG}.jar" > "mathbattle-server-${TAG}.jar.sha256"
+          sha256sum "mathbattle-miniprogram-${TAG}.zip" > "mathbattle-miniprogram-${TAG}.zip.sha256"
+          ls -lh
+
+      - name: Log in to GitHub Container Registry (GHCR)
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract Docker metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=sha,prefix=sha-
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push Docker image to GHCR
+        id: docker_build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          files: dist/*
+          body: |
+            ## MathBattle ${{ github.ref_name }}
+
+            ### Docker Image (linux/amd64 · GHCR)
+            - Image Digest: `${{ steps.docker_build.outputs.digest }}`
+            - Tags:
+            ```text
+            ${{ steps.meta.outputs.tags }}
+            ```
+
+            Quick run with an external `.env` file:
+            ```bash
+            docker pull ghcr.io/fengwm64/mathbattle:${{ steps.meta.outputs.version || 'latest' }}
+            docker run -d --name mathbattle-server --env-file .env -p 8080:8080 -p 8081:8081 ghcr.io/fengwm64/mathbattle:${{ steps.meta.outputs.version || 'latest' }}
+            ```
+
+            ### Release Assets
+            - `mathbattle-server-${{ github.ref_name }}.jar` (+ `.sha256`)
+            - `mathbattle-miniprogram-${{ github.ref_name }}.zip` (+ `.sha256`)

@@ -1,0 +1,288 @@
+/* pages/myinfo/myinfo.wxss */
+
+.user-info-container {
+  padding: 30rpx;
+  padding-bottom: 250rpx; /* 更大幅度增加底部内边距 */
+  background-color: #f5f5f5;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+.user-card {
+  background-color: #fff;
+  border-radius: 12rpx;
+  padding: 30rpx;
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.1);
+  margin-top: 50rpx;
+}
+
+.avatar-section {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 40rpx;
+}
+
+.avatar-wrapper {
+  position: relative;
+  width: 160rpx;
+  height: 160rpx;
+}
+
+.avatar {
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: 80rpx;
+  border: 2rpx solid #eee;
+}
+
+.avatar-edit {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  color: white;
+  text-align: center;
+  font-size: 24rpx;
+  padding: 6rpx 0;
+  border-bottom-left-radius: 80rpx;
+  border-bottom-right-radius: 80rpx;
+}
+
+.info-section {
+  margin-bottom: 40rpx;
+}
+
+.info-item {
+  display: flex;
+  padding: 24rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.label {
+  color: #888;
+  width: 200rpx;
+  font-size: 28rpx;
+}
+
+.value {
+  flex: 1;
+  font-size: 28rpx;
+}
+
+.input {
+  flex: 1;
+  font-size: 28rpx;
+}
+
+.btn-group {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 40rpx;
+}
+
+.btn {
+  width: 300rpx;
+  font-size: 30rpx;
+  padding: 16rpx 0;
+  border-radius: 8rpx;
+}
+
+.edit {
+  background-color: #3498db;
+  color: white;
+}
+
+.save {
+  background-color: #2ecc71;
+  color: white;
+}
+
+.cancel {
+  background-color: #f0f0f0;
+  color: #666;
+}
+
+/* 战绩记录卡片样式 */
+.battle-records-card {
+  background-color: #fff;
+  border-radius: 12rpx;
+  padding: 30rpx;
+  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.1);
+  margin-top: 30rpx;
+  margin-bottom: 200rpx; /* 进一步增加底部外边距以避免被Tab栏遮挡 */
+}
+
+.card-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  margin-bottom: 20rpx;
+  color: #333;
+  border-bottom: 1rpx solid #f0f0f0;
+  padding-bottom: 16rpx;
+}
+
+.no-records {
+  text-align: center;
+  color: #999;
+  padding: 40rpx 0;
+  font-size: 28rpx;
+}
+
+.record-list {
+  height: 550rpx;
+  overflow: hidden;
+}
+
+.record-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 20rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.record-left {
+  display: flex;
+  align-items: center;
+}
+
+.opponent-avatar {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 40rpx;
+  margin-right: 16rpx;
+}
+
+.record-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.opponent-name {
+  font-size: 28rpx;
+  color: #333;
+  margin-bottom: 6rpx;
+}
+
+.game-mode {
+  font-size: 24rpx;
+  color: #666;
+}
+
+.battle-score {
+  font-size: 26rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 6rpx;
+}
+
+.opponent-tag {
+  display: inline-block;
+  background-color: #f39c12;
+  color: white;
+  font-size: 22rpx;
+  padding: 2rpx 8rpx;
+  border-radius: 6rpx;
+  margin-right: 8rpx;
+  vertical-align: middle;
+  line-height: 1.2;
+}
+
+.mode-tag {
+  display: inline-block;
+  background-color: #3498db;
+  color: white;
+  font-size: 22rpx;
+  padding: 2rpx 8rpx;
+  border-radius: 6rpx;
+  margin-right: 8rpx;
+  vertical-align: middle;
+  line-height: 1.2;
+}
+
+.opponent-name, .game-mode {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+
+.opponent-tag {
+  display: inline-block;
+  background-color: #f39c12;
+  color: white;
+  font-size: 22rpx;
+  padding: 2rpx 8rpx;
+  border-radius: 6rpx;
+  margin-right: 8rpx;
+  vertical-align: middle;
+}
+
+.record-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.battle-result {
+  font-size: 28rpx;
+  font-weight: bold;
+  margin-bottom: 6rpx;
+}
+
+.win {
+  color: #2ecc71;
+}
+
+.lose {
+  color: #e74c3c;
+}
+
+.draw {
+  color: #f39c12;
+}
+
+.battle-time {
+  font-size: 24rpx;
+  color: #888;
+}
+
+.pagination {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 20rpx;
+}
+
+.page-info {
+  font-size: 24rpx;
+  color: #666;
+  margin-bottom: 16rpx;
+}
+
+.page-controls {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.page-btn {
+  font-size: 28rpx;
+  padding: 10rpx 0;
+  width: 45%;
+  background-color: #3498db;
+  color: white;
+}
+
+.page-btn[disabled] {
+  background-color: #eee;
+  color: #999;
+}
+
+.load-more {
+  text-align: center;
+  padding: 20rpx 0;
+  color: #999;
+  font-size: 24rpx;
+}

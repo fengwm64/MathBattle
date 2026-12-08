@@ -1,0 +1,901 @@
+// pages/battle/battle.js
+// Unified battle & practice page driven strictly by server snapshots and per-question AnswerSpec.
+
+const inferenceUtils = require("./utils/inference.js");
+const handwritingModule = require("./utils/handwriting.js");
+const scratchpadModule = require("./utils/scratchpad.js");
+const battleLogic = require("../../utils/battle-logic.js");
+
+const staleGuard = battleLogic.createStaleRecognitionGuard();
+
+Page({
+  data: {
+    mode: "ranked", // ranked | practice | errorbook
+    isPractice: false,
+    battleId: "",
+    sessionId: "",
+    selfUserId: "",
+    rated: false,
+    battleType: "RANKED_PVP",
+    roomPhase: "READY", // READY | COUNTDOWN | PLAYING | SETTLING | FINISHED
+    phaseCountdownSec: 0,
+    remainingMatchSec: 0,
+    formattedTime: "00:00",
+    studyTip: "",
+
+    totalQuestions: 5,
+    currentQuestionIndex: 0,
+    currentQuestion: null,
+    questionBeforeBank: "",
+    questionAfterBank: "",
+    inferenceMode: "MULTI_CHAR",
+    keypadChars: [],
+
+    userAnswer: "",
+    drawn: false,
+    answerStatus: "",
+    isShaking: false,
+    submitting: false,
+    cooldownSec: 0,
+    comboCount: 0,
+
+    player: {
+      avatar: "/assets/user-avatar.png",
+      name: "玩家",
+      score: 0,
+      connected: true
+    },
+    opponent: {
+      avatar: "/assets/opponent-avatar.png",
+      name: "对手",
+      score: 0,
+      connected: true
+    },
+
+    showScratchpad: false,
+    scratchpadTool: "pen",
+    scratchpadBtnStyle: "right:20px;bottom:120px;",
+    btnPositionX: 20,
+    btnPositionY: 120,
+    isMovingBtn: false,
+    moveStartX: 0,
+    moveStartY: 0,
+
+    isGameFinished: false
+  },
+
+  onLoad(options) {
+    this._timers = [];
+    this._unsubs = [];
+    this._timeouts = [];
+    this._clockOffsetMs = 0;
+    this._countdownDeadlineMs = 0;
+    this._matchDeadlineMs = 0;
+    this._cooldownUntilMs = 0;
+    this._submitTimeout = null;
+    this._lastRoomVersion = null;
+    this._pendingSubmitActionId = null;
+    this._ticketId = options.ticketId || "";
+    this._unloaded = false;
+    this._settlingPollActive = false;
+    this._settlingPollTimer = null;
+    this._settlingPollAttempts = 0;
+    this._practiceQuestions = [];
+    this._practiceIdx = 0;
+    this._practiceAnswers = [];
+    this._questionShownAtMs = Date.now();
+
+    const app = getApp();
+    const mode = options.mode || "ranked";
+    const isPractice = mode === "practice" || mode === "errorbook";
+    const cachedProfile = app.storage.getUserProfile();
+    const selfUserId = cachedProfile && cachedProfile.userId ? String(cachedProfile.userId) : "";
+
+    this.setData({
+      mode,
+      isPractice,
+      selfUserId,
+      "player.name": (cachedProfile && cachedProfile.username) || "玩家",
+      "player.avatar": (cachedProfile && cachedProfile.avatarUrl) || "/assets/user-avatar.png"
+    });
+
+    this.initOptionalAudio();
+    this.restoreScratchpadBtnPosition();
+
+    // Initialize MobileNetV3 session ONLY after re-verifying cached file SHA-256 + size + labelMapVersion on disk
+    const sessionAllowed = !app.globalData || app.globalData.modelReadyForSession !== false;
+    if (sessionAllowed && app.modelManager && typeof app.modelManager.verifyCachedModel === "function") {
+      app.modelManager
+        .verifyCachedModel()
+        .then((verifiedPath) => {
+          if (this._unloaded || !verifiedPath) {
+            if (!verifiedPath) {
+              console.warn("手写模型磁盘校验未通过，仅启用按键作答降级模式");
+            }
+            return;
+          }
+          try {
+            inferenceUtils.initInference(
+              verifiedPath,
+              () => console.log("端侧推理会话就绪"),
+              (err) => {
+                console.error("推理会话初始化失败:", err);
+                wx.showToast({ title: "模型加载失败，可使用底部按键辅助作答", icon: "none" });
+              }
+            );
+          } catch (err) {
+            console.error("推理会话同步初始化异常:", err);
+          }
+        })
+        .catch((err) => {
+          console.warn("校验手写模型异常，降级为按键作答:", err);
+        });
+    } else {
+      console.warn("未检测到已校验的手写模型元数据，仅启用按键作答降级模式");
+    }
+
+    handwritingModule.init({
+      onDraw: (isDrawing) => this.setData({ drawn: isDrawing }),
+      onImageCaptured: (imageData) => this.handleCapturedHandwriting(imageData)
+    });
+    scratchpadModule.init();
+
+    if (isPractice) {
+      this.initPracticeMode();
+    } else {
+      this.initRankedMode(options.ticketId || "");
+    }
+  },
+
+  onUnload() {
+    this._unloaded = true;
+    staleGuard.invalidate();
+    this.clearAllTimers();
+    handwritingModule.destroy();
+    scratchpadModule.destroy();
+    inferenceUtils.destroyInference();
+    if (this._correctAudio) {
+      this._correctAudio.destroy();
+      this._correctAudio = null;
+    }
+    if (this._wrongAudio) {
+      this._wrongAudio.destroy();
+      this._wrongAudio = null;
+    }
+  },
+
+  initOptionalAudio() {
+    const app = getApp();
+    if (!app.config.audioEnabled) return;
+    if (app.config.audioUrls && app.config.audioUrls.correct) {
+      this._correctAudio = wx.createInnerAudioContext();
+      this._correctAudio.src = app.config.audioUrls.correct;
+    }
+    if (app.config.audioUrls && app.config.audioUrls.wrong) {
+      this._wrongAudio = wx.createInnerAudioContext();
+      this._wrongAudio.src = app.config.audioUrls.wrong;
+    }
+  },
+
+  playAudio(kind) {
+    const ctx = kind === "correct" ? this._correctAudio : this._wrongAudio;
+    if (!ctx) return;
+    try {
+      ctx.stop();
+      ctx.seek(0);
+      ctx.play();
+    } catch (e) {
+      // Ignore audio errors
+    }
+  },
+
+  restoreScratchpadBtnPosition() {
+    const app = getApp();
+    const saved = app.storage.getScratchpadBtnPos();
+    if (saved) {
+      this.setData({
+        btnPositionX: saved.x,
+        btnPositionY: saved.y,
+        scratchpadBtnStyle: `right:${saved.x}px;bottom:${saved.y}px;`
+      });
+    }
+  },
+
+  registerTimeout(fn, delayMs) {
+    const id = setTimeout(() => {
+      this._timeouts = this._timeouts.filter((t) => t !== id);
+      fn();
+    }, delayMs);
+    this._timeouts.push(id);
+    return id;
+  },
+
+  clearAllTimers() {
+    (this._timers || []).forEach((t) => clearInterval(t));
+    this._timers = [];
+    (this._timeouts || []).forEach((t) => clearTimeout(t));
+    this._timeouts = [];
+    if (this._submitTimeout) {
+      clearTimeout(this._submitTimeout);
+      this._submitTimeout = null;
+    }
+    this._settlingPollActive = false;
+    if (this._settlingPollTimer) {
+      clearTimeout(this._settlingPollTimer);
+      this._settlingPollTimer = null;
+    }
+    (this._unsubs || []).forEach((unsub) => {
+      try {
+        unsub();
+      } catch (e) {
+        // Ignore
+      }
+    });
+    this._unsubs = [];
+  },
+
+  // ---------------- Practice / Errorbook Mode ----------------
+
+  initPracticeMode() {
+    const app = getApp();
+    const bundle = app.globalData.practiceBundle;
+    if (!bundle || !Array.isArray(bundle.questions) || bundle.questions.length === 0) {
+      wx.showModal({
+        title: "题目未加载",
+        content: "请重新选择练习模式进入。",
+        showCancel: false,
+        success: () => wx.reLaunch({ url: "/pages/home/home" })
+      });
+      return;
+    }
+
+    this._practiceQuestions = bundle.questions;
+    this._practiceIdx = 0;
+    this._practiceAnswers = [];
+
+    this.setData({
+      sessionId: bundle.sessionId || "",
+      totalQuestions: bundle.questions.length,
+      roomPhase: "PLAYING",
+      studyTip: bundle.studyTip || ""
+    });
+
+    this.applyActiveQuestion(bundle.sessionId, bundle.questions[0]);
+    const tick = setInterval(() => {
+      const elapsedSec = Math.max(0, Math.floor((Date.now() - this._questionShownAtMs) / 1000));
+      this.setData({ formattedTime: this.formatSeconds(elapsedSec) });
+    }, 1000);
+    this._timers.push(tick);
+  },
+
+  // ---------------- Ranked PvP / AI Bot Mode ----------------
+
+  async initRankedMode(ticketId) {
+    const app = getApp();
+    const initialSnap = app.globalData.activeRoomSnapshot;
+    app.globalData.activeRoomSnapshot = null;
+
+    this._unsubs.push(
+      app.wsClient.on("ROOM_STATE_SNAPSHOT", (snap) => this.applyRoomSnapshot(snap)),
+      app.wsClient.on("ANSWER_ACK", (ack) => this.handleAnswerAck(ack)),
+      app.wsClient.on("ROOM_SETTLING", () => this.onRoomSettling()),
+      app.wsClient.on("GAME_OVER", (outcome) => this.handleGameOver(outcome)),
+      app.wsClient.on("KICKED", (payload) => {
+        if (this.data.isGameFinished) return;
+        this.setData({ isGameFinished: true });
+        this.clearAllTimers();
+        wx.showModal({
+          title: "连接已断开",
+          content: (payload && payload.reason) || "你的账号在另一设备登录",
+          showCancel: false,
+          success: () => wx.reLaunch({ url: "/pages/home/home" })
+        });
+      }),
+      app.wsClient.on("ERROR", (err) => {
+        if (this._submitTimeout) {
+          clearTimeout(this._submitTimeout);
+          this._submitTimeout = null;
+        }
+        this.setData({ submitting: false });
+        if (err && err.message) {
+          wx.showToast({ title: err.message, icon: "none" });
+        }
+      })
+    );
+
+    const tick = setInterval(() => this.updateClockDisplay(), 500);
+    this._timers.push(tick);
+
+    try {
+      await app.wsClient.connect();
+      const wsSess = app.wsClient.getSessionInfo();
+      if (wsSess && wsSess.userId) {
+        this.setData({ selfUserId: String(wsSess.userId) });
+      }
+      if (initialSnap) {
+        try {
+          app.wsClient.sendSyncReq(ticketId || undefined);
+        } catch (e) {
+          // Ignore transient send
+        }
+        this.applyRoomSnapshot(initialSnap);
+      } else {
+        const active = await app.api.getActiveBattle(ticketId || undefined);
+        if (active && active.state === "ACTIVE_ROOM" && active.roomSnapshot) {
+          try {
+            app.wsClient.sendSyncReq(ticketId || undefined);
+          } catch (e) {
+            // Ignore transient send
+          }
+          this.applyRoomSnapshot(active.roomSnapshot);
+        } else if (active && active.state === "CONFIRMED" && active.outcome) {
+          this.handleGameOver(active.outcome);
+          return;
+        } else if (active && active.state === "SETTLING") {
+          this.onRoomSettling();
+        } else {
+          app.wsClient.sendSyncReq(ticketId || undefined);
+        }
+      }
+    } catch (err) {
+      wx.showToast({ title: err.message || "连接对战网关失败", icon: "none" });
+    }
+  },
+
+  onRoomSettling() {
+    if (this.data.isGameFinished) return;
+    this.setData({ roomPhase: "SETTLING" });
+    if (this._settlingPollActive) return;
+    this._settlingPollActive = true;
+    this._settlingPollAttempts = 0;
+
+    const app = getApp();
+    const scheduleNextPoll = () => {
+      if (!this._settlingPollActive || this.data.isGameFinished) return;
+      const attempt = this._settlingPollAttempts;
+      const delayMs = attempt < 10 ? 800 : attempt < 25 ? 2000 : 3000;
+      this._settlingPollTimer = setTimeout(async () => {
+        this._settlingPollTimer = null;
+        if (!this._settlingPollActive || this.data.isGameFinished) return;
+        this._settlingPollAttempts += 1;
+        if (this._settlingPollAttempts % 5 === 0) {
+          try {
+            app.wsClient.sendSyncReq(this._ticketId || undefined);
+          } catch (e) {
+            // Ignore transient WS sync nudge
+          }
+        }
+        try {
+          const active = await app.api.getActiveBattle(this._ticketId || undefined);
+          if (!this._settlingPollActive || this.data.isGameFinished) return;
+          if (active && active.state === "CONFIRMED" && active.outcome) {
+            this.handleGameOver(active.outcome);
+            return;
+          }
+        } catch (e) {
+          // Ignore transient settle poll error
+        }
+        scheduleNextPoll();
+      }, delayMs);
+    };
+
+    scheduleNextPoll();
+  },
+
+  compareUnsignedVer(aStr, bStr) {
+    const a = String(aStr).trim();
+    const b = String(bStr).trim();
+    if (a.length !== b.length) return a.length < b.length ? -1 : 1;
+    if (a === b) return 0;
+    return a < b ? -1 : 1;
+  },
+
+  applyRoomSnapshot(snap) {
+    if (!snap || this.data.isGameFinished) return;
+    const app = getApp();
+    const battleId = String(snap.battleId);
+    if (this.data.battleId && this.data.battleId !== battleId) {
+      this._lastRoomVersion = null;
+    }
+    if (snap.roomVersion !== undefined && snap.roomVersion !== null && /^\d+$/.test(String(snap.roomVersion))) {
+      const ver = String(snap.roomVersion);
+      if (this._lastRoomVersion !== null && this.compareUnsignedVer(ver, this._lastRoomVersion) < 0) {
+        return;
+      }
+      this._lastRoomVersion = ver;
+    }
+    const serverTimeMs = Number(snap.serverTimeMs || Date.now());
+    this._clockOffsetMs = serverTimeMs - Date.now();
+
+    const self = snap.self || {};
+    const opp = snap.opponent || {};
+
+    this.setData({
+      battleId,
+      rated: Boolean(snap.rated),
+      battleType: snap.battleType || "RANKED_PVP",
+      roomPhase: snap.phase,
+      totalQuestions: snap.totalQuestions || 5,
+      comboCount: self.combo || 0,
+      "player.name": self.username || this.data.player.name,
+      "player.avatar": self.avatarUrl || this.data.player.avatar,
+      "player.score": self.score || 0,
+      "player.connected": self.connected !== false,
+      "opponent.name": opp.username || this.data.opponent.name,
+      "opponent.avatar": opp.avatarUrl || this.data.opponent.avatar,
+      "opponent.score": opp.score || 0,
+      "opponent.connected": opp.connected !== false
+    });
+
+    if (snap.phase === "READY" && !self.ready) {
+      try {
+        app.wsClient.sendRoomReady(battleId);
+      } catch (e) {
+        // Ignore transient send
+      }
+    }
+
+    if (snap.phase === "COUNTDOWN") {
+      this._countdownDeadlineMs = Number(snap.phaseDeadlineMs || 0);
+      staleGuard.invalidate();
+      this.setData({ currentQuestion: null, userAnswer: "" });
+    } else if (snap.phase === "PLAYING") {
+      this._matchDeadlineMs = Number(snap.phaseDeadlineMs || 0);
+      this._cooldownUntilMs = Math.max(this._cooldownUntilMs, Number(self.cooldownUntilMs || 0));
+      if (snap.currentQuestion) {
+        const cur = this.data.currentQuestion;
+        if (!cur || cur.questionIndex !== snap.currentQuestion.questionIndex) {
+          this.applyActiveQuestion(battleId, snap.currentQuestion);
+        }
+      }
+    } else if (snap.phase === "SETTLING") {
+      this.onRoomSettling();
+    }
+    this.updateClockDisplay();
+  },
+
+  updateClockDisplay() {
+    const serverNow = Date.now() + this._clockOffsetMs;
+    const updates = {};
+
+    if (this.data.roomPhase === "COUNTDOWN" && this._countdownDeadlineMs > 0) {
+      updates.phaseCountdownSec = Math.max(0, Math.ceil((this._countdownDeadlineMs - serverNow) / 1000));
+    }
+    if (this.data.roomPhase === "PLAYING" && this._matchDeadlineMs > 0) {
+      const rem = Math.max(0, Math.ceil((this._matchDeadlineMs - serverNow) / 1000));
+      updates.remainingMatchSec = rem;
+      updates.formattedTime = this.formatSeconds(rem);
+    }
+    if (this._cooldownUntilMs > serverNow) {
+      updates.cooldownSec = Math.ceil((this._cooldownUntilMs - serverNow) / 1000);
+    } else if (this.data.cooldownSec !== 0) {
+      updates.cooldownSec = 0;
+    }
+
+    if (Object.keys(updates).length > 0) {
+      this.setData(updates);
+    }
+  },
+
+  formatSeconds(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+  },
+
+  applyActiveQuestion(battleKey, q) {
+    if (!q) return;
+    staleGuard.advance(battleKey, q.questionIndex);
+    handwritingModule.clearCanvas();
+
+    const parsed = battleLogic.parsePromptWithBlank(q.prompt);
+    const inferenceMode = battleLogic.decideInferenceMode(q.answerSpec);
+    const allowedStr = q.answerSpec && q.answerSpec.allowedChars ? q.answerSpec.allowedChars : "0123456789";
+    const keypadChars = Array.from(allowedStr);
+
+    this._questionShownAtMs = Date.now();
+    this.setData({
+      currentQuestionIndex: q.questionIndex,
+      currentQuestion: q,
+      questionBeforeBank: parsed.before,
+      questionAfterBank: parsed.after,
+      inferenceMode,
+      keypadChars,
+      userAnswer: "",
+      answerStatus: "",
+      isShaking: false,
+      submitting: false
+    });
+  },
+
+  // ---------------- Handwriting Recognition & Guard ----------------
+
+  handleCapturedHandwriting(imageData) {
+    const q = this.data.currentQuestion;
+    if (!q || this.data.roomPhase !== "PLAYING" || this.data.isGameFinished || this.data.submitting) {
+      return;
+    }
+    if (this.data.cooldownSec > 0) {
+      wx.showToast({ title: `冷却中，请 ${this.data.cooldownSec} 秒后重试`, icon: "none" });
+      return;
+    }
+
+    const battleKey = this.data.isPractice ? this.data.sessionId : this.data.battleId;
+    const token = staleGuard.capture(battleKey, q.questionIndex);
+
+    inferenceUtils.runSpecInference(
+      imageData,
+      q.answerSpec,
+      (recognizedText) => {
+        if (!staleGuard.isValid(token) || this.data.isGameFinished) {
+          console.log("丢弃切题或结束后的迟到识别结果:", recognizedText);
+          return;
+        }
+        if (!recognizedText) {
+          wx.showToast({ title: "未识别出有效字符，请重画或使用下方按键", icon: "none" });
+          return;
+        }
+
+        if (this.data.inferenceMode === "SINGLE_CHAR") {
+          const single = recognizedText.slice(0, 1);
+          this.setData({ userAnswer: single });
+          this.submitAnswerValue(single);
+        } else {
+          const maxLen = (q.answerSpec && q.answerSpec.maxLength) || 6;
+          const combined = (this.data.userAnswer + recognizedText).slice(0, maxLen);
+          this.setData({ userAnswer: combined });
+        }
+      },
+      (err) => {
+        if (!staleGuard.isValid(token)) return;
+        wx.showToast({ title: String(err || "手写识别失败"), icon: "none" });
+      }
+    );
+  },
+
+  // Quick keypad / correction controls
+  onKeypadChar(e) {
+    const ch = e.currentTarget.dataset.ch;
+    const q = this.data.currentQuestion;
+    if (!q || !ch || this.data.roomPhase !== "PLAYING" || this.data.submitting) return;
+    if (this.data.inferenceMode === "SINGLE_CHAR") {
+      this.setData({ userAnswer: ch });
+      this.submitAnswerValue(ch);
+      return;
+    }
+    const maxLen = (q.answerSpec && q.answerSpec.maxLength) || 8;
+    const next = (this.data.userAnswer + ch).slice(0, maxLen);
+    this.setData({ userAnswer: next });
+  },
+
+  onBackspaceAnswer() {
+    const cur = this.data.userAnswer || "";
+    if (!cur || this.data.submitting) return;
+    this.setData({ userAnswer: cur.slice(0, -1) });
+  },
+
+  onClearAnswer() {
+    if (this.data.submitting) return;
+    handwritingModule.clearCanvas();
+    this.setData({ userAnswer: "" });
+  },
+
+  submitManualAnswer() {
+    this.submitAnswerValue(this.data.userAnswer);
+  },
+
+  submitAnswerValue(rawAnswer) {
+    const ans = String(rawAnswer || "").trim();
+    const q = this.data.currentQuestion;
+    if (!q || !ans || this.data.submitting || this.data.roomPhase !== "PLAYING" || this.data.isGameFinished) {
+      return;
+    }
+    if (this.data.cooldownSec > 0) {
+      wx.showToast({ title: `防枚举冷却中 (${this.data.cooldownSec}s)`, icon: "none" });
+      return;
+    }
+
+    if (this.data.isPractice) {
+      this.handlePracticeSubmit(q, ans);
+      return;
+    }
+
+    const app = getApp();
+    this.setData({ submitting: true });
+    if (this._submitTimeout) clearTimeout(this._submitTimeout);
+    this._submitTimeout = setTimeout(() => {
+      this._submitTimeout = null;
+      if (this.data.submitting) {
+        this.setData({ submitting: false });
+      }
+    }, 3000);
+
+    try {
+      this._pendingSubmitActionId = app.wsClient.submitAnswer(this.data.battleId, q.questionIndex, ans);
+    } catch (err) {
+      clearTimeout(this._submitTimeout);
+      this._submitTimeout = null;
+      this._pendingSubmitActionId = null;
+      this.setData({ submitting: false });
+      wx.showToast({ title: err.message || "提交失败", icon: "none" });
+    }
+  },
+
+  handleAnswerAck(ack) {
+    if (!ack) return;
+    if (this._pendingSubmitActionId && ack.actionId && ack.actionId !== this._pendingSubmitActionId) {
+      return;
+    }
+    if (
+      ack.questionIndex !== undefined &&
+      this.data.currentQuestionIndex &&
+      Number(ack.questionIndex) !== Number(this.data.currentQuestionIndex)
+    ) {
+      return;
+    }
+    this._pendingSubmitActionId = null;
+    if (this._submitTimeout) {
+      clearTimeout(this._submitTimeout);
+      this._submitTimeout = null;
+    }
+    this.setData({ submitting: false });
+
+    const serverNow = Date.now() + this._clockOffsetMs;
+    if (ack.cooldownUntilMs && ack.cooldownUntilMs > serverNow) {
+      this._cooldownUntilMs = ack.cooldownUntilMs;
+      wx.showToast({ title: "连续答错触发 1.5 秒冷却", icon: "none" });
+    }
+
+    if (!ack.accepted && !ack.correct) {
+      wx.showToast({ title: ack.reason || "提交未受理", icon: "none" });
+      return;
+    }
+
+    if (ack.correct) {
+      this.playAudio("correct");
+      this.setData({
+        answerStatus: "correct",
+        comboCount: ack.newCombo || 0,
+        "player.score": ack.newScore
+      });
+    } else {
+      this.playAudio("wrong");
+      this.setData({
+        answerStatus: "wrong",
+        isShaking: true,
+        comboCount: 0
+      });
+      const wrongQIdx = this.data.currentQuestionIndex;
+      this.registerTimeout(() => {
+        if (this.data.isGameFinished || this.data.currentQuestionIndex !== wrongQIdx) return;
+        this.setData({
+          answerStatus: "",
+          isShaking: false,
+          userAnswer: ""
+        });
+      }, 650);
+    }
+  },
+
+  handlePracticeSubmit(q, ans) {
+    const elapsedMs = Math.max(0, Date.now() - this._questionShownAtMs);
+    this._practiceAnswers.push({
+      questionIndex: q.questionIndex,
+      answer: ans,
+      responseTimeMs: elapsedMs
+    });
+
+    const nextIdx = this._practiceIdx + 1;
+    if (nextIdx < this._practiceQuestions.length) {
+      this._practiceIdx = nextIdx;
+      this.applyActiveQuestion(this.data.sessionId, this._practiceQuestions[nextIdx]);
+      return;
+    }
+
+    this.finishPracticeCheck();
+  },
+
+  async finishPracticeCheck() {
+    const app = getApp();
+    this.setData({ isGameFinished: true, submitting: true });
+    staleGuard.invalidate();
+    wx.showLoading({ title: "服务端批改中..." });
+
+    try {
+      const res = await app.api.checkPractice(this.data.sessionId, this._practiceAnswers);
+      wx.hideLoading();
+      app.globalData.userInfoUpdated = true;
+
+      const wrongItems = (res.details || []).filter((d) => !d.correct);
+      const wrongSummary =
+        wrongItems.length > 0
+          ? `\n错题已自动收录错题本(${wrongItems.length}道)`
+          : "\n全部答对！";
+      wx.showModal({
+        title: "练习完成",
+        content: `得分: ${res.correctCount}/${res.totalQuestions}\n正确率: ${Number(res.accuracyPercent).toFixed(1)}%${wrongSummary}`,
+        showCancel: false,
+        success: () => wx.reLaunch({ url: "/pages/home/home" })
+      });
+    } catch (err) {
+      wx.hideLoading();
+      wx.showModal({
+        title: "提交失败",
+        content: err.message || "网络异常，请重试",
+        showCancel: false,
+        success: () => wx.reLaunch({ url: "/pages/home/home" })
+      });
+    }
+  },
+
+  handleGameOver(outcome) {
+    if (!outcome || this.data.isGameFinished) return;
+    const app = getApp();
+    this.setData({
+      isGameFinished: true,
+      roomPhase: "FINISHED"
+    });
+    staleGuard.invalidate();
+    this.clearAllTimers();
+    app.wsClient.markBattleTerminal(outcome.battleId);
+    app.globalData.lastFinishedBattleId = String(outcome.battleId);
+    app.globalData.userInfoUpdated = true;
+
+    const selfId = String(this.data.selfUserId || "");
+    const p1Id = String(outcome.p1UserId || "");
+    const isP1 = selfId && p1Id === selfId;
+    const myScore = isP1 ? outcome.p1Score : outcome.p2Score;
+    const oppScore = isP1 ? outcome.p2Score : outcome.p1Score;
+    const myDelta = Number(isP1 ? outcome.p1RatingDelta : outcome.p2RatingDelta || 0);
+
+    let title = "对局结束";
+    if (outcome.status === "ABORTED") {
+      title = "对局已取消";
+    } else if (outcome.status === "NO_CONTEST") {
+      title = "对局无效 (不计分)";
+    } else if (!outcome.winnerId) {
+      title = "握手言和 (平局)";
+    } else if (String(outcome.winnerId) === selfId) {
+      title = "恭喜你获胜！";
+    } else {
+      title = String(outcome.winnerId) === "0" ? "AI 陪练获胜" : "遗憾惜败";
+    }
+
+    const deltaText = outcome.rated
+      ? `积分变化: ${myDelta >= 0 ? "+" : ""}${myDelta.toFixed(1)}`
+      : "AI 陪练局（不计排位分）";
+
+    wx.showModal({
+      title,
+      content: `终局比分: ${myScore} : ${oppScore}\n结束原因: ${outcome.finishReason}\n${deltaText}`,
+      showCancel: false,
+      success: () => wx.reLaunch({ url: "/pages/home/home" })
+    });
+  },
+
+  // ---------------- Exit / Canvas / Scratchpad UI ----------------
+
+  canvasMove(e) {
+    handwritingModule.handleMove(e);
+  },
+
+  canvasEnd() {
+    handwritingModule.handleEnd();
+  },
+
+  canvasClear() {
+    handwritingModule.clearCanvas();
+  },
+
+  canvasOut() {
+    if (this.data.isGameFinished) {
+      wx.reLaunch({ url: "/pages/home/home" });
+      return;
+    }
+    if (!this.data.isPractice && this.data.roomPhase !== "PLAYING") {
+      wx.showToast({ title: "对局即将开始，请进入答题后再退出", icon: "none" });
+      return;
+    }
+    const content = this.data.isPractice
+      ? "确定退出当前练习吗？进度将不会保存。"
+      : "确定提前投降退出对战吗？退出后将按投降结算。";
+    wx.showModal({
+      title: this.data.isPractice ? "退出练习" : "投降退出",
+      content,
+      cancelText: "继续",
+      confirmText: "确定退出",
+      confirmColor: "#FF5252",
+      success: (res) => {
+        if (!res.confirm) return;
+        if (this.data.isPractice) {
+          this.setData({ isGameFinished: true });
+          this.clearAllTimers();
+          wx.reLaunch({ url: "/pages/home/home" });
+          return;
+        }
+        try {
+          getApp().wsClient.sendSurrender(this.data.battleId);
+        } catch (e) {
+          this.setData({ isGameFinished: true });
+          this.clearAllTimers();
+          wx.reLaunch({ url: "/pages/home/home" });
+        }
+      }
+    });
+  },
+
+  toggleScratchpad() {
+    const next = !this.data.showScratchpad;
+    this.setData({ showScratchpad: next });
+    if (next) {
+      this.registerTimeout(() => scratchpadModule.initCanvas(), 250);
+    }
+  },
+
+  keepScratchpad() {},
+
+  selectTool(e) {
+    const tool = e.currentTarget.dataset.tool;
+    this.setData({ scratchpadTool: tool });
+    scratchpadModule.setTool(tool);
+  },
+
+  clearScratchpad() {
+    scratchpadModule.clearCanvas();
+  },
+
+  scratchpadStart(e) {
+    scratchpadModule.handleStart(e);
+  },
+
+  scratchpadMove(e) {
+    scratchpadModule.handleMove(e);
+  },
+
+  scratchpadEnd() {
+    scratchpadModule.handleEnd();
+  },
+
+  startMoveScratchpadBtn(e) {
+    if (!e.touches || e.touches.length !== 1) return;
+    this.setData({
+      moveStartX: e.touches[0].clientX,
+      moveStartY: e.touches[0].clientY,
+      isMovingBtn: true
+    });
+  },
+
+  moveScratchpadBtn(e) {
+    if (!this.data.isMovingBtn || !e.touches || e.touches.length !== 1) return;
+    const windowInfo = wx.getWindowInfo();
+    const moveX = e.touches[0].clientX - this.data.moveStartX;
+    const moveY = e.touches[0].clientY - this.data.moveStartY;
+
+    let newRight = Math.max(10, Math.min(windowInfo.windowWidth - 100, this.data.btnPositionX - moveX));
+    let newBottom = Math.max(10, Math.min(windowInfo.windowHeight - 80, this.data.btnPositionY - moveY));
+
+    this.setData({
+      btnPositionX: newRight,
+      btnPositionY: newBottom,
+      moveStartX: e.touches[0].clientX,
+      moveStartY: e.touches[0].clientY,
+      scratchpadBtnStyle: `right:${newRight}px;bottom:${newBottom}px;`
+    });
+  },
+
+  endMoveScratchpadBtn() {
+    if (!this.data.isMovingBtn) return;
+    getApp().storage.setScratchpadBtnPos(this.data.btnPositionX, this.data.btnPositionY);
+    this.setData({ isMovingBtn: false });
+  },
+
+  onAvatarError(e) {
+    const type = e.currentTarget.dataset.type;
+    if (type === "player") {
+      this.setData({ "player.avatar": "/assets/user-avatar.png" });
+    } else if (type === "opponent") {
+      this.setData({ "opponent.avatar": "/assets/opponent-avatar.png" });
+    }
+  }
+});

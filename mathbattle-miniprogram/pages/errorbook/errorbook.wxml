@@ -1,0 +1,138 @@
+<!--pages/errorbook/errorbook.wxml-->
+<view class="container">
+  <view class="loading-container" wx:if="{{isLoading}}">
+    <view class="loading">
+      <view class="loading-icon"></view>
+      <text class="loading-text">加载中...</text>
+    </view>
+  </view>
+
+  <view class="filter-container card-container">
+    <view class="filter-header">
+      <text class="filter-title">模式筛选:</text>
+    </view>
+    <view class="filter-content">
+      <scroll-view scroll-x="true" class="filter-scroll" enhanced="true" show-scrollbar="false">
+        <view class="filter-items">
+          <view class="filter-item {{currentModeId === 0 ? 'active' : ''}}" bindtap="switchMode" data-mode-id="0">
+            全部
+          </view>
+          <block wx:for="{{byMode}}" wx:key="modeId">
+            <view
+              class="filter-item {{currentModeId === item.modeId ? 'active' : ''}}"
+              bindtap="switchMode"
+              data-mode-id="{{item.modeId}}">
+              {{item.modeName}} ({{item.count}})
+            </view>
+          </block>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <view class="stats-container card-container">
+    <view class="stats-header card-header">
+      <text class="stats-title card-title">错题统计</text>
+    </view>
+    <view class="stats-content card-content">
+      <view class="stats-item">
+        <text class="stats-label">待复习错题数</text>
+        <text class="stats-value">{{totalErrors || 0}}</text>
+      </view>
+
+      <block wx:if="{{frequentErrors && frequentErrors.length > 0}}">
+        <view class="frequent-container">
+          <view class="frequent-header">
+            <text class="frequent-title">高频错题 Top3:</text>
+          </view>
+          <view class="frequent-content">
+            <block wx:for="{{frequentErrors}}" wx:key="pedagogicalFingerprint" wx:if="{{index < 3}}">
+              <view class="frequent-item">
+                <view class="frequent-item-bg" style="width: {{item.weightPercentage}}"></view>
+                <view class="frequent-item-content">
+                  <text class="frequent-question">{{item.parsedContent}}</text>
+                  <text class="frequent-answer">{{item.correctAnswer}}</text>
+                  <text class="error-count">错{{item.errorCount}}次</text>
+                </view>
+              </view>
+            </block>
+          </view>
+        </view>
+      </block>
+      <view class="empty-frequent" wx:else>
+        <text>暂无高频错题</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="errorlist-container card-container">
+    <view class="errorlist-header card-header">
+      <view class="header-flex">
+        <text class="errorlist-title card-title">错题列表</text>
+        <button
+          class="practice-btn btn btn-success btn-md"
+          bindtap="generatePractice"
+          disabled="{{totalErrors === 0}}">巩固练习</button>
+      </view>
+    </view>
+
+    <view class="errorlist-content">
+      <view class="empty-list" wx:if="{{!errorList || errorList.length === 0}}">
+        <text>暂无待复习错题</text>
+      </view>
+
+      <scroll-view wx:else scroll-y="true" class="error-scroll-view" bindscrolltolower="loadMoreErrors" enhanced="true" show-scrollbar="true">
+        <block wx:for="{{errorList}}" wx:key="pedagogicalFingerprint">
+          <view class="error-item">
+            <view class="question-content">
+              <text class="mode-tag">{{item.modeName}}</text>
+              <text class="question-text">{{item.parsedContent}}</text>
+            </view>
+            <view class="answer-content">
+              <view class="answer-group">
+                <text class="answer-label">正确答案:</text>
+                <text class="correct-answer-highlight">{{item.correctAnswer}}</text>
+              </view>
+              <view class="answer-group">
+                <text class="answer-label">最近误答:</text>
+                <text class="wrong-answer">{{item.lastWrongAnswer}}</text>
+              </view>
+            </view>
+            <view class="operation">
+              <view class="error-time-container">
+                <view class="error-count-text">错误{{item.errorCount}}次 · 掌握度{{item.masteryLevel}}/3</view>
+                <view class="error-date">{{item.occurredDisplay}}</view>
+              </view>
+              <button
+                class="delete-btn btn btn-danger btn-sm"
+                bindtap="showDeleteConfirm"
+                data-fingerprint="{{item.pedagogicalFingerprint}}">已掌握</button>
+            </view>
+          </view>
+        </block>
+
+        <view class="loading-more" wx:if="{{isLoadingMore}}">
+          <text>加载更多...</text>
+        </view>
+        <view class="loading-more" wx:if="{{!isLoadingMore && hasReachedEnd && errorList.length > 0}}">
+          <text>已经到底啦</text>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <view class="modal-mask" wx:if="{{showDeleteModal}}">
+    <view class="modal">
+      <view class="modal-content">
+        <view class="modal-header"><text>确认标记掌握</text></view>
+        <view class="modal-body"><text>确定已掌握此题并将其从待复习列表移除？</text></view>
+        <view class="modal-footer">
+          <button class="cancel-btn" bindtap="cancelDelete">取消</button>
+          <button class="confirm-btn" bindtap="confirmDelete">确定</button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="safe-bottom"></view>
+</view>

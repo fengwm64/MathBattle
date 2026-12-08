@@ -1,0 +1,82 @@
+<!--pages/myinfo/myinfo.wxml-->
+<view class="user-info-container">
+  <view class="user-card">
+    <view class="avatar-section">
+      <view class="avatar-wrapper">
+        <image class="avatar" src="{{tempAvatarUrl || (userInfo && userInfo.avatarUrl) || '/assets/user-avatar.png'}}" mode="aspectFill"></image>
+        <view class="avatar-edit" wx:if="{{isEditing}}" bindtap="chooseAvatar">修改头像</view>
+      </view>
+    </view>
+
+    <view class="info-section" wx:if="{{userInfo}}">
+      <view class="info-item">
+        <text class="label">用户名</text>
+        <block wx:if="{{isEditing}}">
+          <input class="input" value="{{newUsername}}" bindinput="onUsernameInput" maxlength="20" placeholder="请输入用户名" />
+        </block>
+        <block wx:else>
+          <text class="value">{{userInfo.username}}</text>
+        </block>
+      </view>
+
+      <view class="info-item">
+        <text class="label">排位积分</text>
+        <text class="value">{{userInfo.ratingRounded}} (胜率 {{userInfo.winRatePercent}}%)</text>
+      </view>
+
+      <view class="info-item">
+        <text class="label">经验 / 金币</text>
+        <text class="value">{{userInfo.exp}} EXP / {{userInfo.coins}} 金币</text>
+      </view>
+
+      <view class="info-item">
+        <text class="label">用户 ID</text>
+        <text class="value">{{userInfo.userId}}</text>
+      </view>
+    </view>
+
+    <view class="btn-group">
+      <block wx:if="{{isEditing}}">
+        <button class="btn cancel" bindtap="toggleEdit">取消</button>
+        <button class="btn save" bindtap="saveUserInfo">保存</button>
+      </block>
+      <block wx:else>
+        <button class="btn edit" bindtap="toggleEdit">编辑资料</button>
+      </block>
+    </view>
+  </view>
+
+  <view class="battle-records-card">
+    <view class="card-title">战绩记录 (共 {{totalRecords}} 场)</view>
+
+    <view class="no-records" wx:if="{{battleRecords.length === 0}}">
+      暂无对战记录
+    </view>
+
+    <scroll-view class="record-list" scroll-y="true" bindscrolltolower="loadMoreRecords" wx:else>
+      <view class="record-item" wx:for="{{battleRecords}}" wx:key="battleId">
+        <view class="record-left">
+          <image class="opponent-avatar" src="{{item.opponentAvatarUrl || '/assets/user-avatar.png'}}" mode="aspectFill"></image>
+          <view class="record-info">
+            <view class="opponent-name">
+              <text class="opponent-tag">{{item.battleType === 'BOT_PRACTICE' ? 'AI陪练' : '对手'}}</text>{{item.opponentUsername}}
+            </view>
+            <view class="game-mode">
+              <text class="mode-tag">模式</text>{{item.modeName}}
+            </view>
+          </view>
+        </view>
+        <view class="record-right">
+          <view class="battle-result {{item.resultClass}}">
+            {{item.resultLabel}} ({{item.battleType === 'RANKED_PVP' ? item.deltaText : '不计分'}})
+          </view>
+          <view class="battle-score">{{item.userScore}} : {{item.opponentScore}}</view>
+          <view class="battle-time">{{item.finishedDisplay}}</view>
+        </view>
+      </view>
+      <view class="load-more" wx:if="{{currentPage >= totalPages && battleRecords.length > 0}}">
+        没有更多记录了
+      </view>
+    </scroll-view>
+  </view>
+</view>
