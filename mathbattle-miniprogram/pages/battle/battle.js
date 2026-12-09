@@ -514,7 +514,7 @@ Page({
     const allowedStr = q.answerSpec && q.answerSpec.allowedChars ? q.answerSpec.allowedChars : "0123456789";
     const keypadChars = Array.from(allowedStr);
     if (typeof handwritingModule.setCaptureTimeout === "function") {
-      handwritingModule.setCaptureTimeout(inferenceMode === "SINGLE_CHAR" ? 550 : 850);
+      handwritingModule.setCaptureTimeout(inferenceMode === "SINGLE_CHAR" ? 550 : 1000);
     }
 
     this._holdingCorrectAnim = false;
@@ -906,6 +906,12 @@ Page({
   },
 
   // ---------------- Exit / Canvas / Scratchpad UI ----------------
+
+  canvasStart(e) {
+    if (typeof handwritingModule.handleStart === "function") {
+      handwritingModule.handleStart(e);
+    }
+  },
 
   canvasMove(e) {
     handwritingModule.handleMove(e);

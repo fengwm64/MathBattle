@@ -2,6 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 
 const inference = require("../pages/battle/utils/inference.js");
+const handwriting = require("../pages/battle/utils/handwriting.js");
 
 function makeBlankImage(width, height) {
   const data = new Uint8ClampedArray(width * height * 4);
@@ -106,6 +107,89 @@ test("padCharToSquare and runMultiCharInference recognize multi-digit sequences 
     assert.equal(recognized.isMulti, true);
     inference.destroyInference();
   } finally {
+    global.wx = savedWx;
+  }
+});
+
+test("handwriting accumulates bounding box across multiple strokes/digits ('3' then '9') and cancels timer on touchstart", async () => {
+  const savedWx = global.wx;
+  const capturedRects = [];
+  const noop = () => {};
+  global.wx = {
+    createSelectorQuery: () => ({
+      select: () => ({
+        fields: () => ({
+          exec: (cb) =>
+            cb([
+              {
+                width: 300,
+                height: 300,
+                node: {
+                  width: 300,
+                  height: 300,
+                  getContext: () => ({
+                    fillStyle: "",
+                    strokeStyle: "",
+                    lineCap: "",
+                    lineJoin: "",
+                    lineWidth: 1,
+                    fillRect: noop,
+                    clearRect: noop,
+                    beginPath: noop,
+                    moveTo: noop,
+                    quadraticCurveTo: noop,
+                    stroke: noop,
+                    getImageData: (left, top, width, height) => {
+                      capturedRects.push({ left, top, width, height });
+                      return { width, height, data: new Uint8ClampedArray(width * height * 4) };
+                    }
+                  })
+                }
+              }
+            ])
+        })
+      })
+    })
+  };
+
+  try {
+    let capturedCount = 0;
+    await new Promise((resolve) => {
+      handwriting.init({
+        onImageCaptured: () => {
+          capturedCount += 1;
+          resolve();
+        }
+      });
+      handwriting.setCaptureTimeout(300);
+
+      // Digit 1 ('3') at x = 40..90, y = 80..180
+      handwriting.handleStart({ touches: [{ x: 40, y: 80 }] });
+      handwriting.handleMove({ changedTouches: [{ x: 90, y: 130 }] });
+      handwriting.handleMove({ changedTouches: [{ x: 45, y: 180 }] });
+      handwriting.handleEnd();
+
+      // Pause 100ms (still < 300ms timeout), then Digit 2 ('9') at x = 140..200, y = 80..180
+      setTimeout(() => {
+        handwriting.handleStart({ touches: [{ x: 140, y: 80 }] });
+        handwriting.handleMove({ changedTouches: [{ x: 200, y: 120 }] });
+        handwriting.handleMove({ changedTouches: [{ x: 180, y: 180 }] });
+        handwriting.handleEnd();
+      }, 100);
+    });
+
+    // Give a brief grace window to verify stroke 1 did not trigger a second capture
+    await new Promise((r) => setTimeout(r, 80));
+    assert.equal(capturedCount, 1);
+    assert.equal(capturedRects.length, 1);
+    const rect = capturedRects[0];
+    assert.ok(rect.left <= 40, `Expected crop left <= 40, got ${rect.left}`);
+    assert.ok(rect.left + rect.width >= 200, `Expected crop right >= 200, got ${rect.left + rect.width}`);
+    assert.ok(rect.top <= 80, `Expected crop top <= 80, got ${rect.top}`);
+    assert.ok(rect.top + rect.height >= 180, `Expected crop bottom >= 180, got ${rect.top + rect.height}`);
+  } finally {
+    handwriting.destroy();
+    handwriting.setCaptureTimeout(550);
     global.wx = savedWx;
   }
 });

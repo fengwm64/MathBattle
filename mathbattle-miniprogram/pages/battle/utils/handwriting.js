@@ -39,6 +39,18 @@ function resetStrokeBounds() {
   rightDownCorner = null;
 }
 
+function expandBounds(x, y) {
+  if (!leftUpCorner || !rightDownCorner) {
+    leftUpCorner = { x, y };
+    rightDownCorner = { x, y };
+  } else {
+    leftUpCorner.x = Math.min(leftUpCorner.x, x);
+    leftUpCorner.y = Math.min(leftUpCorner.y, y);
+    rightDownCorner.x = Math.max(rightDownCorner.x, x);
+    rightDownCorner.y = Math.max(rightDownCorner.y, y);
+  }
+}
+
 function fillWhiteBackground() {
   if (!context || canvasWidth <= 0 || canvasHeight <= 0) return;
   context.fillStyle = "rgb(255, 255, 255)";
@@ -70,6 +82,28 @@ function init(options = {}) {
     });
 }
 
+function handleStart(e) {
+  if (!context || !e) return;
+  const touch =
+    (e.touches && e.touches[0]) ||
+    (e.changedTouches && e.changedTouches[0]);
+  if (!touch) return;
+
+  clearCaptureTimer();
+  if (onDrawCallback) {
+    onDrawCallback(true);
+  }
+  const startPoint = {
+    x: touch.x,
+    y: touch.y,
+    t: Date.now(),
+    w: LINE_WIDTH
+  };
+  lastPoint = startPoint;
+  prevMidPoint = startPoint;
+  expandBounds(startPoint.x, startPoint.y);
+}
+
 function handleMove(e) {
   if (!context || !e || !e.changedTouches || !e.changedTouches.length) {
     return;
@@ -90,8 +124,7 @@ function handleMove(e) {
   if (!lastPoint) {
     lastPoint = currPoint;
     prevMidPoint = currPoint;
-    leftUpCorner = { x: currPoint.x, y: currPoint.y };
-    rightDownCorner = { x: currPoint.x, y: currPoint.y };
+    expandBounds(currPoint.x, currPoint.y);
     return;
   }
 
@@ -109,15 +142,7 @@ function handleMove(e) {
   context.quadraticCurveTo(lastPoint.x, lastPoint.y, midPoint.x, midPoint.y);
   context.stroke();
 
-  if (!leftUpCorner || !rightDownCorner) {
-    leftUpCorner = { x: currPoint.x, y: currPoint.y };
-    rightDownCorner = { x: currPoint.x, y: currPoint.y };
-  } else {
-    leftUpCorner.x = Math.min(leftUpCorner.x, currPoint.x);
-    leftUpCorner.y = Math.min(leftUpCorner.y, currPoint.y);
-    rightDownCorner.x = Math.max(rightDownCorner.x, currPoint.x);
-    rightDownCorner.y = Math.max(rightDownCorner.y, currPoint.y);
-  }
+  expandBounds(currPoint.x, currPoint.y);
 
   prevMidPoint = midPoint;
   lastPoint = currPoint;
@@ -184,6 +209,7 @@ function destroy() {
 
 module.exports = {
   init,
+  handleStart,
   handleMove,
   handleEnd,
   clearCanvas,

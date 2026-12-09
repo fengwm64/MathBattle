@@ -38,7 +38,7 @@ let pendingCallbacks = [];
 
 const THRESHOLD = 128;
 const MIN_CHAR_WIDTH = 4; // Allow thin vertical strokes such as '1'
-const MIN_GAP_WIDTH = 6;
+const MIN_GAP_WIDTH = 4;
 
 function initInference(modelPathOrOnSuccess, onSuccessMaybe, onErrorMaybe) {
   let modelPath = `${wx.env.USER_DATA_PATH}/best_mobilenet_v3.onnx`;
@@ -372,7 +372,9 @@ async function runMultiCharInference(imageData, onResult, onError) {
       }
     }
 
-    onResult && onResult(results.join(""), -1, charImages.length > 1);
+    const joined = results.join("");
+    console.log("[MultiChar] segmented=" + charImages.length + " -> " + joined);
+    onResult && onResult(joined, -1, charImages.length > 1);
   } catch (err) {
     onError && onError("多字符处理错误: " + (err && err.message ? err.message : err));
   }
