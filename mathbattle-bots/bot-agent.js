@@ -7,10 +7,10 @@ const DEFAULT_CONFIG = {
   wsUrl: 'ws://127.0.0.1:8081/ws',
   capabilities: ['HANDWRITING_17'],
   heartbeatIntervalMs: 10000,
-  // CRITICAL: refresh the match queue every 5500ms so the server's 8000ms
+  // CRITICAL: refresh the match queue every 2500ms so the server's 4000ms
   // BOT_PRACTICE idle fallback (MatchmakingMatcher.BOT_FALLBACK_WAIT_MS) is
   // never reached for a real-human RANKED_PVP match.
-  queueRefreshIntervalMs: 5500,
+  queueRefreshIntervalMs: 2500,
   queueRefreshGapMs: 100,
   reconnectBaseMs: 500,
   reconnectMaxMs: 4000,

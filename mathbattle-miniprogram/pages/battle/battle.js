@@ -1117,6 +1117,8 @@ Page({
 
   keepScratchpad() {},
 
+  noopTouch() {},
+
   selectTool(e) {
     const tool = e.currentTarget.dataset.tool;
     this.setData({ scratchpadTool: tool });

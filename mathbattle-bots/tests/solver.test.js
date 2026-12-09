@@ -304,7 +304,7 @@ function makeFakeScheduler() {
   };
 }
 
-test('QueueRefreshLoop: idle -> cancelSent -> joined transitions on 5500/100 cadence', () => {
+test('QueueRefreshLoop: idle -> cancelSent -> joined transitions on 2500/100 cadence', () => {
   const scheduler = makeFakeScheduler();
   const cancelCalls = [];
   const joinCalls = [];
@@ -323,7 +323,7 @@ test('QueueRefreshLoop: idle -> cancelSent -> joined transitions on 5500/100 cad
   loop.start();
   assert.equal(loop.state, 'idle', 'start schedules but does not fire immediately');
   assert.equal(scheduler.calls.intervals.length, 1);
-  assert.equal(scheduler.calls.intervals[0].ms, 5500, 'cancel interval is 5500ms');
+  assert.equal(scheduler.calls.intervals[0].ms, 2500, 'cancel interval is 2500ms');
 
   // Fire the interval -> MATCH_CANCEL sent.
   scheduler.calls.intervals[0].fn();

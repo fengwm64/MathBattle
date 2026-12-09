@@ -627,7 +627,12 @@
 /* 全屏草稿纸（修复双重 margin-top） */
 .scratchpad-container {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100vw;
+  height: 100vh;
   background: #f8fafc;
   z-index: 120;
   display: flex;
@@ -796,8 +801,13 @@
 
 .vs-fullscreen-overlay {
   position: fixed;
-  inset: 0;
-  z-index: 95;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 999;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -810,7 +820,8 @@
 
 .vs-panel {
   width: 100%;
-  height: 50%;
+  height: 50vh;
+  flex: 1;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -823,16 +834,16 @@
 
 .vs-panel.top {
   background: linear-gradient(160deg, #0b132b 0%, #172554 45%, #1d4ed8 100%);
-  padding-top: calc(env(safe-area-inset-top) + 48px);
-  padding-bottom: 52px;
-  justify-content: flex-start;
+  padding-top: calc(env(safe-area-inset-top) + 46px);
+  padding-bottom: 120px;
+  justify-content: space-between;
   border-bottom: 1px solid rgba(96, 165, 250, 0.35);
 }
 
 .vs-panel.bottom {
   background: linear-gradient(200deg, #b91c1c 0%, #7f1d1d 55%, #1c0a0a 100%);
-  padding-top: 52px;
-  padding-bottom: calc(env(safe-area-inset-bottom) + 22px);
+  padding-top: 128px;
+  padding-bottom: calc(env(safe-area-inset-bottom) + 20px);
   justify-content: space-between;
   border-top: 1px solid rgba(248, 113, 113, 0.35);
 }
@@ -847,7 +858,10 @@
 
 .vs-panel-speedlines {
   position: absolute;
-  inset: -40%;
+  top: -40%;
+  left: -40%;
+  width: 180%;
+  height: 180%;
   pointer-events: none;
   opacity: 0.22;
   background: repeating-linear-gradient(
@@ -886,7 +900,7 @@
 .vs-top-meta {
   position: relative;
   z-index: 2;
-  margin-bottom: 14px;
+  margin-bottom: 4px;
 }
 
 .vs-mode-badge {
@@ -907,7 +921,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .vs-fighter-card.self {
@@ -919,8 +933,8 @@
 }
 
 .vs-avatar-halo {
-  width: 80px;
-  height: 80px;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
   padding: 3px;
   box-sizing: border-box;
@@ -948,7 +962,7 @@
 }
 
 .vs-fighter-name {
-  font-size: 19px;
+  font-size: 17px;
   font-weight: 800;
   color: #ffffff;
   text-shadow: 0 2px 10px rgba(2, 6, 23, 0.65);
@@ -1007,7 +1021,10 @@
 
 .vs-tension-vignette {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
   z-index: 3;
   opacity: 0;
@@ -1030,12 +1047,13 @@
 
 /* 中央 VS / 倒计时舞台 */
 .vs-center-stage {
-  position: absolute;
+  position: fixed;
   left: 0;
   right: 0;
-  top: 50%;
+  width: 100vw;
+  top: 50vh;
   transform: translateY(-50%);
-  z-index: 6;
+  z-index: 1005;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1047,6 +1065,7 @@
   position: absolute;
   left: 0;
   right: 0;
+  width: 100%;
   top: 50%;
   transform: translateY(-50%);
   display: flex;
@@ -1071,9 +1090,9 @@
 .vs-countdown-track {
   position: relative;
   z-index: 3;
-  width: 240px;
+  width: 210px;
   height: 6px;
-  margin-top: 12px;
+  margin-top: 10px;
   border-radius: 999px;
   background: rgba(15, 23, 42, 0.72);
   border: 1px solid rgba(255, 255, 255, 0.24);
@@ -1128,13 +1147,13 @@
 .vs-mini-crest {
   position: relative;
   z-index: 3;
-  margin-bottom: 10px;
-  padding: 3px 14px;
+  margin-bottom: 8px;
+  padding: 2px 12px;
   border-radius: 999px;
   background: linear-gradient(135deg, #f59e0b, #ea580c);
   border: 1.5px solid rgba(255, 255, 255, 0.85);
   color: #ffffff;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 900;
   letter-spacing: 1.5px;
   box-shadow: 0 4px 14px rgba(234, 88, 12, 0.55);
@@ -1143,8 +1162,8 @@
 .vs-countdown-ring-wrap {
   position: relative;
   z-index: 2;
-  width: 148px;
-  height: 148px;
+  width: 120px;
+  height: 120px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1152,7 +1171,11 @@
 
 .cd-shockwave {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
   border-radius: 50%;
   border: 3px solid rgba(251, 191, 36, 0.82);
   opacity: 0;
@@ -1176,8 +1199,8 @@
 }
 
 .cd-ring-core {
-  width: 124px;
-  height: 124px;
+  width: 106px;
+  height: 106px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(30, 41, 59, 0.96) 0%, rgba(15, 23, 42, 0.98) 100%);
   border: 4px solid #fbbf24;
@@ -1198,7 +1221,7 @@
 }
 
 .cd-digit {
-  font-size: 74px;
+  font-size: 62px;
   font-weight: 900;
   line-height: 1;
   color: #fde047;
@@ -1226,13 +1249,13 @@
 .vs-countdown-caption {
   position: relative;
   z-index: 3;
-  margin-top: 10px;
-  padding: 5px 16px;
+  margin-top: 8px;
+  padding: 4px 14px;
   border-radius: 999px;
   background: rgba(15, 23, 42, 0.86);
   border: 1px solid rgba(251, 191, 36, 0.45);
   color: #fef3c7;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.8px;
 }

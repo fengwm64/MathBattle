@@ -168,7 +168,9 @@
   <!-- 全屏 VS 联动 3 秒开战倒计时幕布（仅限实时对战） -->
   <view
     class="vs-fullscreen-overlay {{vsStageState}} {{roomPhase === 'COUNTDOWN' && phaseCountdownSec === 1 ? 'urgent' : ''}}"
-    wx:if="{{!isPractice && showVsOverlay}}">
+    wx:if="{{!isPractice && showVsOverlay}}"
+    catchtouchmove="noopTouch"
+    catchtap="noopTouch">
     <view class="vs-panel top">
       <view class="vs-panel-speedlines"></view>
       <view class="vs-panel-glow blue"></view>

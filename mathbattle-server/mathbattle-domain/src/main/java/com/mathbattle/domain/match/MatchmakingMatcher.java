@@ -8,12 +8,12 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Monotonic symmetric rating expansion matchmaking + 8-second explicit AI bot fallback.
+ * Monotonic symmetric rating expansion matchmaking + 4-second fast bot fallback.
  */
 public final class MatchmakingMatcher {
 
-    public static final long BOT_FALLBACK_WAIT_MS = 8_000L;
-    public static final double RECENT_OPPONENT_AVOID_SEC = 4.0;
+    public static final long BOT_FALLBACK_WAIT_MS = 4_000L;
+    public static final double RECENT_OPPONENT_AVOID_SEC = 2.0;
 
     public static double expansionHalfWidth(double waitSec, double rd) {
         double clampedWait = Math.max(0.0, waitSec);

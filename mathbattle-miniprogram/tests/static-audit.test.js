@@ -104,6 +104,15 @@ test("pages contain zero user-visible AI/bot identity leaks", () => {
   }
 });
 
+test("WXSS stylesheets avoid Skyline-unsupported inset shorthand", () => {
+  const allFiles = walkFiles(ROOT).filter((f) => f.endsWith(".wxss"));
+  assert.ok(allFiles.length >= 5);
+  for (const f of allFiles) {
+    const content = fs.readFileSync(f, "utf8");
+    assert.ok(!/\binset\s*:/.test(content), `Skyline-unsupported 'inset:' shorthand in ${f}`);
+  }
+});
+
 const legacyInference = path.resolve(
   ROOT,
   "..",
