@@ -1,5 +1,14 @@
 <!--pages/errorbook/errorbook.wxml-->
 <view class="container">
+  <view
+    class="page-header"
+    style="padding-top: {{headerTopPx}}px; padding-right: {{headerRightReservePx}}px;">
+    <view class="page-header-inner" style="height: {{headerHeightPx}}px;">
+      <text class="page-header-title">错题本</text>
+      <text class="page-header-badge">待复习 {{totalErrors || 0}} 题</text>
+    </view>
+  </view>
+
   <view class="loading-container" wx:if="{{isLoading}}">
     <view class="loading">
       <view class="loading-icon"></view>

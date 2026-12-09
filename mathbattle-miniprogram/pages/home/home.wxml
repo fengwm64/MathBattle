@@ -1,134 +1,176 @@
 <!--pages/home/home.wxml-->
-<view wx:if="{{serverHealthError}}" class="server-error-container">
-  <view class="server-error-icon">⚠️</view>
-  <view class="server-error-text">服务器暂不可用</view>
-  <view class="server-error-subtext">请确认后端服务已启动后重试</view>
-  <button bindtap="retryLogin" class="retry-button">重新连接</button>
+<view wx:if="{{serverHealthError}}" class="status-empty-page">
+  <view class="status-card">
+    <view class="server-error-icon">⚠️</view>
+    <view class="server-error-text">服务器暂不可用</view>
+    <view class="server-error-subtext">请确认后端服务已启动后重试</view>
+    <view class="retry-button" bindtap="retryLogin">重新连接</view>
+  </view>
 </view>
 
-<view wx:elif="{{!isLoggedIn && !loginFailed}}" class="loading-container">
+<view wx:elif="{{!isLoggedIn && !loginFailed}}" class="status-empty-page">
   <view class="loading-text">正在登录，请稍候...</view>
 </view>
 
-<view wx:elif="{{loginFailed}}" class="login-failed-container">
-  <view class="login-failed-text">登录失败，请重试</view>
-  <button bindtap="retryLogin" class="retry-button">重新登录</button>
+<view wx:elif="{{loginFailed}}" class="status-empty-page">
+  <view class="status-card">
+    <view class="login-failed-text">登录失败，请重试</view>
+    <view class="retry-button" bindtap="retryLogin">重新登录</view>
+  </view>
 </view>
 
 <view wx:elif="{{isLoggedIn}}" class="page">
-  <view class="header-bar {{isPhoneDevice ? 'title-phone' : 'title-pc'}}">
-    <view class="title">口算PK</view>
-    <button class="lb-trigger-btn" bindtap="openLeaderboard">🏆 排行榜</button>
+  <!-- 顶部胶囊安全导航栏 -->
+  <view
+    class="header-bar"
+    style="padding-top: {{headerTopPx}}px; padding-right: {{headerRightReservePx}}px;">
+    <view class="header-bar-inner" style="height: {{headerHeightPx}}px;">
+      <view class="title">口算PK</view>
+      <view class="lb-trigger-btn" hover-class="btn-pressed" bindtap="openLeaderboard">🏆 排行榜</view>
+    </view>
   </view>
 
-  <!-- 用户信息栏 -->
+  <!-- 英雄战绩卡 -->
   <view class="user-info">
-    <image class="user-avatar" src="{{userInfo.avatarUrl}}" mode="aspectFill" />
-    <view class="user-details">
-      <view class="username-section">
-        <text class="username">{{userInfo.username}}</text>
-        <text class="rating-badge">{{userInfo.rating}} 分</text>
-      </view>
-      <view class="user-stats">
-        <view class="stat-item">
-          <view class="stat-header">
-            <image class="stat-icon" src="/assets/trophy.png" />
-            <text class="stat-label">胜场</text>
+    <view class="user-top-row">
+      <view class="user-identity">
+        <image class="user-avatar" src="{{userInfo.avatarUrl}}" mode="aspectFill" />
+        <view class="username-col">
+          <view class="username-section">
+            <text class="username">{{userInfo.username}}</text>
+            <text class="rating-badge">{{userInfo.rating}} 分</text>
           </view>
-          <text class="stat-value">{{userInfo.wins}}场</text>
-        </view>
-        <view class="stat-item">
-          <view class="stat-header">
-            <image class="stat-icon" src="/assets/chart.png" />
-            <text class="stat-label">胜率</text>
-          </view>
-          <text class="stat-value">{{userInfo.winRate}}</text>
+          <text class="user-subtitle">实时排位 · 错题复练</text>
         </view>
       </view>
-    </view>
-
-    <view class="user-grade">
       <picker class="grade-picker" bindchange="changeTier" range="{{tierOptions}}" value="{{currentTierIndex}}">
         <view class="picker-content">
           <text>{{currentTierName}}</text>
           <image class="arrow-down" src="/assets/arrow-down.png" />
         </view>
       </picker>
-      <view class="star-rating">
-        <block wx:for="{{5}}" wx:key="index">
-          <image class="star" src="{{index < currentStar ? '/assets/star-full.png' : '/assets/star-empty.png'}}" />
-        </block>
+    </view>
+
+    <view class="user-stats">
+      <view class="stat-item">
+        <view class="stat-header">
+          <image class="stat-icon" src="/assets/trophy.png" />
+          <text class="stat-label">胜场</text>
+        </view>
+        <text class="stat-value">{{userInfo.wins}} 场</text>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-item">
+        <view class="stat-header">
+          <image class="stat-icon" src="/assets/chart.png" />
+          <text class="stat-label">胜率</text>
+        </view>
+        <text class="stat-value">{{userInfo.winRate}}</text>
+      </view>
+      <view class="stat-divider"></view>
+      <view class="stat-item star-item">
+        <text class="stat-label">段位星级</text>
+        <view class="star-rating">
+          <block wx:for="{{5}}" wx:key="index">
+            <text class="star-glyph {{index < currentStar ? 'active' : ''}}">★</text>
+          </block>
+        </view>
       </view>
     </view>
   </view>
 
-  <!-- 5 个高流动性实时排位赛场 -->
+  <!-- 实时排位赛场 -->
   <view class="ranked-section">
     <view class="section-header">
-      <text class="section-title">实时排位赛场</text>
-      <text class="section-sub">Glicko-2 匹配</text>
+      <view class="section-title-group">
+        <view class="section-accent"></view>
+        <text class="section-title">实时排位赛场</text>
+      </view>
+      <text class="section-pill">Glicko-2 匹配</text>
     </view>
     <scroll-view scroll-x="true" class="ranked-scroll" enhanced="true" show-scrollbar="false">
       <view class="ranked-cards-row">
         <view class="ranked-card" wx:for="{{rankedPlaylists}}" wx:key="playlistId">
+          <view class="ranked-card-top">
+            <text class="ranked-count-chip">{{item.questionCount}} 题竞速</text>
+          </view>
           <view class="ranked-card-name">{{item.playlistName}}</view>
           <view class="ranked-card-desc">{{item.description}}</view>
-          <button
+          <view
             class="ranked-join-btn"
+            hover-class="btn-pressed"
             bindtap="startRanked"
-            data-playlist-id="{{item.playlistId}}">⚔️ 开始排位 ({{item.questionCount}}题)</button>
+            data-playlist-id="{{item.playlistId}}">⚔️ 开始排位</view>
         </view>
       </view>
     </scroll-view>
   </view>
 
-  <!-- 33 模式个人专项练习 -->
+  <!-- 个人专项练习 -->
   <view class="game-container">
-    <view class="game-container-decoration"></view>
-    <view class="game-header">
-      <text class="game-title">专项练习 ({{currentTierName}})</text>
-      <view class="game-title-underline"></view>
+    <view class="section-header game-header">
+      <view class="section-title-group">
+        <view class="section-accent amber"></view>
+        <text class="section-title">专项练习 ({{currentTierName}})</text>
+      </view>
+      <text class="section-pill">左右滑动</text>
     </view>
 
-    <swiper class="game-cards" autoplay="{{false}}" duration="400" indicator-dots="{{true}}" circular="{{false}}">
+    <swiper
+      class="game-cards"
+      autoplay="{{false}}"
+      duration="350"
+      indicator-dots="{{false}}"
+      circular="{{false}}"
+      next-margin="36rpx"
+      bindchange="onPracticeSwiperChange">
       <block wx:for="{{practiceModes}}" wx:key="modeId">
-        <swiper-item class="game-card">
-          <view class="game-card-highlight"></view>
-          <view class="card-content">
-            <text class="card-title">
-              <text class="card-title-star-left">✱</text>
-              {{item.title}}
-              <text class="card-title-star-right">✱</text>
-            </text>
-            <view class="game-description">{{item.description}}</view>
-            <view class="game-difficulty">
-              难度：
-              <block wx:for="{{item.difficulty}}" wx:key="*this" wx:for-item="star">
-                <text class="difficulty-star">★</text>
-              </block>
-              <block wx:for="{{5 - item.difficulty}}" wx:key="*this" wx:for-item="emptyStar">
-                <text class="difficulty-star empty">☆</text>
-              </block>
+        <swiper-item class="swiper-slide">
+          <view class="game-card">
+            <view class="game-card-top">
+              <view class="game-difficulty">
+                <text class="diff-label">难度</text>
+                <block wx:for="{{item.difficulty}}" wx:key="*this" wx:for-item="star">
+                  <text class="difficulty-star">★</text>
+                </block>
+                <block wx:for="{{5 - item.difficulty}}" wx:key="*this" wx:for-item="emptyStar">
+                  <text class="difficulty-star empty">★</text>
+                </block>
+              </view>
+              <text class="practice-count-chip">{{item.questionCount}} 题练习</text>
             </view>
-            <button
+
+            <view class="card-body">
+              <text class="card-title">{{item.title}}</text>
+              <view class="game-description">{{item.description}}</view>
+            </view>
+
+            <view
               class="invite-pk-button {{practiceButtonActive ? 'button-active' : ''}}"
+              hover-class="btn-pressed"
               bindtap="startPractice"
               bindtouchstart="buttonTouchStart"
               bindtouchend="buttonTouchEnd"
               data-button="practice"
               data-mode-id="{{item.modeId}}"
-              data-count="{{item.questionCount}}">📝 开始练习 ({{item.questionCount}}题)</button>
+              data-count="{{item.questionCount}}">开始练习 ({{item.questionCount}}题)</view>
           </view>
         </swiper-item>
       </block>
     </swiper>
+
+    <view class="swiper-dots" wx:if="{{practiceModes.length > 1}}">
+      <block wx:for="{{practiceModes}}" wx:key="modeId">
+        <view class="swiper-dot {{index === practiceSwiperIndex ? 'active' : ''}}"></view>
+      </block>
+    </view>
   </view>
 
   <!-- 全服排行榜弹窗 -->
   <view class="lb-modal-mask" wx:if="{{showLeaderboard}}" bindtap="closeLeaderboard">
     <view class="lb-modal" catchtap="noop">
       <view class="lb-modal-header">
-        <text class="lb-modal-title">全服 Glicko-2 排行榜</text>
+        <text class="lb-modal-title">🏆 全服 Glicko-2 排行榜</text>
         <text class="lb-close" bindtap="closeLeaderboard">✕</text>
       </view>
       <view class="lb-my-bar" wx:if="{{leaderboardData}}">

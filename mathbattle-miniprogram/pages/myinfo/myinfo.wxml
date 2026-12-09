@@ -1,5 +1,13 @@
 <!--pages/myinfo/myinfo.wxml-->
 <view class="user-info-container">
+  <view
+    class="page-header"
+    style="padding-top: {{headerTopPx}}px; padding-right: {{headerRightReservePx}}px;">
+    <view class="page-header-inner" style="height: {{headerHeightPx}}px;">
+      <text class="page-header-title">我的</text>
+    </view>
+  </view>
+
   <view class="user-card">
     <view class="avatar-section">
       <view class="avatar-wrapper">

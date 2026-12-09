@@ -1,5 +1,6 @@
 // pages/errorbook/errorbook.js
 const battleLogic = require("../../utils/battle-logic.js");
+const { getCapsuleHeaderMetrics } = require("../../utils/layout.js");
 
 Page({
   data: {
@@ -15,11 +16,15 @@ Page({
     showDeleteModal: false,
     fingerprintToDelete: "",
     isLoadingMore: false,
-    hasReachedEnd: false
+    hasReachedEnd: false,
+    headerTopPx: 48,
+    headerHeightPx: 32,
+    headerRightReservePx: 108
   },
 
   onLoad() {
     this._skipNextShow = true;
+    this.setData(getCapsuleHeaderMetrics());
     this.refreshAll();
   },
 

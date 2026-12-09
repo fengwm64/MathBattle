@@ -59,18 +59,39 @@ Component({
   },
   lifetimes: {
     attached() {
-      const rect = wx.getMenuButtonBoundingClientRect()
-      const deviceInfo = wx.getDeviceInfo();
-      const windowInfo = wx.getWindowInfo()
-      const isAndroid = deviceInfo.platform === 'android'
-      const isDevtools = deviceInfo.platform === 'devtools'
+      let safeAreaTop = 'padding-top: 48px; height: 88px; padding-bottom: 8px;';
+      let innerPaddingRight = 'padding-right: 108px';
+      let leftWidth = 'width: 108px';
+      let isAndroid = false;
+
+      try {
+        const rect = typeof wx.getMenuButtonBoundingClientRect === 'function'
+          ? wx.getMenuButtonBoundingClientRect()
+          : null;
+        const deviceInfo = typeof wx.getDeviceInfo === 'function' ? wx.getDeviceInfo() : {};
+        const windowInfo = typeof wx.getWindowInfo === 'function' ? wx.getWindowInfo() : {};
+        isAndroid = deviceInfo.platform === 'android';
+
+        const top = rect && rect.top > 0
+          ? rect.top
+          : (windowInfo.safeArea && windowInfo.safeArea.top ? windowInfo.safeArea.top + 4 : 48);
+        const capHeight = rect && rect.height > 0 ? rect.height : 32;
+        const winWidth = windowInfo.windowWidth > 0 ? windowInfo.windowWidth : 375;
+        const rightReserve = rect && rect.left > 0 ? Math.max(96, winWidth - rect.left + 12) : 108;
+
+        innerPaddingRight = `padding-right: ${rightReserve}px`;
+        leftWidth = `width: ${rightReserve}px`;
+        safeAreaTop = `padding-top: ${top}px; height: ${top + capHeight + 8}px; padding-bottom: 8px`;
+      } catch (e) {
+        // Fallback defaults above
+      }
+
       this.setData({
         ios: !isAndroid,
-        innerPaddingRight: `padding-right: ${windowInfo.windowWidth - rect.left}px`,
-        leftWidth: `width: ${windowInfo.windowWidth - rect.left }px`,
-        safeAreaTop: isDevtools || isAndroid ? `height: calc(var(--height) + ${windowInfo.safeArea.top}px); padding-top: ${windowInfo.safeArea.top}px` : ``
-      })
-
+        innerPaddingRight,
+        leftWidth,
+        safeAreaTop
+      });
     },
   },
   /**

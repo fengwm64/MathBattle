@@ -1,35 +1,13 @@
 /* pages/battle/battle.wxss */
 
-/* 动态背景样式优化 - 使用更柔和的渐变 */
 .dynamic-background {
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
   height: 100%;
-  background: linear-gradient(135deg, #2a5298 0%, #1b3b72 50%, #152a4f 100%);
-  z-index: -1; /* 确保背景在所有内容之下 */
-  overflow: hidden;
-}
-
-.dynamic-background::before {
-  content: '';
-  position: absolute;
-  top: -50%;
-  left: -50%;
-  width: 200%;
-  height: 200%;
-  background: radial-gradient(circle, transparent 20%, rgba(255, 255, 255, 0.02) 20%, rgba(255, 255, 255, 0.02) 21%, transparent 21%),
-              radial-gradient(circle, transparent 20%, rgba(255, 255, 255, 0.02) 20%, rgba(255, 255, 255, 0.02) 21%, transparent 21%);
-  background-size: 50px 50px;
-  background-position: 0 0, 25px 25px;
-  animation: moveBackground 120s linear infinite;
-  opacity: 0.4;
-}
-
-@keyframes moveBackground {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  background: linear-gradient(165deg, #0f172a 0%, #172554 52%, #1e3a8a 100%);
+  z-index: -1;
 }
 
 .battle-container {
@@ -37,120 +15,182 @@
   flex-direction: column;
   height: 100vh;
   width: 100%;
-  position: relative;
-  z-index: 2;
-  background: transparent; /* 改为透明，显示背景 */
-  padding: 0;
-  overflow-x: hidden;
-}
-
-/* 对战信息栏样式优化 - 使用更统一的颜色方案 */
-.battle-info-container {
-  width: 94%;
-  margin: 10px auto 15px;
-  padding: 10rpx 20rpx;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background-color: rgba(255,255,255,0.8);
-  border-radius: 16rpx;
-  box-shadow: 0 2rpx 5rpx rgba(0,0,0,0.1);
   box-sizing: border-box;
+  overflow: hidden;
   position: relative;
-  z-index: 10;
-  backdrop-filter: blur(5px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  z-index: 1;
 }
 
-.battle-info-container::after {
-  content: '';
-  position: absolute;
-  bottom: -10px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 50px;
-  height: 10px;
-  background: rgba(255, 255, 255, 0.15);
-  border-radius: 0 0 25px 25px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
-  z-index: -1;
+/* 练习模式 HUD */
+.practice-hud {
+  margin: 6px 16px 10px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.practice-hud-left {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.practice-step-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.practice-step-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #f8fafc;
+  letter-spacing: 0.3px;
+}
+
+.fun-progress-container {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+}
+
+.fun-progress-track {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8, #3b82f6);
+  transition: width 0.3s ease;
+}
+
+.hud-timer-pill {
+  flex-shrink: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+}
+
+.hud-timer-pill.compact {
+  padding: 4px 10px;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+@keyframes timerPulse {
+  0% { background: #ef4444; }
+  50% { background: #dc2626; }
+  100% { background: #ef4444; }
+}
+
+.timer-warning {
+  animation: timerPulse 1s infinite;
+}
+
+/* 实时排位 / AI 陪练记分牌 */
+.battle-info-container {
+  margin: 6px 16px 10px;
+  padding: 12px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .player-info {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  width: 40%;
-  position: relative; /* 添加相对定位 */
-  box-sizing: border-box;
-  padding: 0 5px; /* 添加一些内边距 */
-  transition: all 0.3s ease; /* 添加过渡效果 */
+  gap: 6px;
 }
 
-.player-info.left {
-  align-items: flex-start;
+.player-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-.player-info.right {
-  align-items: flex-end;
-  padding-right: 5px; /* 确保右侧有足够空间 */
+.player-head.right {
+  justify-content: flex-end;
 }
 
-.player-info:hover {
-  transform: translateY(-2px); /* 悬停时微微上移，增加交互感 */
-}
-
-/* 改进头像样式 */
 .player-avatar {
-  width: 80rpx;
-  height: 80rpx;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   overflow: hidden;
-  box-shadow: 0 2rpx 10rpx rgba(0,0,0,0.2);
-  background-color: #f0f0f0;
-  position: relative;
+  border: 2px solid rgba(56, 189, 248, 0.75);
+  background: #1e293b;
+  flex-shrink: 0;
 }
 
 .player-avatar.opponent {
-  background-color: #ffebee;
-  border-color: #ffcdd2;
+  border-color: rgba(248, 113, 113, 0.8);
 }
 
 .player-avatar image {
   width: 100%;
   height: 100%;
-  object-fit: cover;
 }
 
-/* 玩家名称和进度 - 调整颜色为白色，增强可读性 */
+.player-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.player-meta.right {
+  align-items: flex-end;
+}
+
 .player-name {
-  margin: 5px 0;
-  font-size: 14px;
-  font-weight: bold;
-  color: rgba(68, 68, 68, 0.9);
-  max-width: 100%;
+  font-size: 13px;
+  font-weight: 700;
+  color: #f8fafc;
+  max-width: 96px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 
-/* 改进进度条样式 */
+.combo-tag {
+  align-self: flex-start;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #f59e0b;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+}
+
 .player-progress {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  margin-top: 10rpx;
-  width: 100%;
+  gap: 3px;
 }
 
 .progress-text {
-  font-size: 26rpx;
-  color: #666;
-  margin-bottom: 5rpx;
-}
-
-.player-info.left .progress-text {
-  text-align: left;
+  font-size: 11px;
+  color: rgba(248, 250, 252, 0.82);
+  font-weight: 600;
 }
 
 .player-info.right .progress-text {
@@ -159,984 +199,323 @@
 
 .progress-bar {
   width: 100%;
-  height: 12rpx;
-  background-color: #f0f0f0;
-  border-radius: 4rpx;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
   overflow: hidden;
 }
 
 .progress-fill {
   height: 100%;
-  background-color: #4CAF50;
-  border-radius: 4rpx;
-  transition: width 0.5s ease;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #10b981, #34d399);
+  transition: width 0.35s ease;
 }
 
 .progress-fill.opponent {
-  background-color: #FF5252;
+  background: linear-gradient(90deg, #f87171, #ef4444);
 }
 
-/* VS样式优化 - 调整为更和谐的颜色 */
-.battle-vs {
-  width: 50px;
-  height: 50px;
-  background: linear-gradient(135deg, #ffbb00, #ff8800);
-  color: white;
-  font-weight: bold;
-  font-size: 20px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  border-radius: 50%;
-  box-shadow: 0 4px 12px rgba(255, 136, 0, 0.35);
-  margin: 0 15px;
-  position: relative;
-  z-index: 2;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-}
-
-.battle-vs::after {
-  content: '';
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #ffbb00, #ff8800);
-  opacity: 0.6;
-  filter: blur(8px);
-  z-index: -1;
-}
-
-/* 玩法介绍优化 */
-.battle-intro {
-  position: absolute;
-  top: -12px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: linear-gradient(135deg, #ff6b6b, #ff5252);
-  color: white;
-  font-size: 14px;
-  font-weight: bold;
-  padding: 4px 15px;
-  border-radius: 20px;
-  box-shadow: 0 4px 10px rgba(255, 82, 82, 0.3);
-  white-space: nowrap;
-  z-index: 11; /* 确保在最上层 */
-  letter-spacing: 1px;
-}
-
-/* 题目区域样式优化 - 使用更透明的背景 */
-.question-area {
-  flex: 0.6;
+.battle-center-col {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  background-color: rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(8px);
-  padding: 20px 20px;
-  position: relative;
-  margin: 0 15px 15px;
-  border-radius: 20px;
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  isolation: isolate; /* 创建独立的堆叠上下文 */
-  contain: layout; /* 限制布局影响 */
-}
-
-/* 问题容器样式优化 */
-.question-container {
-  position: relative;
-  min-height: 150px; /* 增加高度以容纳两个题目 */
-  height: auto;
-  width: 100%;
-  overflow: visible; /* 改为visible以显示下一题 */
-  display: flex;
-  flex-direction: column; /* 改为垂直布局 */
-  justify-content: center;
-  align-items: center;
-  background-color: rgba(255, 255, 255, 0.9);
-  border-radius: 15px;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
-  padding: 15px 10px;
-}
-
-/* 通用题目样式 */
-.question {
-  position: absolute;
-  width: 100%;
-  display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 28px;
-  padding: 10px 15px;
-  box-sizing: border-box;
-  backface-visibility: hidden;
-  flex-wrap: wrap;
-  word-break: break-word;
-  text-align: center;
-  transform: translateX(0); /* 初始位置在中间 */
-  opacity: 1;
-  filter: blur(0px);
-  z-index: 1;
+  flex-shrink: 0;
+  padding: 0 4px;
 }
 
-/* 当前题目样式 */
-.current-question {
-  z-index: 2;
-  position: relative;
-  min-height: 60px;
-  width: 100%;
-  opacity: 1;
-  transform: translateY(0);
-  margin-bottom: 25px; /* 为下一题留出空间 */
-  padding-bottom: 20px; /* 底部内边距 */
-  transition: all 0.3s ease-out;
-  font-size: 28px;
-  color: #333;
-}
-
-/* 下一题预览样式优化 - 更柔和的过渡 */
-.next-question {
-  position: relative; /* 改为相对定位 */
-  width: 90%; /* 稍小一些 */
-  max-width: 90%;
-  margin-top: 5px;
-  padding: 8px 10px;
-  background-color: rgba(245, 245, 245, 0.8);
-  border-radius: 12px;
-  transform: scale(0.9) translateY(0); /* 缩小且初始在正确位置 */
-  filter: blur(1px); /* 轻微模糊效果 */
-  opacity: 0.8; /* 半透明 */
-  z-index: 1;
-  transition: all 0.3s ease-out;
-  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.04);
-  border-top: 1px dashed rgba(0, 0, 0, 0.1);
-  font-size: 22px;
-  color: #555;
-}
-
-/* 下一题标签优化 */
-.next-question-label {
-  position: absolute;
-  top: -10px;
-  left: 10px;
-  background: linear-gradient(135deg, #5e83ff, #52c3ff);
-  color: white;
+.battle-mode-pill {
   font-size: 10px;
+  font-weight: 700;
+  color: #e0f2fe;
+  background: rgba(56, 189, 248, 0.22);
+  border: 1px solid rgba(56, 189, 248, 0.35);
   padding: 2px 8px;
-  border-radius: 10px;
-  z-index: 2;
-  box-shadow: 0 2px 4px rgba(94, 131, 255, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-}
-
-/* 动画类 - 重命名为 fly-out-left 和 fly-in-right */
-.fly-out-left {
-  animation: flyOutLeft 0.25s ease-in forwards; /* 进一步缩短时间 */
-}
-
-.fly-in-right {
-  animation: flyInRight 0.25s ease-out forwards; /* 进一步缩短时间 */
-}
-
-/* 当前题目向左飞出 */
-@keyframes flyOutLeft {
-  from {
-    transform: translateX(0);
-    opacity: 1;
-    z-index: 2;
-  }
-  to {
-    transform: translateX(-100%); /* 向左飞出屏幕 */
-    opacity: 0;
-    z-index: 1;
-  }
-}
-
-/* 新题目从右侧飞入 */
-@keyframes flyInRight {
-  from {
-    transform: translateX(100%); /* 从右侧屏幕外开始 */
-    opacity: 0;
-    z-index: 1;
-  }
-  to {
-    transform: translateX(0); /* 飞入到中间位置 */
-    opacity: 1;
-    z-index: 2; /* 成为当前题目 */
-  }
-}
-
-/* 更改动画类命名和效果 */
-.slide-out-up {
-  animation: slideOutUp 0.3s ease-in forwards;
-}
-
-.slide-in-up {
-  animation: slideInUp 0.3s ease-out forwards;
-}
-
-/* 当前题目向上滑出 */
-@keyframes slideOutUp {
-  from {
-    transform: translateY(0);
-    opacity: 1;
-    z-index: 2;
-  }
-  to {
-    transform: translateY(-50px); /* 向上滑出 */
-    opacity: 0;
-    z-index: 1;
-  }
-}
-
-/* 下一题从下方滑入成为当前题目 */
-@keyframes slideInUp {
-  from {
-    transform: scale(0.9) translateY(20px); /* 从下方开始 */
-    opacity: 0.8;
-    filter: blur(1px);
-    z-index: 1;
-  }
-  to {
-    transform: scale(1) translateY(0); /* 滑入到正常大小和位置 */
-    opacity: 1;
-    filter: blur(0px);
-    z-index: 2;
-  }
-}
-
-.answer-placeholder {
-  color: #0078d4;
-  font-weight: bold;
-  padding: 0 10px;
-  min-width: 50px;
-  text-align: center;
-  border-bottom: 2px solid #0078d4;
-  margin: 0 5px;
-  transition: all 0.3s;
-  border-radius: 4px;
-}
-
-/* 答案状态相关样式 */
-.answer-placeholder.correct {
-  color: #4CAF50;
-  border-bottom-color: #4CAF50;
-  position: relative;
-}
-
-/* 回答正确时的打勾图标 */
-.answer-placeholder.correct::after {
-  content: "";
-  position: absolute;
-  top: -20px;
-  right: -5px;
-  width: 24px;
-  height: 24px;
-  background-color: #4CAF50;
-  border-radius: 50%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  color: white;
-  font-weight: bold;
-  animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-  transform-origin: center;
-}
-
-/* 回答错误时的打叉图标 */
-.answer-placeholder.wrong {
-  color: #F44336;
-  border-bottom-color: #F44336;
-  position: relative;
-}
-
-.answer-placeholder.wrong::after {
-  content: "";
-  position: absolute;
-  top: -20px;
-  right: -5px;
-  width: 24px;
-  height: 24px;
-  background-color: #F44336;
-  border-radius: 50%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  color: white;
-  font-weight: bold;
-  animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-  transform-origin: center;
-}
-
-/* 错误图标的样式 */
-.cross-mark {
-  position: absolute;
-  top: -15px;
-  right: -10px;
-  color: white;
-  z-index: 10;
-  font-size: 18px;
-  font-weight: bold;
-}
-
-.cross-mark-circle {
-  width: 24px;
-  height: 24px;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background-color: #F44336;
-  border-radius: 50%;
-  z-index: -1;
-  animation: circleIn 0.3s ease-out forwards;
-}
-
-/* 回答正确时的打勾图标 */
-.answer-placeholder.correct::after {
-  content: "";
-  position: absolute;
-  top: -20px;
-  right: -5px;
-  width: 24px;
-  height: 24px;
-  background-color: #4CAF50;
-  border-radius: 50%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  color: white;
-  font-weight: bold;
-  animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-  transform-origin: center;
-}
-
-/* 打勾图标弹出动画 */
-@keyframes popIn {
-  0% {
-    transform: scale(0) rotate(-45deg);
-    opacity: 0;
-  }
-  50% {
-    transform: scale(1.2) rotate(0deg);
-  }
-  100% {
-    transform: scale(1) rotate(0deg);
-    opacity: 1;
-  }
-}
-
-.answer-placeholder.wrong {
-  color: #F44336;
-  border-bottom-color: #F44336;
-  animation: shake 0.5s;
-}
-
-/* 答题框闪光效果 */
-@keyframes glowing {
-  0% { box-shadow: 0 0 5px rgba(0, 120, 212, 0.5); }
-  50% { box-shadow: 0 0 20px rgba(0, 120, 212, 0.8); }
-  100% { box-shadow: 0 0 5px rgba(0, 120, 212, 0.5); }
-}
-
-/* 新题目加载时的高亮效果 */
-.highlight {
-  animation: glowing 1.5s ease-in-out;
-}
-
-.question-progress {
-  font-size: 14px;
-  color: #666;
-  margin-top: 5px;
-  text-align: center;
-}
-
-/* 答题区域样式优化 - 提高z-index确保显示正确 */
-.answer-area {
-  flex: 1;
-  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.35));
-  position: relative;
-  border-radius: 25px;
-  overflow: visible;
-  box-shadow: 0 -8px 16px rgba(0, 0, 0, 0.07);
-  margin: 5px 15px 15px;
-  display: flex;
-  flex-direction: column;
-  z-index: 3; /* 确保答题区域正确显示 */
-  backdrop-filter: blur(5px);
-  isolation: isolate; /* 创建独立的堆叠上下文 */
-  contain: layout style; /* 限制样式和布局影响 */
-}
-
-/* 答题计时器样式优化 */
-.timer-container {
-  position: absolute;
-  top: -15px; /* 上移，部分融入题目区域 */
-  left: 50%;
-  transform: translateX(-50%);
-  background: linear-gradient(135deg, #5e83ff, #52c3ff);
-  color: white;
-  border-radius: 25px;
-  padding: 6px 20px;
-  font-size: 16px;
-  font-weight: bold;
-  z-index: 20; /* 提高z-index确保在canvas上方 */
-  box-shadow: 0 4px 12px rgba(82, 195, 255, 0.3);
-  min-width: 90px;
-  text-align: center;
-  letter-spacing: 1px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-}
-
-/* 绘图区域样式优化 */
-.drawing-area {
-  flex: 1;
-  position: relative;
-  background-color: rgba(255, 255, 255, 0.95);
-  border-radius: 15px !important; /* 添加!important确保圆角不被覆盖 */
-  margin: 35px 20px 20px; /* 增加顶部边距，为计时器腾出空间 */
-  box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.03), 0 5px 12px rgba(0, 0, 0, 0.04);
-  overflow: visible; /* 改为visible以确保虚线边框不被裁剪 */
-  border: none; /* 移除原来的边框 */
-  z-index: 5; /* 设置正确的z-index */
-  isolation: isolate; /* 创建新的堆叠上下文，防止受到其他动画影响 */
-  contain: layout; /* 告诉浏览器这个元素的变化不会影响到其他元素 */
-}
-
-/* 虚线边框优化 */
-.drawing-area::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  border: 3px dashed rgba(94, 131, 255, 0.2);
-  border-radius: 15px !important; /* 加强虚线边框圆角样式 */
-  pointer-events: none; /* 确保不会干扰触摸事件 */
-  z-index: 6; /* 确保在canvas之上 */
-}
-
-/* 答题区域标签优化 */
-.drawing-label {
-  position: absolute;
-  top: -12px;
-  left: 20px;
-  background: linear-gradient(135deg, #ffcd29, #ffbb00);
-  padding: 3px 15px;
-  border-radius: 15px;
-  font-size: 14px;
-  color: #333;
-  font-weight: bold;
-  box-shadow: 0 4px 8px rgba(255, 205, 41, 0.2);
-  letter-spacing: 1px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  z-index: 19; /* 提高z-index确保显示在正确位置 */
-}
-
-/* 重新定位canvas，确保不会覆盖其他元素 */
-.canvas {
-  width: 100%;
-  height: 100%;
-  box-sizing: border-box;
-  position: relative;
-  z-index: 4; /* 设置canvas的z-index低于其他UI元素 */
-  border-radius: 15px !important; /* 确保canvas有圆角 */
-  overflow: hidden; /* 确保内容不会溢出圆角边界 */
-}
-
-/* 闪烁动画 - 当时间超过30秒时应用 */
-@keyframes timerPulse {
-  0% { background-color: #5e83ff; }
-  50% { background-color: #ff5252; }
-  100% { background-color: #5e83ff; }
-}
-
-.timer-warning {
-  animation: timerPulse 1.5s infinite;
-}
-
-.canvas {
-  flex-grow: 2;
-  width: 100%;
-  height: 100%;
-  box-sizing: border-box;
-}
-
-.correct-icon {
-  font-size: 60px;
-  color: #4CAF50;
-  margin-bottom: 10px;
-}
-
-.wrong-icon {
-  font-size: 60px;
-  color: #F44336;
-  margin-bottom: 10px;
-}
-
-.feedback-text {
-  font-size: 24px;
-  font-weight: bold;
-  margin-bottom: 5px;
-}
-
-.feedback-animation.error {
-  background-color: rgba(255, 240, 240, 0.95);
-}
-
-.correct-answer {
-  font-size: 16px;
-  color: #0078d4;
-  margin-top: 10px;
-}
-
-/* 新增打勾动画 */
-.checkmark {
-  position: absolute;
-  top: -15px;
-  right: -10px;
-  color: white;
-  z-index: 10;
-  font-size: 18px;
-  font-weight: bold;
-}
-
-.checkmark-circle {
-  width: 24px;
-  height: 24px;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background-color: #4CAF50;
-  border-radius: 50%;
-  z-index: -1;
-  animation: circleIn 0.3s ease-out forwards;
-}
-
-@keyframes circleIn {
-  from {
-    transform: translate(-50%, -50%) scale(0);
-  }
-  to {
-    transform: translate(-50%, -50%) scale(1);
-  }
-}
-
-/* 题目颤抖动画 */
-@keyframes shakeQuestion {
-  0% { transform: translateX(0); }
-  10% { transform: translateX(-10px) rotate(-1deg); }
-  20% { transform: translateX(10px) rotate(1deg); }
-  30% { transform: translateX(-10px) rotate(-1deg); }
-  40% { transform: translateX(10px) rotate(1deg); }
-  50% { transform: translateX(-5px) rotate(-0.5deg); }
-  60% { transform: translateX(5px) rotate(0.5deg); }
-  70% { transform: translateX(-3px) rotate(-0.25deg); }
-  80% { transform: translateX(3px) rotate(0.25deg); }
-  90% { transform: translateX(-1px); }
-  100% { transform: translateX(0); }
-}
-
-/* 应用颤抖动画的类 */
-.shake {
-  animation: shakeQuestion 0.9s cubic-bezier(.36,.07,.19,.97) both;
-  transform-origin: center;
-  transform-box: fill-box; /* 限制变换范围 */
-  will-change: transform; /* 提示浏览器优化变换处理 */
-  isolation: isolate; /* 创建新的堆叠上下文，限制影响 */
-}
-
-/* 回答错误时的打叉图标 - 精简已有样式，避免重复 */
-.answer-placeholder.wrong {
-  color: #F44336;
-  border-bottom-color: #F44336;
-  position: relative;
-}
-
-/* 错误图标的样式 */
-.cross-mark {
-  position: absolute;
-  top: -15px;
-  right: -10px;
-  color: white;
-  z-index: 10;
-  font-size: 18px;
-  font-weight: bold;
-  opacity: 0;
-  transition: opacity 0.3s;
-}
-
-/* 显示错误图标 */
-.cross-mark.show {
-  opacity: 1;
-}
-
-.cross-mark-circle {
-  width: 24px;
-  height: 24px;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background-color: #F44336;
-  border-radius: 50%;
-  z-index: -1;
-  animation: circleIn 0.3s ease-out forwards;
-}
-
-/* 调整顶部进度条样式 */
-.fun-progress-container {
-  width: 92%;
-  margin: 8px auto 5px;
-  position: relative;
-  height: 36px;
-  border-radius: 18px;
-  background: #e0e0e0;
-  overflow: hidden;
-  box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-  border: 2px solid #fff;
-  z-index: 5;
-}
-
-.fun-progress-track {
-  height: 100%;
-  border-radius: 20px;
-  background: linear-gradient(to right, #52c3ff, #5e83ff);
-  position: relative;
-  transition: width 0.5s ease;
-  overflow: hidden;
-}
-
-.fun-progress-track:after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: linear-gradient(
-    -45deg, 
-    rgba(255, 255, 255, 0.2) 25%, 
-    transparent 25%, 
-    transparent 50%, 
-    rgba(255, 255, 255, 0.2) 50%, 
-    rgba(255, 255, 255, 0.2) 75%, 
-    transparent 75%
-  );
-  background-size: 20px 20px;
-  animation: progressStripes 1s linear infinite;
-  border-radius: 20px;
-}
-
-@keyframes progressStripes {
-  0% { background-position: 0 0; }
-  100% { background-position: 20px 0; }
-}
-
-.fun-progress-text {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #333;
-  font-size: 16px;
-  font-weight: bold;
-  z-index: 5;
-  text-shadow: 0 0 2px #fff;
-}
-
-.fun-progress-icon {
-  position: absolute;
-  height: 28px;  /* 稍微减小高度 */
-  width: 28px;   /* 稍微减小宽度 */
-  top: 50%;
-  transform: translateY(-50%); /* 垂直居中技巧 */
-  border-radius: 50%;
-  background: #ffcd29;
-  box-shadow: 0 0 10px rgba(255, 205, 41, 0.8);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 10;
-}
-
-/* 分离动画效果，以免覆盖垂直居中的transform */
-.fun-progress-icon-animation {
-  animation: bounceIcon 0.5s ease;
-}
-
-/* 修改指示器样式 - 小箭头 */
-.progress-indicator {
-  width: 0;
-  height: 0;
-  border-left: 6px solid transparent;
-  border-right: 6px solid transparent;
-  border-bottom: 12px solid #fff;
-  transform: rotate(90deg); /* 箭头朝右 */
-}
-
-/* 修改动画以保持垂直居中效果 */
-@keyframes bounceIcon {
-  0% { transform: translateY(-50%) scale(0.5); }
-  50% { transform: translateY(-50%) scale(1.2); }
-  100% { transform: translateY(-50%) scale(1); }
-}
-
-/* 修改星星位置，现在显示在进度条上方 */
-.fun-progress-stars {
-  position: absolute;
-  top: -25px; /* 改为顶部位置 */
-  left: 0;
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
-  padding: 0 5%;
-  box-sizing: border-box;
-}
-
-.star {
-  width: 20px;
-  height: 20px;
-  background: #ddd;
-  clip-path: polygon(
-    50% 0%, 
-    61% 35%, 
-    98% 35%, 
-    68% 57%, 
-    79% 91%, 
-    50% 70%, 
-    21% 91%, 
-    32% 57%, 
-    2% 35%, 
-    39% 35%
-  );
-  transition: background 0.3s ease;
-}
-
-.star.active {
-  background: #ffcd29;
-  animation: starPop 0.5s ease;
-}
-
-@keyframes starPop {
-  0% { transform: scale(0.5); opacity: 0.5; }
-  50% { transform: scale(1.5); opacity: 1; }
-  100% { transform: scale(1); opacity: 1; }
-}
-
-/* 草稿纸浮动按钮 - 改为可移动小按钮 */
-.scratchpad-btn {
-  position: fixed;
-  bottom: 400px;
-  right: 5px;
-  width: auto;
-  height: 40px;
-  padding: 0 12px;
-  border-radius: 20px;
-  background: linear-gradient(135deg, #5e83ff, #52c3ff);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  box-shadow: 0 3px 8px rgba(94, 131, 255, 0.4);
-  z-index: 50;
-  transition: all 0.2s ease;
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  touch-action: none; /* 防止滑动冲突 */
-}
-
-.scratchpad-btn:active {
-  transform: scale(0.95);
-  box-shadow: 0 1px 4px rgba(94, 131, 255, 0.3);
-}
-
-.scratchpad-icon {
-  width: 20px;
-  height: 20px;
-  opacity: 0.9;
-  margin-right: 5px;
-}
-
-.scratchpad-text {
-  color: white;
-  font-size: 14px;
-  font-weight: 500;
+  border-radius: 999px;
+  margin-bottom: 4px;
   white-space: nowrap;
 }
 
-/* 全屏草稿纸 */
-.scratchpad-container {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: #f9f9f9;
-  z-index: 100;
+.battle-vs {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
   display: flex;
-  flex-direction: column;
-  opacity: 0;
-  visibility: hidden;
-  transition: all 0.3s ease;
-  transform: translateY(100%);
-}
-
-.scratchpad-container.show {
-  opacity: 1;
-  visibility: visible;
-  transform: translateY(0);
-}
-
-/* 草稿纸工具栏 */
-.scratchpad-toolbar {
-  height: auto; /* 改为自动高度 */
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
-  background-color: #fff;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-  padding: 10px 20px; /* 增加垂直内边距 */
-  margin-top: 60px; /* 保持顶部距离 */
-  flex-shrink: 0; /* 防止工具栏被压缩 */
-}
-
-.toolbar-btn {
-  display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 5px 12px; /* 调整垂直内边距 */
-  border-radius: 10px;
-  transition: all 0.2s ease;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
 }
 
-.toolbar-btn.active {
-  background-color: rgba(94, 131, 255, 0.25); /* 增加背景色透明度 */
-}
-
-.toolbar-btn.pen.active text,
-.toolbar-btn.eraser.active text {
-  color: #5e83ff; /* 确保颜色生效 */
-  font-weight: bold; /* 确保字体加粗生效 */
-}
-
-/* 草稿纸内容区域 */
-.scratchpad-content {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-}
-
-/* 草稿纸题目显示区域 */
-.scratchpad-question {
-  padding: 15px 20px;
-  background-color: rgba(94, 131, 255, 0.1);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-  margin-top: 60px; /* 保持顶部距离 */
-}
-
-.scratchpad-question-title {
-  font-size: 16px;
-  font-weight: bold;
-  color: #5e83ff;
-  margin-bottom: 10px;
-}
-
-.scratchpad-question-content {
-  font-size: 18px;
-  color: #333;
-  line-height: 1.5;
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.scratchpad-question-blank {
-  color: #5e83ff;
-  font-weight: bold;
-  margin: 0 5px;
-  position: relative;
-}
-
-/* 草稿纸画布 */
-.scratchpad-canvas {
-  flex: 1;
-  width: 100%;
-  background-color: #fafafa;
-  background-image: linear-gradient(#eee 1px, transparent 1px),
-                    linear-gradient(90deg, #eee 1px, transparent 1px);
-  background-size: 20px 20px;
-}
-
+/* 状态等待卡片 */
 .phase-overlay-card {
-  margin: 24px 16px;
-  padding: 28px 16px;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.92);
+  margin: 12px 16px;
+  padding: 28px 18px;
+  border-radius: 20px;
+  background: #ffffff;
   text-align: center;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 12px 28px rgba(2, 6, 23, 0.24);
+  flex-shrink: 0;
 }
 
 .phase-title {
-  font-size: 22px;
-  font-weight: bold;
-  color: #1b3b72;
+  font-size: 18px;
+  font-weight: 700;
+  color: #0f172a;
 }
 
 .countdown-num {
-  font-size: 56px;
-  color: #ff6b6b;
+  font-size: 52px;
+  line-height: 1.1;
+  color: #2563eb;
 }
 
 .phase-sub {
   margin-top: 8px;
-  font-size: 14px;
-  color: #666;
+  font-size: 13px;
+  color: #64748b;
 }
 
-.combo-tag {
-  display: inline-block;
-  margin-left: 6px;
-  padding: 1px 6px;
-  border-radius: 10px;
-  background: #ff9800;
-  color: #fff;
-  font-size: 11px;
+/* 题目卡片 */
+.question-area {
+  margin: 0 16px 10px;
+  padding: 16px 16px 14px;
+  background: #ffffff;
+  border-radius: 20px;
+  box-shadow: 0 12px 28px rgba(2, 6, 23, 0.24);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
 }
 
 .study-tip-bar {
-  width: 96%;
-  margin-bottom: 6px;
-  padding: 4px 10px;
-  border-radius: 8px;
-  background: rgba(255, 248, 225, 0.95);
-  color: #e65100;
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #b45309;
   font-size: 12px;
   text-align: center;
+  box-sizing: border-box;
+}
+
+.question-container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.question {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 4px;
+  box-sizing: border-box;
+}
+
+.question-seg {
+  font-size: 30px;
+  font-weight: 700;
+  color: #0f172a;
+  letter-spacing: 0.5px;
+}
+
+.answer-placeholder-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.answer-placeholder {
+  min-width: 68px;
+  height: 46px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 2px solid #3b82f6;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 26px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  transition: all 0.2s ease;
+}
+
+.answer-placeholder.empty {
+  border-style: dashed;
+  color: #60a5fa;
+}
+
+.answer-placeholder.correct {
+  border-color: #10b981;
+  background: #ecfdf5;
+  color: #047857;
+}
+
+.answer-placeholder.wrong {
+  border-color: #ef4444;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.status-badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.2);
+}
+
+.status-badge.success {
+  background: #10b981;
+}
+
+.status-badge.error {
+  background: #ef4444;
+}
+
+@keyframes shakeQuestion {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+
+.shake {
+  animation: shakeQuestion 0.45s ease;
 }
 
 .input-hint-bar {
-  margin-top: 6px;
+  margin-top: 10px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #f8fafc;
+  color: #64748b;
   font-size: 12px;
-  color: #666;
   text-align: center;
 }
 
 .cooldown-warn {
-  color: #e53935;
-  font-weight: bold;
+  color: #ef4444;
+  font-weight: 700;
 }
 
+/* 答题下半区：flex 列容器保证工具栏与画布永不重叠 */
+.answer-area {
+  flex: 1;
+  min-height: 0;
+  margin: 0 16px;
+  padding-bottom: calc(env(safe-area-inset-bottom) + 12px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+}
+
+.drawing-area {
+  flex: 1;
+  min-height: 170px;
+  background: #ffffff;
+  border-radius: 20px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 12px 28px rgba(2, 6, 23, 0.28);
+}
+
+.drawing-toolbar {
+  height: 42px;
+  flex-shrink: 0;
+  padding: 0 14px;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.drawing-title-group {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.drawing-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2563eb;
+}
+
+.drawing-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.drawing-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.drawing-pill-btn {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+}
+
+.drawing-pill-btn.accent {
+  color: #1d4ed8;
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
+
+.canvas-stage {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  background: #ffffff;
+  position: relative;
+}
+
+.canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* 底部快捷按键栏 */
 .answer-controls {
-  padding: 0 16px 14px;
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1146,47 +525,168 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .keypad-key {
-  min-width: 34px;
-  height: 32px;
-  line-height: 32px;
-  text-align: center;
-  background: rgba(255, 255, 255, 0.92);
-  border-radius: 8px;
-  font-weight: bold;
-  color: #1b3b72;
-  font-size: 16px;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  min-width: 46px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #0f172a;
+  font-size: 18px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 8px rgba(2, 6, 23, 0.22);
+  box-sizing: border-box;
+}
+
+.keypad-key-active {
+  background: #dbeafe;
+  transform: scale(0.95);
 }
 
 .action-buttons {
   display: flex;
-  justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
 }
 
 .ctrl-btn {
   flex: 1;
-  border-radius: 18px;
-  font-weight: bold;
+  height: 38px;
+  line-height: 38px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  margin: 0;
+  padding: 0;
 }
 
 .ctrl-btn.clear {
-  background: #eeeeee;
-  color: #555;
+  background: #f1f5f9;
+  color: #475569;
 }
 
 .ctrl-btn.back {
-  background: #fff3e0;
-  color: #e65100;
+  background: #fff7ed;
+  color: #c2410c;
 }
 
 .ctrl-btn.submit {
-  background: linear-gradient(135deg, #4caf50, #2ecc71);
-  color: #fff;
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #ffffff;
 }
 
+.ctrl-btn.submit[disabled] {
+  opacity: 0.45;
+}
 
+/* 全屏草稿纸（修复双重 margin-top） */
+.scratchpad-container {
+  position: fixed;
+  inset: 0;
+  background: #f8fafc;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+}
+
+.scratchpad-content {
+  width: 100%;
+  height: 100%;
+  padding-top: calc(env(safe-area-inset-top) + 46px);
+  padding-bottom: env(safe-area-inset-bottom);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+
+.scratchpad-question {
+  margin: 8px 16px;
+  padding: 12px 14px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.scratchpad-question-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #2563eb;
+  flex-shrink: 0;
+}
+
+.scratchpad-question-content {
+  font-size: 17px;
+  font-weight: 700;
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.scratchpad-question-blank {
+  padding: 1px 10px;
+  border-radius: 6px;
+  background: #ffffff;
+  border: 1.5px dashed #3b82f6;
+  color: #2563eb;
+}
+
+.scratchpad-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 16px 10px;
+  padding: 8px;
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+  flex-shrink: 0;
+}
+
+.toolbar-btn {
+  flex: 1;
+  text-align: center;
+  padding: 8px 0;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+  background: #f1f5f9;
+}
+
+.toolbar-btn.active {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.toolbar-btn.close {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #ffffff;
+}
+
+.scratchpad-canvas-wrap {
+  flex: 1;
+  min-height: 0;
+  margin: 0 16px 12px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid #cbd5e1;
+  background: #fafafa;
+}
+
+.scratchpad-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}

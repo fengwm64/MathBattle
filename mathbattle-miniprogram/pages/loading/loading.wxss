@@ -106,7 +106,7 @@
   width: 100%;
   overflow: hidden;
   position: relative;
-  background: linear-gradient(to bottom, #2c3e50, #3498db);
+  background: linear-gradient(165deg, #0f172a 0%, #172554 52%, #1e3a8a 100%);
 }
 
 /* 玩家部分 */
@@ -117,7 +117,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #3498db, #2c3e50);
+  background: linear-gradient(160deg, #172554 0%, #1d4ed8 100%);
   position: relative;
   transition: transform 0.8s ease;
   z-index: 2;
@@ -131,7 +131,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #e74c3c, #c0392b);
+  background: linear-gradient(160deg, #7f1d1d 0%, #dc2626 100%);
   position: relative;
   transition: transform 0.8s ease;
   z-index: 1;
@@ -166,32 +166,33 @@
 /* VS容器 */
 .vs-container {
   position: absolute;
-  top: calc(50vh - 40rpx);
+  top: calc(50vh - 44rpx);
   z-index: 10;
-  width: 80rpx;
-  height: 80rpx;
-  background-color: #f39c12;
+  width: 88rpx;
+  height: 88rpx;
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
+  border: 4rpx solid rgba(255, 255, 255, 0.85);
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 20rpx rgba(0, 0, 0, 0.4);
+  box-shadow: 0 8rpx 28rpx rgba(2, 6, 23, 0.45);
 }
 
 /* VS文本 */
 .vs-text {
-  font-size: 40rpx;
-  font-weight: bold;
+  font-size: 36rpx;
+  font-weight: 800;
   color: #fff;
-  text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.5);
+  text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.35);
 }
 
 /* 进度条容器 */
 .progress-container {
   position: fixed;
-  bottom: 60rpx;
-  left: 5%;
-  width: 90%;
+  bottom: calc(env(safe-area-inset-bottom) + 56rpx);
+  left: 6%;
+  width: 88%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -227,15 +228,16 @@
 /* 重试按钮 */
 .retry-button {
   position: fixed;
-  bottom: 120rpx;
+  bottom: calc(env(safe-area-inset-bottom) + 120rpx);
   left: 50%;
   transform: translateX(-50%);
-  background: linear-gradient(135deg, #ff9966, #ff5e62);
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
   color: #fff;
-  font-size: 32rpx;
-  padding: 20rpx 60rpx;
-  border-radius: 40rpx;
-  box-shadow: 0 5rpx 15rpx rgba(0, 0, 0, 0.3);
+  font-size: 30rpx;
+  font-weight: 700;
+  padding: 18rpx 56rpx;
+  border-radius: 999rpx;
+  box-shadow: 0 8rpx 20rpx rgba(37, 99, 235, 0.35);
   border: none;
   z-index: 20;
 }

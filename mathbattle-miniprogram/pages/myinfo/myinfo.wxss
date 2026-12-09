@@ -1,38 +1,61 @@
 /* pages/myinfo/myinfo.wxss */
+page {
+  background: #f2f5fa;
+  color: #0f172a;
+}
 
 .user-info-container {
-  padding: 30rpx;
-  padding-bottom: 250rpx; /* 更大幅度增加底部内边距 */
-  background-color: #f5f5f5;
+  padding: 0 16px calc(env(safe-area-inset-bottom) + 28px);
+  background: linear-gradient(180deg, #e8f0ff 0%, #f2f5fa 200px);
   min-height: 100vh;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.page-header {
+  padding-bottom: 2px;
   box-sizing: border-box;
 }
 
+.page-header-inner {
+  display: flex;
+  align-items: center;
+}
+
+.page-header-title {
+  font-size: 21px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
 .user-card {
-  background-color: #fff;
-  border-radius: 12rpx;
-  padding: 30rpx;
-  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.1);
-  margin-top: 50rpx;
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 20px 18px;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
 }
 
 .avatar-section {
   display: flex;
   justify-content: center;
-  margin-bottom: 40rpx;
+  margin-bottom: 16px;
 }
 
 .avatar-wrapper {
   position: relative;
-  width: 160rpx;
-  height: 160rpx;
+  width: 82px;
+  height: 82px;
 }
 
 .avatar {
-  width: 160rpx;
-  height: 160rpx;
-  border-radius: 80rpx;
-  border: 2rpx solid #eee;
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  border: 3px solid #dbeafe;
+  background: #f8fafc;
 }
 
 .avatar-edit {
@@ -40,249 +63,216 @@
   bottom: 0;
   left: 0;
   right: 0;
-  background-color: rgba(0, 0, 0, 0.5);
-  color: white;
+  background: rgba(15, 23, 42, 0.65);
+  color: #ffffff;
   text-align: center;
-  font-size: 24rpx;
-  padding: 6rpx 0;
-  border-bottom-left-radius: 80rpx;
-  border-bottom-right-radius: 80rpx;
+  font-size: 11px;
+  padding: 4px 0;
+  border-bottom-left-radius: 41px;
+  border-bottom-right-radius: 41px;
 }
 
 .info-section {
-  margin-bottom: 40rpx;
+  margin-bottom: 16px;
 }
 
 .info-item {
   display: flex;
-  padding: 24rpx 0;
-  border-bottom: 1rpx solid #f0f0f0;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 0;
+  border-bottom: 1px solid #f1f5f9;
 }
 
 .label {
-  color: #888;
-  width: 200rpx;
-  font-size: 28rpx;
+  color: #64748b;
+  width: 96px;
+  font-size: 14px;
 }
 
-.value {
+.value,
+.input {
   flex: 1;
-  font-size: 28rpx;
+  font-size: 14px;
+  font-weight: 600;
+  color: #0f172a;
+  text-align: right;
 }
 
 .input {
-  flex: 1;
-  font-size: 28rpx;
+  padding: 6px 10px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  text-align: left;
 }
 
 .btn-group {
   display: flex;
-  justify-content: space-between;
-  margin-top: 40rpx;
+  gap: 10px;
 }
 
 .btn {
-  width: 300rpx;
-  font-size: 30rpx;
-  padding: 16rpx 0;
-  border-radius: 8rpx;
+  flex: 1;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 10px 0;
+  border-radius: 999px;
+  line-height: 1.4;
 }
 
 .edit {
-  background-color: #3498db;
-  color: white;
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #ffffff;
 }
 
 .save {
-  background-color: #2ecc71;
-  color: white;
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #ffffff;
 }
 
 .cancel {
-  background-color: #f0f0f0;
-  color: #666;
+  background: #f1f5f9;
+  color: #475569;
 }
 
-/* 战绩记录卡片样式 */
+/* 战绩记录卡片 */
 .battle-records-card {
-  background-color: #fff;
-  border-radius: 12rpx;
-  padding: 30rpx;
-  box-shadow: 0 2rpx 10rpx rgba(0, 0, 0, 0.1);
-  margin-top: 30rpx;
-  margin-bottom: 200rpx; /* 进一步增加底部外边距以避免被Tab栏遮挡 */
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 18px;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
 }
 
 .card-title {
-  font-size: 32rpx;
-  font-weight: bold;
-  margin-bottom: 20rpx;
-  color: #333;
-  border-bottom: 1rpx solid #f0f0f0;
-  padding-bottom: 16rpx;
+  font-size: 16px;
+  font-weight: 800;
+  margin-bottom: 12px;
+  color: #0f172a;
+  border-bottom: 1px solid #f1f5f9;
+  padding-bottom: 10px;
 }
 
 .no-records {
   text-align: center;
-  color: #999;
-  padding: 40rpx 0;
-  font-size: 28rpx;
+  color: #94a3b8;
+  padding: 28px 0;
+  font-size: 14px;
 }
 
 .record-list {
-  height: 550rpx;
-  overflow: hidden;
+  height: 300px;
 }
 
 .record-item {
   display: flex;
   justify-content: space-between;
-  padding: 20rpx 0;
-  border-bottom: 1rpx solid #f0f0f0;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #f1f5f9;
+  gap: 10px;
 }
 
 .record-left {
   display: flex;
   align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
 }
 
 .opponent-avatar {
-  width: 80rpx;
-  height: 80rpx;
-  border-radius: 40rpx;
-  margin-right: 16rpx;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid #e2e8f0;
+  flex-shrink: 0;
 }
 
 .record-info {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  gap: 4px;
+  min-width: 0;
 }
 
-.opponent-name {
-  font-size: 28rpx;
-  color: #333;
-  margin-bottom: 6rpx;
+.opponent-name,
+.game-mode {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #0f172a;
 }
 
 .game-mode {
-  font-size: 24rpx;
-  color: #666;
-}
-
-.battle-score {
-  font-size: 26rpx;
-  font-weight: bold;
-  color: #333;
-  margin-bottom: 6rpx;
+  font-size: 12px;
+  color: #64748b;
 }
 
 .opponent-tag {
-  display: inline-block;
-  background-color: #f39c12;
-  color: white;
-  font-size: 22rpx;
-  padding: 2rpx 8rpx;
-  border-radius: 6rpx;
-  margin-right: 8rpx;
-  vertical-align: middle;
-  line-height: 1.2;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #b45309;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 6px;
+  flex-shrink: 0;
 }
 
 .mode-tag {
-  display: inline-block;
-  background-color: #3498db;
-  color: white;
-  font-size: 22rpx;
-  padding: 2rpx 8rpx;
-  border-radius: 6rpx;
-  margin-right: 8rpx;
-  vertical-align: middle;
-  line-height: 1.2;
-}
-
-.opponent-name, .game-mode {
-  display: flex;
-  align-items: center;
-  flex-wrap: nowrap;
-}
-
-.opponent-tag {
-  display: inline-block;
-  background-color: #f39c12;
-  color: white;
-  font-size: 22rpx;
-  padding: 2rpx 8rpx;
-  border-radius: 6rpx;
-  margin-right: 8rpx;
-  vertical-align: middle;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 6px;
+  flex-shrink: 0;
 }
 
 .record-right {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  justify-content: center;
+  gap: 3px;
+  flex-shrink: 0;
 }
 
 .battle-result {
-  font-size: 28rpx;
-  font-weight: bold;
-  margin-bottom: 6rpx;
+  font-size: 13px;
+  font-weight: 800;
 }
 
 .win {
-  color: #2ecc71;
+  color: #10b981;
 }
 
 .lose {
-  color: #e74c3c;
+  color: #ef4444;
 }
 
 .draw {
-  color: #f39c12;
+  color: #f59e0b;
+}
+
+.battle-score {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
 }
 
 .battle-time {
-  font-size: 24rpx;
-  color: #888;
-}
-
-.pagination {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  margin-top: 20rpx;
-}
-
-.page-info {
-  font-size: 24rpx;
-  color: #666;
-  margin-bottom: 16rpx;
-}
-
-.page-controls {
-  display: flex;
-  justify-content: space-between;
-  width: 100%;
-}
-
-.page-btn {
-  font-size: 28rpx;
-  padding: 10rpx 0;
-  width: 45%;
-  background-color: #3498db;
-  color: white;
-}
-
-.page-btn[disabled] {
-  background-color: #eee;
-  color: #999;
+  font-size: 11px;
+  color: #94a3b8;
 }
 
 .load-more {
   text-align: center;
-  padding: 20rpx 0;
-  color: #999;
-  font-size: 24rpx;
+  padding: 14px 0;
+  color: #94a3b8;
+  font-size: 12px;
 }

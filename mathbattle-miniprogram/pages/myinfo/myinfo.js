@@ -1,5 +1,6 @@
 // pages/myinfo/myinfo.js
 const battleLogic = require("../../utils/battle-logic.js");
+const { getCapsuleHeaderMetrics } = require("../../utils/layout.js");
 
 Page({
   data: {
@@ -13,11 +14,15 @@ Page({
     pageSize: 8,
     totalRecords: 0,
     totalPages: 1,
-    isLoadingMore: false
+    isLoadingMore: false,
+    headerTopPx: 48,
+    headerHeightPx: 32,
+    headerRightReservePx: 108
   },
 
   onLoad() {
     this._skipNextShow = true;
+    this.setData(getCapsuleHeaderMetrics());
     this.loadAll();
   },
 

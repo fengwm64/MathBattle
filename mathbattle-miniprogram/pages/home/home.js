@@ -1,5 +1,6 @@
 // pages/home/home.js
 const battleLogic = require("../../utils/battle-logic.js");
+const { getCapsuleHeaderMetrics } = require("../../utils/layout.js");
 
 Page({
   data: {
@@ -28,6 +29,10 @@ Page({
     isLoggedIn: false,
     isPhoneDevice: true,
     serverHealthError: false,
+    headerTopPx: 48,
+    headerHeightPx: 32,
+    headerRightReservePx: 108,
+    practiceSwiperIndex: 0,
 
     showLeaderboard: false,
     leaderboardLoading: false,
@@ -52,6 +57,7 @@ Page({
   },
 
   detectDevice() {
+    const headerMetrics = getCapsuleHeaderMetrics();
     try {
       const deviceInfo = typeof wx.getDeviceInfo === "function" ? wx.getDeviceInfo() : {};
       const platform = String(deviceInfo.platform || "").toLowerCase();
@@ -62,9 +68,9 @@ Page({
         model.includes("PC") ||
         model.includes("Windows") ||
         model.includes("Mac");
-      this.setData({ isPhoneDevice: !isPC });
+      this.setData({ isPhoneDevice: !isPC, ...headerMetrics });
     } catch (e) {
-      this.setData({ isPhoneDevice: true });
+      this.setData({ isPhoneDevice: true, ...headerMetrics });
     }
   },
 
@@ -363,6 +369,11 @@ Page({
 
   closeLeaderboard() {
     this.setData({ showLeaderboard: false });
+  },
+
+  onPracticeSwiperChange(e) {
+    const idx = e && e.detail && typeof e.detail.current === "number" ? e.detail.current : 0;
+    this.setData({ practiceSwiperIndex: idx });
   },
 
   noop() {}
