@@ -70,19 +70,34 @@ Page({
 
   async bootstrapHome() {
     const app = getApp();
+    let loadingVisible = true;
+    const hideLoadingOnce = () => {
+      if (loadingVisible) {
+        loadingVisible = false;
+        wx.hideLoading();
+      }
+    };
     wx.showLoading({ title: "连接服务器..." });
     try {
       const healthy = await app.api.checkHealth();
       if (!healthy) {
         this.setData({ serverHealthError: true });
+        hideLoadingOnce();
         return;
       }
-      await this.performLogin();
+      const loginResp = await this.performLogin();
       await Promise.all([this.loadCatalog(), this.refreshStatsAndProfile()]);
       this._hasInitialized = true;
+      hideLoadingOnce();
+      wx.showToast({
+        title: loginResp.newUser ? "欢迎加入数学战场！" : "欢迎回到数学战场！",
+        icon: "none",
+        duration: 2000
+      });
       await this.checkPendingActiveBattle();
     } catch (err) {
       console.error("首页初始化失败:", err);
+      hideLoadingOnce();
       if (!this.data.isLoggedIn) {
         this.setData({ loginFailed: true });
       }
@@ -92,7 +107,7 @@ Page({
         duration: 2500
       });
     } finally {
-      wx.hideLoading();
+      hideLoadingOnce();
     }
   },
 
@@ -152,12 +167,7 @@ Page({
       loginFailed: false,
       serverHealthError: false
     });
-
-    wx.showToast({
-      title: loginResp.newUser ? "欢迎加入数学战场！" : "欢迎回到数学战场！",
-      icon: "none",
-      duration: 2000
-    });
+    return loginResp;
   },
 
   applyUserProfile(profile, preferredTierId) {

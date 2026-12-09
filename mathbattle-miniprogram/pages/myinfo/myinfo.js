@@ -119,6 +119,13 @@ Page({
       payload.username = trimmedName;
     }
 
+    let loadingVisible = true;
+    const hideLoadingOnce = () => {
+      if (loadingVisible) {
+        loadingVisible = false;
+        wx.hideLoading();
+      }
+    };
     wx.showLoading({ title: "保存中..." });
     try {
       if (this.data.pendingAvatarFile) {
@@ -149,11 +156,13 @@ Page({
         tempAvatarUrl: "",
         pendingAvatarFile: null
       });
+      hideLoadingOnce();
       wx.showToast({ title: "保存成功", icon: "success" });
     } catch (err) {
+      hideLoadingOnce();
       wx.showToast({ title: err.message || "保存失败", icon: "none" });
     } finally {
-      wx.hideLoading();
+      hideLoadingOnce();
     }
   },
 
