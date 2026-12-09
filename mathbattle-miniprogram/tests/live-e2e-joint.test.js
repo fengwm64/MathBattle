@@ -529,6 +529,8 @@ test("Joint FE<->BE 5: 2-player real ws-client.js PvP with queued reconnect (P0-
         (s) => s.phase !== "PLAYING" || s.self.currentQuestionIndex > expectedIdx,
         5000
       );
+      // Respect the server's 5 frames/sec WS anti-flood limit after AUTH + SYNC_REQ
+      await new Promise((r) => setTimeout(r, 300));
       c1.wsClient.submitAnswer(battleId, expectedIdx, solvePromptDeterministically(currentQ.prompt));
       const { payload: nextSnap } = await nextWait;
       if (nextSnap.phase !== "PLAYING") break;
