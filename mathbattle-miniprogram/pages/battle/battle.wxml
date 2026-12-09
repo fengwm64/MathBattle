@@ -97,9 +97,10 @@
       </view>
       <view class="feedback-banner {{answerStatus}}" wx:if="{{feedbackBanner}}">{{feedbackBanner}}</view>
       <view class="input-hint-bar" wx:if="{{currentQuestion && currentQuestion.answerSpec}}">
-        <text wx:if="{{inferenceMode === 'SINGLE_CHAR'}}">手写单字符自动识别提交，或点下方快捷按键</text>
-        <text wx:elif="{{inferenceMode === 'DECIMAL_KEYPAD'}}">支持小数输入，写完识别后点击提交</text>
-        <text wx:else>手写多字符识别后可修改提交（限 {{currentQuestion.answerSpec.maxLength}} 位）</text>
+        <text wx:if="{{inferenceMode === 'DECIMAL_KEYPAD'}}">小数题请使用下方键盘输入并提交</text>
+        <text wx:elif="{{handwritingReady && inferenceMode === 'SINGLE_CHAR'}}">手写单字符自动识别提交</text>
+        <text wx:elif="{{handwritingReady}}">支持手写多位数，停笔自动识别提交</text>
+        <text wx:else>手写模型未就绪，请使用下方按键作答</text>
         <text wx:if="{{cooldownSec > 0}}" class="cooldown-warn"> · 冷却 {{cooldownSec}}s</text>
       </view>
     </view>
@@ -114,6 +115,10 @@
           <text class="drawing-label">手写答题区</text>
         </view>
         <view class="drawing-actions">
+          <view
+            class="drawing-pill-btn {{manualKeypadOpen ? 'accent' : ''}}"
+            wx:if="{{handwritingReady && inferenceMode !== 'DECIMAL_KEYPAD'}}"
+            bindtap="toggleManualKeypad">{{manualKeypadOpen ? '收起键盘' : '键盘'}}</view>
           <view class="drawing-pill-btn" bindtap="onClearAnswer">重写</view>
           <view class="drawing-pill-btn accent" bindtap="toggleScratchpad">草稿纸</view>
         </view>
@@ -131,8 +136,10 @@
       </view>
     </view>
 
-    <!-- 快捷按键与多字符操作栏 -->
-    <view class="answer-controls" wx:if="{{roomPhase === 'PLAYING'}}">
+    <!-- 快捷按键与多字符操作栏（手写模型就绪时默认隐藏，可手动展开） -->
+    <view
+      class="answer-controls"
+      wx:if="{{roomPhase === 'PLAYING' && (!handwritingReady || inferenceMode === 'DECIMAL_KEYPAD' || manualKeypadOpen)}}">
       <view class="quick-keypad">
         <view
           class="keypad-key"

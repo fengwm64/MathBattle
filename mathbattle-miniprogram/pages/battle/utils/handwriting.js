@@ -2,8 +2,14 @@
 // Handwriting canvas module with proper lifecycle teardown (no leaked timers or stale references).
 
 const LINE_WIDTH = 8;
-const TIMEOUT = 550;
+let captureTimeoutMs = 550;
 const BUFFER = 40;
+
+function setCaptureTimeout(ms) {
+  if (Number(ms) >= 300) {
+    captureTimeoutMs = Number(ms);
+  }
+}
 
 let canvas = null;
 let canvasWidth = 0;
@@ -132,7 +138,7 @@ function handleEnd() {
     if (capturedImageData && onImageCapturedCallback) {
       onImageCapturedCallback(capturedImageData);
     }
-  }, TIMEOUT);
+  }, captureTimeoutMs);
 }
 
 function clearCanvas() {
@@ -181,5 +187,6 @@ module.exports = {
   handleMove,
   handleEnd,
   clearCanvas,
+  setCaptureTimeout,
   destroy
 };

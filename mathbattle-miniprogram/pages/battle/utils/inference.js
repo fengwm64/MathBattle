@@ -322,6 +322,32 @@ function runInferenceAsync(imageData) {
   });
 }
 
+/**
+ * Pure-JS square white-padding normalizer for segmented character images (Zero offscreen canvas needed).
+ */
+function padCharToSquare(charImg) {
+  const { width, height, data } = charImg;
+  const maxDim = Math.max(width, height, 1);
+  const margin = Math.max(12, Math.round(maxDim * 0.25));
+  const side = maxDim + margin * 2;
+  const out = new Uint8ClampedArray(side * side * 4);
+  out.fill(255);
+
+  const offsetX = Math.floor((side - width) / 2);
+  const offsetY = Math.floor((side - height) / 2);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const si = (y * width + x) * 4;
+      const di = ((offsetY + y) * side + (offsetX + x)) * 4;
+      out[di] = data[si];
+      out[di + 1] = data[si + 1];
+      out[di + 2] = data[si + 2];
+      out[di + 3] = data[si + 3];
+    }
+  }
+  return { width: side, height: side, data: out };
+}
+
 async function runMultiCharInference(imageData, onResult, onError) {
   if (!session) {
     onError && onError("推理会话未初始化");
@@ -337,42 +363,7 @@ async function runMultiCharInference(imageData, onResult, onError) {
 
     const results = [];
     for (let i = 0; i < charImages.length; i++) {
-      const charImg = charImages[i];
-      const normSize = 250;
-      const canvas = wx.createOffscreenCanvas({
-        type: "2d",
-        width: normSize,
-        height: normSize
-      });
-      const ctx = canvas.getContext("2d");
-      ctx.fillStyle = "#FFFFFF";
-      ctx.fillRect(0, 0, normSize, normSize);
-
-      if (charImg.width <= normSize && charImg.height <= normSize) {
-        const imgData = ctx.createImageData(charImg.width, charImg.height);
-        imgData.data.set(charImg.data);
-        const drawX = Math.floor((normSize - charImg.width) / 2);
-        const drawY = Math.floor((normSize - charImg.height) / 2);
-        ctx.putImageData(imgData, drawX, drawY);
-      } else {
-        const tmpCanvas = wx.createOffscreenCanvas({
-          type: "2d",
-          width: charImg.width,
-          height: charImg.height
-        });
-        const tmpCtx = tmpCanvas.getContext("2d");
-        const imgData = tmpCtx.createImageData(charImg.width, charImg.height);
-        imgData.data.set(charImg.data);
-        tmpCtx.putImageData(imgData, 0, 0);
-        const scale = Math.min(200 / charImg.width, 200 / charImg.height);
-        const dw = Math.max(1, Math.round(charImg.width * scale));
-        const dh = Math.max(1, Math.round(charImg.height * scale));
-        const dx = Math.floor((normSize - dw) / 2);
-        const dy = Math.floor((normSize - dh) / 2);
-        ctx.drawImage(tmpCanvas, dx, dy, dw, dh);
-      }
-
-      const normImg = ctx.getImageData(0, 0, normSize, normSize);
+      const normImg = padCharToSquare(charImages[i]);
       try {
         const ch = await runInferenceAsync(normImg);
         results.push(ch);
@@ -415,6 +406,7 @@ module.exports = {
   initInference,
   destroyInference,
   preprocessImage,
+  padCharToSquare,
   segmentCharacters,
   runInference,
   runMultiCharInference,

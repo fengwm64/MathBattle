@@ -59,6 +59,57 @@ test("segmentCharacters detects thin digit '1' separated from '2'", () => {
   assert.equal(chars[1].width, 12);
 });
 
+test("padCharToSquare and runMultiCharInference recognize multi-digit sequences without offscreen canvas", async () => {
+  const img = makeBlankImage(64, 40);
+  drawBlackRect(img, 6, 8, 6, 24);
+  drawBlackRect(img, 22, 8, 12, 24);
+
+  const chars = inference.segmentCharacters(img);
+  assert.equal(chars.length, 2);
+  const sq0 = inference.padCharToSquare(chars[0]);
+  assert.equal(sq0.width, sq0.height);
+  assert.ok(sq0.width >= 30);
+  assert.equal(sq0.data[0], 255); // White padding border
+
+  const savedWx = global.wx;
+  let runCall = 0;
+  let onLoadCb = null;
+  global.wx = {
+    env: { USER_DATA_PATH: "/mock" },
+    createInferenceSession: () => ({
+      onError: () => {},
+      onLoad: (cb) => { onLoadCb = cb; },
+      run: async () => {
+        runCall += 1;
+        const out = new Float32Array(17);
+        // classes[1] = "1", classes[2] = "2"
+        out[runCall === 1 ? 1 : 2] = 10.0;
+        return { output: { data: out.buffer } };
+      },
+      destroy: () => {}
+    })
+  };
+  try {
+    inference.destroyInference();
+    await new Promise((resolve) => {
+      inference.initInference("/mock/model-multi.onnx", resolve);
+      onLoadCb();
+    });
+    const recognized = await new Promise((resolve, reject) => {
+      inference.runMultiCharInference(
+        img,
+        (text, _idx, isMulti) => resolve({ text, isMulti }),
+        reject
+      );
+    });
+    assert.equal(recognized.text, "12");
+    assert.equal(recognized.isMulti, true);
+    inference.destroyInference();
+  } finally {
+    global.wx = savedWx;
+  }
+});
+
 test("initInference is idempotent per modelPath and destroyInference releases native session", () => {
   let createdCount = 0;
   let destroyedCount = 0;

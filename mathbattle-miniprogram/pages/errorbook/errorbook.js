@@ -36,6 +36,10 @@ Page({
     this.refreshAll();
   },
 
+  onReachBottom() {
+    this.loadMoreErrors();
+  },
+
   async refreshAll() {
     const app = getApp();
     const { accessToken } = app.storage.getTokens();

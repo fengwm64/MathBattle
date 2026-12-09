@@ -1,5 +1,5 @@
 <!--pages/errorbook/errorbook.wxml-->
-<view class="container">
+<view class="errorbook-page">
   <view
     class="page-header"
     style="padding-top: {{headerTopPx}}px; padding-right: {{headerRightReservePx}}px;">
@@ -90,7 +90,7 @@
         <text>暂无待复习错题</text>
       </view>
 
-      <scroll-view wx:else scroll-y="true" class="error-scroll-view" bindscrolltolower="loadMoreErrors" enhanced="true" show-scrollbar="true">
+      <view wx:else class="error-list">
         <block wx:for="{{errorList}}" wx:key="pedagogicalFingerprint">
           <view class="error-item">
             <view class="question-content">
@@ -126,7 +126,7 @@
         <view class="loading-more" wx:if="{{!isLoadingMore && hasReachedEnd && errorList.length > 0}}">
           <text>已经到底啦</text>
         </view>
-      </scroll-view>
+      </view>
     </view>
   </view>
 

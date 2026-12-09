@@ -309,6 +309,7 @@ page {
 
 .ranked-scroll {
   width: 100%;
+  height: 164px;
   white-space: nowrap;
 }
 

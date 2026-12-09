@@ -33,6 +33,8 @@ Page({
 
     userAnswer: "",
     drawn: false,
+    handwritingReady: false,
+    manualKeypadOpen: false,
     answerStatus: "",
     feedbackBanner: "",
     isShaking: false,
@@ -118,9 +120,17 @@ Page({
           try {
             inferenceUtils.initInference(
               verifiedPath,
-              () => console.log("端侧推理会话就绪"),
+              () => {
+                console.log("端侧推理会话就绪");
+                if (!this._unloaded) {
+                  this.setData({ handwritingReady: true });
+                }
+              },
               (err) => {
                 console.error("推理会话初始化失败:", err);
+                if (!this._unloaded) {
+                  this.setData({ handwritingReady: false });
+                }
                 wx.showToast({ title: "模型加载失败，可使用底部按键辅助作答", icon: "none" });
               }
             );
@@ -503,6 +513,9 @@ Page({
     const inferenceMode = battleLogic.decideInferenceMode(q.answerSpec);
     const allowedStr = q.answerSpec && q.answerSpec.allowedChars ? q.answerSpec.allowedChars : "0123456789";
     const keypadChars = Array.from(allowedStr);
+    if (typeof handwritingModule.setCaptureTimeout === "function") {
+      handwritingModule.setCaptureTimeout(inferenceMode === "SINGLE_CHAR" ? 550 : 850);
+    }
 
     this._holdingCorrectAnim = false;
     this._deferredNextQuestion = null;
@@ -561,6 +574,11 @@ Page({
           const single = recognizedText.slice(0, 1);
           this.setData({ userAnswer: single });
           this.submitAnswerValue(single);
+        } else if (this.data.inferenceMode === "MULTI_CHAR") {
+          const maxLen = (q.answerSpec && q.answerSpec.maxLength) || 6;
+          const multiAns = recognizedText.slice(0, maxLen);
+          this.setData({ userAnswer: multiAns });
+          this.submitAnswerValue(multiAns);
         } else {
           const maxLen = (q.answerSpec && q.answerSpec.maxLength) || 6;
           const combined = (this.data.userAnswer + recognizedText).slice(0, maxLen);
@@ -608,6 +626,10 @@ Page({
     if (this.data.submitting) return;
     handwritingModule.clearCanvas();
     this.setData({ userAnswer: "" });
+  },
+
+  toggleManualKeypad() {
+    this.setData({ manualKeypadOpen: !this.data.manualKeypadOpen });
   },
 
   submitManualAnswer() {
