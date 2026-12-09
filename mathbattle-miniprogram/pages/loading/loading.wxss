@@ -117,7 +117,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(160deg, #172554 0%, #1d4ed8 100%);
+  background: linear-gradient(160deg, #0b132b 0%, #172554 45%, #1d4ed8 100%);
   position: relative;
   transition: transform 0.8s ease;
   z-index: 2;
@@ -131,7 +131,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(160deg, #7f1d1d 0%, #dc2626 100%);
+  background: linear-gradient(200deg, #b91c1c 0%, #7f1d1d 55%, #1c0a0a 100%);
   position: relative;
   transition: transform 0.8s ease;
   z-index: 1;

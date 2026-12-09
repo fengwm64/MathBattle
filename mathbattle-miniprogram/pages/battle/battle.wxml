@@ -73,7 +73,9 @@
   </view>
 
   <!-- 准备 / 倒计时 / 结算状态卡 -->
-  <view class="phase-overlay-card" wx:if="{{roomPhase === 'READY' || roomPhase === 'COUNTDOWN' || roomPhase === 'SETTLING'}}">
+  <view
+    class="phase-overlay-card"
+    wx:if="{{roomPhase === 'SETTLING' || (!showVsOverlay && (roomPhase === 'READY' || roomPhase === 'COUNTDOWN'))}}">
     <view class="phase-title" wx:if="{{roomPhase === 'READY'}}">等待双方准备就绪...</view>
     <view class="phase-title countdown-num" wx:if="{{roomPhase === 'COUNTDOWN'}}">{{phaseCountdownSec || 3}}</view>
     <view class="phase-sub" wx:if="{{roomPhase === 'COUNTDOWN'}}">对战即将开始，请做好准备</view>
@@ -160,6 +162,91 @@
           disabled="{{!userAnswer || submitting || cooldownSec > 0}}"
           size="mini">{{submitting ? '提交中...' : '提交答案'}}</button>
       </view>
+    </view>
+  </view>
+
+  <!-- 全屏 VS 联动 3 秒开战倒计时幕布（仅限排位 / AI 陪练） -->
+  <view
+    class="vs-fullscreen-overlay {{vsStageState}} {{roomPhase === 'COUNTDOWN' && phaseCountdownSec === 1 ? 'urgent' : ''}}"
+    wx:if="{{!isPractice && showVsOverlay}}">
+    <view class="vs-panel top">
+      <view class="vs-panel-speedlines"></view>
+      <view class="vs-panel-glow blue"></view>
+      <view class="vs-top-meta">
+        <text class="vs-mode-badge">{{battleType === 'BOT_PRACTICE' ? 'AI 陪练' : '实时排位'}} · {{totalQuestions}} 题竞速</text>
+      </view>
+      <view class="vs-fighter-card self">
+        <view class="vs-avatar-halo blue">
+          <image
+            class="vs-fighter-avatar"
+            src="{{player.avatar || '/assets/user-avatar.png'}}"
+            mode="aspectFill"
+            binderror="onAvatarError"
+            data-type="player"></image>
+        </view>
+        <view class="vs-fighter-name">{{player.name || '玩家'}}</view>
+        <view class="vs-fighter-tags">
+          <text class="vs-rating-chip">⚡ {{player.rating || 1500}} 分</text>
+          <text class="vs-ready-chip {{player.ready ? 'is-ready' : ''}}">{{player.ready ? '✓ 已就绪' : '准备中...'}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="vs-panel bottom">
+      <view class="vs-panel-speedlines bottom"></view>
+      <view class="vs-panel-glow red"></view>
+      <view class="vs-fighter-card opp">
+        <view class="vs-avatar-halo red">
+          <image
+            class="vs-fighter-avatar"
+            src="{{opponent.avatar || '/assets/user-avatar.png'}}"
+            mode="aspectFill"
+            binderror="onAvatarError"
+            data-type="opponent"></image>
+        </view>
+        <view class="vs-fighter-name">{{opponent.name || '对手'}}</view>
+        <view class="vs-fighter-tags">
+          <text class="vs-rating-chip opp">{{battleType === 'BOT_PRACTICE' ? '🤖 AI 对手' : '⚡ ' + (opponent.rating || 1500) + ' 分'}}</text>
+          <text class="vs-ready-chip {{opponent.ready ? 'is-ready' : ''}}">{{opponent.ready ? '✓ 已就绪' : '等待对手...'}}</text>
+        </view>
+      </view>
+      <view class="vs-bottom-tip">倒计时结束立即手写抢答</view>
+    </view>
+
+    <view class="vs-tension-vignette"></view>
+
+    <view class="vs-center-stage">
+      <view class="vs-clash-beam">
+        <view class="vs-clash-line"></view>
+      </view>
+
+      <block wx:if="{{vsStageState === 'ready'}}">
+        <view class="vs-badge-hero">
+          <text class="vs-badge-text">VS</text>
+        </view>
+        <view class="vs-ready-pill">等待双方准备就绪...</view>
+      </block>
+
+      <block wx:elif="{{vsStageState === 'countdown'}}">
+        <view class="vs-mini-crest">⚡ VS ⚡</view>
+        <view class="vs-countdown-ring-wrap">
+          <view class="cd-shockwave s1 {{countdownPulseEven ? 'pop-a' : 'pop-b'}}"></view>
+          <view class="cd-shockwave s2 {{countdownPulseEven ? 'pop-a' : 'pop-b'}}"></view>
+          <view class="cd-ring-core sec-{{phaseCountdownSec}}">
+            <text class="cd-digit sec-{{phaseCountdownSec}} {{countdownPulseEven ? 'pop-a' : 'pop-b'}}">{{countdownDisplay}}</text>
+          </view>
+        </view>
+        <view class="vs-countdown-track">
+          <view class="vs-countdown-fill" style="width: {{countdownProgressPct}}%;"></view>
+        </view>
+        <view class="vs-countdown-caption sec-{{phaseCountdownSec}}">{{countdownSubtitle}}</view>
+      </block>
+
+      <block wx:elif="{{vsStageState === 'opening'}}">
+        <view class="cd-go-burst">
+          <text class="cd-go-text">{{countdownDisplay}}</text>
+        </view>
+      </block>
     </view>
   </view>
 

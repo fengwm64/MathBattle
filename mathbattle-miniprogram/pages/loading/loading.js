@@ -177,12 +177,19 @@ Page({
         snap.opponent && snap.opponent.avatarUrl ? snap.opponent.avatarUrl : "/assets/user-avatar.png";
 
       this.setData({
+        loadingProgress: 100,
         "opponent.name": oppName,
         "opponent.avatar": oppAvatar,
         canCancelMatch: false,
-        statusText: snap.battleType === "BOT_PRACTICE" ? "匹配到 AI 陪练对手" : "匹配成功！"
+        showDoorAnimation: false,
+        statusText: snap.battleType === "BOT_PRACTICE" ? "AI 陪练已就位，进入赛场！" : "对手已就位，进入赛场！"
       });
-      this.playDoorAndEnter(`/pages/battle/battle?mode=ranked&ticketId=${encodeURIComponent(ticketId)}`);
+      this._navigatingToBattle = true;
+      const targetUrl = `/pages/battle/battle?mode=ranked&ticketId=${encodeURIComponent(ticketId)}`;
+      const enterTimer = setTimeout(() => {
+        wx.redirectTo({ url: targetUrl });
+      }, 220);
+      this.addTimer(enterTimer, false);
     };
 
     const onGameOver = (outcome) => {

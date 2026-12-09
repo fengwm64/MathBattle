@@ -31,6 +31,13 @@ Page({
     inferenceMode: "MULTI_CHAR",
     keypadChars: [],
 
+    showVsOverlay: false,
+    vsStageState: "ready", // ready | countdown | opening | closed
+    countdownDisplay: "3",
+    countdownSubtitle: "锁定题目 · 准备手写",
+    countdownPulseEven: false,
+    countdownProgressPct: 100,
+
     userAnswer: "",
     drawn: false,
     handwritingReady: false,
@@ -45,12 +52,16 @@ Page({
     player: {
       avatar: "/assets/user-avatar.png",
       name: "玩家",
+      rating: 1500,
+      ready: false,
       score: 0,
       connected: true
     },
     opponent: {
       avatar: "/assets/user-avatar.png",
       name: "对手",
+      rating: 1500,
+      ready: false,
       score: 0,
       connected: true
     },
@@ -87,6 +98,8 @@ Page({
     this._practiceIdx = 0;
     this._practiceAnswers = [];
     this._questionShownAtMs = Date.now();
+    this._sawCountdown = false;
+    this._sawReady = false;
 
     const app = getApp();
     const mode = options.mode || "ranked";
@@ -94,13 +107,42 @@ Page({
     const cachedProfile = app.storage.getUserProfile();
     const selfUserId = cachedProfile && cachedProfile.userId ? String(cachedProfile.userId) : "";
 
-    this.setData({
+    const initData = {
       mode,
       isPractice,
       selfUserId,
       "player.name": (cachedProfile && cachedProfile.username) || "玩家",
       "player.avatar": (cachedProfile && cachedProfile.avatarUrl) || "/assets/user-avatar.png"
-    });
+    };
+
+    if (!isPractice) {
+      initData["player.rating"] = Math.round(Number((cachedProfile && cachedProfile.rating) || 1500));
+      const peekSnap = app.globalData && app.globalData.activeRoomSnapshot ? app.globalData.activeRoomSnapshot : null;
+      if (peekSnap) {
+        if (peekSnap.phase === "PLAYING" || peekSnap.phase === "SETTLING") {
+          initData.showVsOverlay = false;
+          initData.vsStageState = "closed";
+        } else {
+          initData.showVsOverlay = true;
+          initData.vsStageState = peekSnap.phase === "COUNTDOWN" ? "countdown" : "ready";
+          if (peekSnap.phase === "COUNTDOWN") {
+            this._sawCountdown = true;
+          } else if (peekSnap.phase === "READY") {
+            this._sawReady = true;
+          }
+        }
+        if (peekSnap.opponent) {
+          initData["opponent.name"] = peekSnap.opponent.username || "对手";
+          initData["opponent.avatar"] = peekSnap.opponent.avatarUrl || "/assets/user-avatar.png";
+          initData["opponent.rating"] = Math.round(Number(peekSnap.opponent.rating || 1500));
+        }
+      } else {
+        initData.showVsOverlay = true;
+        initData.vsStageState = "ready";
+      }
+    }
+
+    this.setData(initData);
 
     this.initOptionalAudio();
     this.restoreScratchpadBtnPosition();
@@ -324,7 +366,7 @@ Page({
       })
     );
 
-    const tick = setInterval(() => this.updateClockDisplay(), 500);
+    const tick = setInterval(() => this.updateClockDisplay(), 100);
     this._timers.push(tick);
 
     try {
@@ -365,7 +407,11 @@ Page({
 
   onRoomSettling() {
     if (this.data.isGameFinished) return;
-    this.setData({ roomPhase: "SETTLING" });
+    this.setData({
+      roomPhase: "SETTLING",
+      showVsOverlay: false,
+      vsStageState: "closed"
+    });
     if (this._settlingPollActive) return;
     this._settlingPollActive = true;
     this._settlingPollAttempts = 0;
@@ -411,6 +457,13 @@ Page({
     return a < b ? -1 : 1;
   },
 
+  getCountdownSubtitle(sec) {
+    if (sec === 3) return "锁定题目 · 准备手写";
+    if (sec === 2) return "指尖就位 · 蓄势待发";
+    if (sec === 1) return "一触即发！";
+    return "准备开战！";
+  },
+
   applyRoomSnapshot(snap) {
     if (!snap || this.data.isGameFinished) return;
     const app = getApp();
@@ -441,10 +494,14 @@ Page({
       comboCount: self.combo || 0,
       "player.name": self.username || this.data.player.name,
       "player.avatar": self.avatarUrl || this.data.player.avatar,
+      "player.rating": Math.round(Number(self.rating !== undefined && self.rating !== null ? self.rating : this.data.player.rating || 1500)),
+      "player.ready": Boolean(self.ready),
       "player.score": self.score || 0,
       "player.connected": self.connected !== false,
       "opponent.name": opp.username || this.data.opponent.name,
       "opponent.avatar": opp.avatarUrl || this.data.opponent.avatar,
+      "opponent.rating": Math.round(Number(opp.rating !== undefined && opp.rating !== null ? opp.rating : this.data.opponent.rating || 1500)),
+      "opponent.ready": Boolean(opp.ready),
       "opponent.score": opp.score || 0,
       "opponent.connected": opp.connected !== false
     });
@@ -452,19 +509,62 @@ Page({
       this.syncHandwritingCanvas();
     }
 
-    if (snap.phase === "READY" && !self.ready) {
-      try {
-        app.wsClient.sendRoomReady(battleId);
-      } catch (e) {
-        // Ignore transient send
+    if (snap.phase === "READY") {
+      this._sawReady = true;
+      this.setData({
+        showVsOverlay: true,
+        vsStageState: "ready",
+        countdownProgressPct: 100
+      });
+      if (!self.ready) {
+        try {
+          app.wsClient.sendRoomReady(battleId);
+        } catch (e) {
+          // Ignore transient send
+        }
       }
     }
 
     if (snap.phase === "COUNTDOWN") {
+      this._sawCountdown = true;
       this._countdownDeadlineMs = Number(snap.phaseDeadlineMs || 0);
       staleGuard.invalidate();
-      this.setData({ currentQuestion: null, userAnswer: "" });
+      const cdUpdate = { currentQuestion: null, userAnswer: "" };
+      if (prevPhase !== "COUNTDOWN" || this.data.vsStageState !== "countdown") {
+        const remMs = Math.max(0, this._countdownDeadlineMs - serverTimeMs);
+        const sec = Math.max(1, Math.min(3, Math.ceil(remMs / 1000)));
+        const pct = Math.max(0, Math.min(100, Math.round((remMs / 3000) * 100)));
+        cdUpdate.showVsOverlay = true;
+        cdUpdate.vsStageState = "countdown";
+        cdUpdate.phaseCountdownSec = sec;
+        cdUpdate.countdownDisplay = String(sec);
+        cdUpdate.countdownSubtitle = this.getCountdownSubtitle(sec);
+        cdUpdate.countdownPulseEven = !this.data.countdownPulseEven;
+        cdUpdate.countdownProgressPct = pct;
+        this.triggerVibrate(sec === 1 ? "heavy" : "light");
+      }
+      this.setData(cdUpdate);
     } else if (snap.phase === "PLAYING") {
+      if (this.data.showVsOverlay && this.data.vsStageState !== "opening" && this.data.vsStageState !== "closed") {
+        if (this._sawCountdown || this._sawReady || prevPhase === "COUNTDOWN") {
+          this.setData({
+            vsStageState: "opening",
+            countdownDisplay: "GO!",
+            countdownSubtitle: "全速作答！",
+            countdownProgressPct: 0
+          });
+          this.triggerVibrate("heavy");
+          this.registerTimeout(() => {
+            if (!this._unloaded) {
+              this.setData({ showVsOverlay: false, vsStageState: "closed" });
+              this.syncHandwritingCanvas();
+            }
+          }, 500);
+        } else {
+          this.setData({ showVsOverlay: false, vsStageState: "closed" });
+        }
+      }
+
       this._matchDeadlineMs = Number(snap.phaseDeadlineMs || 0);
       this._cooldownUntilMs = Math.max(this._cooldownUntilMs, Number(self.cooldownUntilMs || 0));
       if (snap.currentQuestion) {
@@ -490,17 +590,32 @@ Page({
     const updates = {};
 
     if (this.data.roomPhase === "COUNTDOWN" && this._countdownDeadlineMs > 0) {
-      updates.phaseCountdownSec = Math.max(0, Math.ceil((this._countdownDeadlineMs - serverNow) / 1000));
+      const remMs = Math.max(0, this._countdownDeadlineMs - serverNow);
+      const sec = remMs <= 0 ? 0 : Math.min(3, Math.ceil(remMs / 1000));
+      const pct = Math.max(0, Math.min(100, Math.round((remMs / 3000) * 100)));
+      if (sec !== this.data.phaseCountdownSec) {
+        updates.phaseCountdownSec = sec;
+        if (sec >= 1) {
+          updates.countdownDisplay = String(sec);
+          updates.countdownSubtitle = this.getCountdownSubtitle(sec);
+          updates.countdownPulseEven = !this.data.countdownPulseEven;
+          this.triggerVibrate(sec === 1 ? "heavy" : "light");
+        }
+      }
+      if (Math.abs(pct - this.data.countdownProgressPct) >= 2 || (pct === 0 && this.data.countdownProgressPct !== 0)) {
+        updates.countdownProgressPct = pct;
+      }
     }
     if (this.data.roomPhase === "PLAYING" && this._matchDeadlineMs > 0) {
       const rem = Math.max(0, Math.ceil((this._matchDeadlineMs - serverNow) / 1000));
-      updates.remainingMatchSec = rem;
-      updates.formattedTime = this.formatSeconds(rem);
+      if (rem !== this.data.remainingMatchSec) {
+        updates.remainingMatchSec = rem;
+        updates.formattedTime = this.formatSeconds(rem);
+      }
     }
-    if (this._cooldownUntilMs > serverNow) {
-      updates.cooldownSec = Math.ceil((this._cooldownUntilMs - serverNow) / 1000);
-    } else if (this.data.cooldownSec !== 0) {
-      updates.cooldownSec = 0;
+    const cd = this._cooldownUntilMs > serverNow ? Math.ceil((this._cooldownUntilMs - serverNow) / 1000) : 0;
+    if (cd !== this.data.cooldownSec) {
+      updates.cooldownSec = cd;
     }
 
     if (Object.keys(updates).length > 0) {
@@ -881,7 +996,9 @@ Page({
     const app = getApp();
     this.setData({
       isGameFinished: true,
-      roomPhase: "FINISHED"
+      roomPhase: "FINISHED",
+      showVsOverlay: false,
+      vsStageState: "closed"
     });
     staleGuard.invalidate();
     this.clearAllTimers();

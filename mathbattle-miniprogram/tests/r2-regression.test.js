@@ -616,3 +616,155 @@ test("R3-3: tampered cached ONNX file fails verifyCachedModel(), clears storage,
   assert.equal(storage.getModelMeta(), null, "battle verification failure must clear stale metadata");
   page.onUnload();
 });
+
+test("VS fullscreen overlay animates 3->2->1->GO! into PLAYING and stays closed on mid-match reconnect/SETTLING", async () => {
+  const loader = createSandboxLoader({
+    moduleMocks: {
+      "pages/battle/utils/inference.js": {
+        initInference() {},
+        destroyInference() {},
+        runSpecInference() {}
+      },
+      "pages/battle/utils/handwriting.js": { init() {}, destroy() {}, syncSize() {}, clearCanvas() {}, setCaptureTimeout() {} },
+      "pages/battle/utils/scratchpad.js": { init() {}, destroy() {} }
+    }
+  });
+  loader.loadModule("utils/battle-logic.js");
+  loader.loadModule("pages/battle/battle.js");
+  const pageDef = loader.getRegisteredPage();
+
+  function makePage() {
+    return {
+      ...pageDef,
+      data: JSON.parse(JSON.stringify(pageDef.data)),
+      setData(patch) {
+        Object.assign(this.data, patch);
+      }
+    };
+  }
+
+  // Case 1: READY -> COUNTDOWN (3 -> 2 -> 1) -> PLAYING ("opening" -> closed after 500ms)
+  const p1 = makePage();
+  const listeners = {};
+  loader.appInstance.config = { audioEnabled: false };
+  loader.appInstance.globalData = { activeRoomSnapshot: null };
+  loader.appInstance.storage = {
+    getUserProfile: () => ({ userId: "101", username: "Tester", rating: 1520 }),
+    getScratchpadBtnPos: () => null
+  };
+  loader.appInstance.modelManager = { verifyCachedModel: async () => null };
+  loader.appInstance.api = { getActiveBattle: async () => ({ state: "NOT_FOUND" }) };
+  loader.appInstance.wsClient = {
+    on: (ev, fn) => {
+      listeners[ev] = fn;
+      return () => delete listeners[ev];
+    },
+    connect: async () => ({ userId: "101" }),
+    getSessionInfo: () => ({ userId: "101" }),
+    sendSyncReq() {},
+    sendRoomReady() {},
+    markBattleTerminal() {}
+  };
+
+  await p1.onLoad({ mode: "ranked", ticketId: "tkt-vs-1" });
+  assert.equal(p1.data.showVsOverlay, true);
+  assert.equal(p1.data.vsStageState, "ready");
+
+  const now = Date.now();
+  p1.applyRoomSnapshot({
+    battleId: "888",
+    phase: "READY",
+    rated: true,
+    battleType: "BOT_PRACTICE",
+    totalQuestions: 5,
+    serverTimeMs: now,
+    phaseDeadlineMs: now + 9000,
+    self: { userId: 101, username: "Tester", rating: 1520, ready: true, score: 0 },
+    opponent: { userId: 0, username: "小算童·AI", rating: 1500, ready: true, score: 0 }
+  });
+  assert.equal(p1.data.showVsOverlay, true);
+  assert.equal(p1.data.vsStageState, "ready");
+
+  const t0 = Date.now();
+  p1.applyRoomSnapshot({
+    battleId: "888",
+    phase: "COUNTDOWN",
+    rated: true,
+    battleType: "BOT_PRACTICE",
+    totalQuestions: 5,
+    serverTimeMs: t0,
+    phaseDeadlineMs: t0 + 3000,
+    self: { userId: 101, username: "Tester", rating: 1520, ready: true, score: 0 },
+    opponent: { userId: 0, username: "小算童·AI", rating: 1500, ready: true, score: 0 }
+  });
+  assert.equal(p1.data.showVsOverlay, true);
+  assert.equal(p1.data.vsStageState, "countdown");
+  assert.equal(p1.data.countdownDisplay, "3");
+  const pulse3 = p1.data.countdownPulseEven;
+
+  // Advance virtual clock offset to simulate 2s remaining and then 1s remaining
+  p1._countdownDeadlineMs = Date.now() + p1._clockOffsetMs + 1600;
+  p1.updateClockDisplay();
+  assert.equal(p1.data.countdownDisplay, "2");
+  assert.notEqual(p1.data.countdownPulseEven, pulse3);
+  assert.ok(p1.data.countdownProgressPct > 30 && p1.data.countdownProgressPct <= 60);
+
+  const pulse2 = p1.data.countdownPulseEven;
+  p1._countdownDeadlineMs = Date.now() + p1._clockOffsetMs + 700;
+  p1.updateClockDisplay();
+  assert.equal(p1.data.countdownDisplay, "1");
+  assert.notEqual(p1.data.countdownPulseEven, pulse2);
+  assert.ok(p1.data.countdownProgressPct > 0 && p1.data.countdownProgressPct <= 35);
+
+  const tPlay = Date.now();
+  p1.applyRoomSnapshot({
+    battleId: "888",
+    phase: "PLAYING",
+    rated: true,
+    battleType: "BOT_PRACTICE",
+    totalQuestions: 5,
+    serverTimeMs: tPlay,
+    phaseDeadlineMs: tPlay + 180000,
+    self: { userId: 101, username: "Tester", rating: 1520, ready: true, score: 0 },
+    opponent: { userId: 0, username: "小算童·AI", rating: 1500, ready: true, score: 0 }
+  });
+  assert.equal(p1.data.showVsOverlay, true);
+  assert.equal(p1.data.vsStageState, "opening");
+  assert.equal(p1.data.countdownDisplay, "GO!");
+
+  await new Promise((r) => setTimeout(r, 560));
+  assert.equal(p1.data.showVsOverlay, false);
+  assert.equal(p1.data.vsStageState, "closed");
+  p1.onUnload();
+
+  // Case 2: Reconnect directly into PLAYING or SETTLING never leaves VS overlay open
+  const p2 = makePage();
+  const reconnectSnap = {
+    battleId: "889",
+    phase: "PLAYING",
+    rated: true,
+    battleType: "RANKED_PVP",
+    totalQuestions: 5,
+    serverTimeMs: Date.now(),
+    phaseDeadlineMs: Date.now() + 90000,
+    self: { userId: 101, username: "Tester", rating: 1520, ready: true, score: 2 },
+    opponent: { userId: 202, username: "Rival", rating: 1510, ready: true, score: 1 }
+  };
+  loader.appInstance.globalData = { activeRoomSnapshot: reconnectSnap };
+  loader.appInstance.api = { getActiveBattle: async () => ({ state: "ACTIVE_ROOM", roomSnapshot: reconnectSnap }) };
+
+  await p2.onLoad({ mode: "ranked", ticketId: "tkt-vs-2" });
+  assert.equal(p2.data.showVsOverlay, false);
+  assert.equal(p2.data.vsStageState, "closed");
+
+  // Also ensure a cold reconnect (no peekSnap) directly receiving PLAYING or SETTLING keeps showVsOverlay false
+  const p3 = makePage();
+  loader.appInstance.globalData = { activeRoomSnapshot: null };
+  loader.appInstance.api = { getActiveBattle: async () => ({ state: "NOT_FOUND" }) };
+  await p3.onLoad({ mode: "ranked", ticketId: "tkt-vs-3" });
+  p3.applyRoomSnapshot(reconnectSnap);
+  assert.equal(p3.data.showVsOverlay, false);
+  assert.equal(p3.data.vsStageState, "closed");
+  p2.onUnload();
+  p3.onUnload();
+});

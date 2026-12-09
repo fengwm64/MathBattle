@@ -85,6 +85,14 @@ test("all referenced /assets/... files exist on disk", () => {
   assert.ok(checkedCount > 0, "Expected at least one /assets/ reference in miniprogram");
 });
 
+test("errorbook delegates vertical scroll to scroll-view with bottom pagination for Skyline & WebView", () => {
+  const errWxml = fs.readFileSync(path.join(ROOT, "pages", "errorbook", "errorbook.wxml"), "utf8");
+  const errJson = JSON.parse(fs.readFileSync(path.join(ROOT, "pages", "errorbook", "errorbook.json"), "utf8"));
+  assert.equal(errJson.disableScroll, true);
+  assert.ok(errWxml.includes('scroll-y="true"'), "errorbook.wxml must contain vertical scroll-view");
+  assert.ok(errWxml.includes('bindscrolltolower="loadMoreErrors"'), "errorbook.wxml must trigger pagination on scroll");
+});
+
 const legacyInference = path.resolve(
   ROOT,
   "..",
