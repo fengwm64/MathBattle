@@ -353,5 +353,7 @@ Page({
 
   closeLeaderboard() {
     this.setData({ showLeaderboard: false });
-  }
+  },
+
+  noop() {}
 });

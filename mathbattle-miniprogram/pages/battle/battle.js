@@ -46,7 +46,7 @@ Page({
       connected: true
     },
     opponent: {
-      avatar: "/assets/opponent-avatar.png",
+      avatar: "/assets/user-avatar.png",
       name: "对手",
       score: 0,
       connected: true
@@ -895,7 +895,7 @@ Page({
     if (type === "player") {
       this.setData({ "player.avatar": "/assets/user-avatar.png" });
     } else if (type === "opponent") {
-      this.setData({ "opponent.avatar": "/assets/opponent-avatar.png" });
+      this.setData({ "opponent.avatar": "/assets/user-avatar.png" });
     }
   }
 });

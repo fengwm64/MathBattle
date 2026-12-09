@@ -126,7 +126,7 @@
 
   <!-- 全服排行榜弹窗 -->
   <view class="lb-modal-mask" wx:if="{{showLeaderboard}}" bindtap="closeLeaderboard">
-    <view class="lb-modal" catchtap="">
+    <view class="lb-modal" catchtap="noop">
       <view class="lb-modal-header">
         <text class="lb-modal-title">全服 Glicko-2 排行榜</text>
         <text class="lb-close" bindtap="closeLeaderboard">✕</text>
@@ -138,11 +138,13 @@
       <scroll-view scroll-y="true" class="lb-list">
         <view wx:if="{{leaderboardLoading}}" class="lb-empty">加载中...</view>
         <view wx:elif="{{!leaderboardData || !leaderboardData.entries || leaderboardData.entries.length === 0}}" class="lb-empty">暂无上榜选手</view>
-        <view wx:else class="lb-row" wx:for="{{leaderboardData.entries}}" wx:key="userId">
-          <text class="lb-rank">#{{item.rank}}</text>
-          <text class="lb-name">{{item.username}}</text>
-          <text class="lb-rating">{{item.rating}} 分</text>
-        </view>
+        <block wx:else>
+          <view class="lb-row" wx:for="{{leaderboardData.entries}}" wx:key="userId">
+            <text class="lb-rank">#{{item.rank}}</text>
+            <text class="lb-name">{{item.username}}</text>
+            <text class="lb-rating">{{item.rating}} 分</text>
+          </view>
+        </block>
       </scroll-view>
     </view>
   </view>

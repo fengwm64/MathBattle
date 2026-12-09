@@ -23,7 +23,7 @@ Page({
       name: "玩家"
     },
     opponent: {
-      avatar: "/assets/opponent-avatar.png",
+      avatar: "/assets/user-avatar.png",
       name: "寻找实时对手..."
     }
   },
@@ -174,7 +174,7 @@ Page({
       app.globalData.activeRoomSnapshot = snap;
       const oppName = snap.opponent && snap.opponent.username ? snap.opponent.username : "匹配成功";
       const oppAvatar =
-        snap.opponent && snap.opponent.avatarUrl ? snap.opponent.avatarUrl : "/assets/opponent-avatar.png";
+        snap.opponent && snap.opponent.avatarUrl ? snap.opponent.avatarUrl : "/assets/user-avatar.png";
 
       this.setData({
         "opponent.name": oppName,

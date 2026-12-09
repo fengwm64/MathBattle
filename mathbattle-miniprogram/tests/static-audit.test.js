@@ -49,6 +49,42 @@ test("battle and loading pages contain zero solution or client-side opponent lea
   }
 });
 
+test("all WXML templates avoid wx:for+conditional conflicts, bare touchcancel, and empty handlers", () => {
+  const allFiles = walkFiles(ROOT).filter((f) => !f.startsWith(path.join(ROOT, "tests")));
+  const wxmlFiles = allFiles.filter((f) => f.endsWith(".wxml"));
+  assert.ok(wxmlFiles.length >= 6);
+
+  for (const f of wxmlFiles) {
+    const content = fs.readFileSync(f, "utf8");
+    const tags = content.match(/<[^!\/][^>]*>/g) || [];
+    for (const tag of tags) {
+      const hasFor = /\bwx:for\s*=/.test(tag);
+      const hasCond = /\bwx:(?:if|elif|else)\b/.test(tag);
+      assert.ok(!(hasFor && hasCond), `wx:for combined with wx:if/elif/else in ${f}: ${tag}`);
+      assert.ok(!/\s+touchcancel\s*=/.test(tag), `Bare touchcancel without bind/catch in ${f}: ${tag}`);
+      assert.ok(!/\b(?:bind|catch)[a-zA-Z]*\s*=\s*""/.test(tag), `Empty event handler in ${f}: ${tag}`);
+    }
+  }
+});
+
+test("all referenced /assets/... files exist on disk", () => {
+  const allFiles = walkFiles(ROOT).filter((f) => !f.startsWith(path.join(ROOT, "tests")));
+  const checkedExts = /\.(wxml|js|json|wxss)$/;
+  let checkedCount = 0;
+
+  for (const f of allFiles) {
+    if (!checkedExts.test(f)) continue;
+    const content = fs.readFileSync(f, "utf8");
+    const matches = content.match(/\/assets\/[A-Za-z0-9_.\-\u4e00-\u9fff\/]+/g) || [];
+    for (const assetPath of matches) {
+      checkedCount += 1;
+      const diskPath = path.join(ROOT, assetPath.slice(1));
+      assert.ok(fs.existsSync(diskPath), `Missing asset ${assetPath} referenced in ${f}`);
+    }
+  }
+  assert.ok(checkedCount > 0, "Expected at least one /assets/ reference in miniprogram");
+});
+
 const legacyInference = path.resolve(
   ROOT,
   "..",

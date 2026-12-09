@@ -15,6 +15,7 @@
 *.iml
 .vscode/
 .DS_Store
+**/project.private.config.json
 
 # Logs & runtime
 logs/

@@ -46,8 +46,8 @@
             <text class="frequent-title">高频错题 Top3:</text>
           </view>
           <view class="frequent-content">
-            <block wx:for="{{frequentErrors}}" wx:key="pedagogicalFingerprint" wx:if="{{index < 3}}">
-              <view class="frequent-item">
+            <block wx:for="{{frequentErrors}}" wx:key="pedagogicalFingerprint">
+              <view class="frequent-item" wx:if="{{index < 3}}">
                 <view class="frequent-item-bg" style="width: {{item.weightPercentage}}"></view>
                 <view class="frequent-item-content">
                   <text class="frequent-question">{{item.parsedContent}}</text>

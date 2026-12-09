@@ -91,7 +91,7 @@
         disable-scroll="true"
         bindtouchmove="canvasMove"
         bindtouchend="canvasEnd"
-        touchcancel="canvasEnd"
+        bindtouchcancel="canvasEnd"
         type="2d">
       </canvas>
     </view>
@@ -153,7 +153,7 @@
         bindtouchmove="scratchpadMove"
         bindtouchstart="scratchpadStart"
         bindtouchend="scratchpadEnd"
-        touchcancel="scratchpadEnd"
+        bindtouchcancel="scratchpadEnd"
         type="2d">
       </canvas>
     </view>
