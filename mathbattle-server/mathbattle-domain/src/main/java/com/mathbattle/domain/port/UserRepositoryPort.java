@@ -1,5 +1,6 @@
 package com.mathbattle.domain.port;
 
+import com.mathbattle.domain.user.DefaultIdentityPolicy;
 import com.mathbattle.domain.user.UserProfile;
 import com.mathbattle.domain.user.UserRatingState;
 
@@ -11,7 +12,11 @@ public interface UserRepositoryPort {
 
     Optional<UserProfile> findByOpenid(String openid);
 
-    UserProfile createUser(String openid, String defaultUsername, int defaultTierId);
+    UserProfile createUser(String openid, String defaultUsername, String defaultAvatarKey, int defaultTierId);
+
+    default UserProfile createUser(String openid, String defaultUsername, int defaultTierId) {
+        return createUser(openid, defaultUsername, DefaultIdentityPolicy.randomPresetAvatarKey(), defaultTierId);
+    }
 
     boolean updateProfile(long userId, String username, String avatarKey, Integer currentTierId);
 

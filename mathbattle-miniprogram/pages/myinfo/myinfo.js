@@ -1,5 +1,7 @@
 // pages/myinfo/myinfo.js
 const battleLogic = require("../../utils/battle-logic.js");
+const avatarUtils = require("../../utils/avatar.js");
+const soundUtils = require("../../utils/sound.js");
 const { getCapsuleHeaderMetrics } = require("../../utils/layout.js");
 
 Page({
@@ -9,6 +11,9 @@ Page({
     newUsername: "",
     tempAvatarUrl: "",
     pendingAvatarFile: null,
+    presetAvatars: avatarUtils.PRESET_AVATARS,
+    selectedPresetAvatarKey: "",
+    soundEnabled: true,
     battleRecords: [],
     currentPage: 1,
     pageSize: 8,
@@ -22,16 +27,33 @@ Page({
 
   onLoad() {
     this._skipNextShow = true;
-    this.setData(getCapsuleHeaderMetrics());
+    this.setData({
+      ...getCapsuleHeaderMetrics(),
+      soundEnabled: soundUtils.isEnabled()
+    });
     this.loadAll();
   },
 
   onShow() {
+    this.setData({ soundEnabled: soundUtils.isEnabled() });
     if (this._skipNextShow) {
       this._skipNextShow = false;
       return;
     }
     this.loadAll();
+  },
+
+  toggleSound() {
+    const next = soundUtils.toggle();
+    this.setData({ soundEnabled: next });
+    if (next) {
+      soundUtils.play("tap");
+    }
+    wx.showToast({
+      title: next ? "音效已开启" : "音效已静音",
+      icon: "none",
+      duration: 1200
+    });
   },
 
   onReachBottom() {
@@ -55,12 +77,17 @@ Page({
       const profile = await app.api.getProfile();
       app.storage.setUserProfile(profile);
       app.globalData.userProfile = profile;
+      const seed = profile.userId || profile.username || "self";
+      const resolvedAvatarUrl = avatarUtils.resolveAvatarUrl(profile.avatarUrl, seed);
+      const currentPresetKey = avatarUtils.extractPresetKeyFromUrl(profile.avatarUrl);
       this.setData({
         userInfo: {
           ...profile,
+          avatarUrl: resolvedAvatarUrl,
           ratingRounded: Math.round(Number(profile.rating || 1500))
         },
-        newUsername: profile.username || ""
+        newUsername: profile.username || "",
+        selectedPresetAvatarKey: currentPresetKey
       });
     } catch (err) {
       wx.showToast({ title: err.message || "获取个人信息失败", icon: "none" });
@@ -68,17 +95,53 @@ Page({
   },
 
   toggleEdit() {
+    soundUtils.play("tap");
     const next = !this.data.isEditing;
+    const currentUrl = this.data.userInfo && this.data.userInfo.avatarUrl;
     this.setData({
       isEditing: next,
       newUsername: (this.data.userInfo && this.data.userInfo.username) || "",
       tempAvatarUrl: "",
-      pendingAvatarFile: null
+      pendingAvatarFile: null,
+      selectedPresetAvatarKey: next ? avatarUtils.extractPresetKeyFromUrl(currentUrl) : ""
     });
   },
 
   onUsernameInput(e) {
     this.setData({ newUsername: e.detail.value });
+  },
+
+  randomizeNickname() {
+    soundUtils.play("tap");
+    const nextName = avatarUtils.generateRandomNickname(this.data.newUsername);
+    this.setData({ newUsername: nextName });
+  },
+
+  selectPresetAvatar(e) {
+    const key = e.currentTarget.dataset.key;
+    const url = e.currentTarget.dataset.url;
+    if (!key || !url) return;
+    soundUtils.play("tap");
+    this.setData({
+      selectedPresetAvatarKey: key,
+      tempAvatarUrl: url,
+      pendingAvatarFile: null
+    });
+  },
+
+  randomizeAvatar() {
+    soundUtils.play("tap");
+    const cur =
+      this.data.selectedPresetAvatarKey ||
+      this.data.tempAvatarUrl ||
+      (this.data.userInfo && this.data.userInfo.avatarUrl) ||
+      "";
+    const picked = avatarUtils.pickRandomPresetAvatar(cur);
+    this.setData({
+      selectedPresetAvatarKey: picked.key,
+      tempAvatarUrl: picked.url,
+      pendingAvatarFile: null
+    });
   },
 
   chooseAvatar() {
@@ -98,6 +161,7 @@ Page({
             : "image/jpeg";
         this.setData({
           tempAvatarUrl: file.tempFilePath,
+          selectedPresetAvatarKey: "",
           pendingAvatarFile: {
             tempFilePath: file.tempFilePath,
             size: file.size || 1024,
@@ -124,6 +188,16 @@ Page({
       payload.username = trimmedName;
     }
 
+    const currentPresetKey = avatarUtils.extractPresetKeyFromUrl(
+      this.data.userInfo && this.data.userInfo.avatarUrl
+    );
+    const chosenPresetKey =
+      !this.data.pendingAvatarFile &&
+      this.data.selectedPresetAvatarKey &&
+      this.data.selectedPresetAvatarKey !== currentPresetKey
+        ? this.data.selectedPresetAvatarKey
+        : "";
+
     let loadingVisible = true;
     const hideLoadingOnce = () => {
       if (loadingVisible) {
@@ -140,9 +214,12 @@ Page({
           this.data.pendingAvatarFile.size
         );
         payload.avatarKey = uploaded.objectKey;
+      } else if (chosenPresetKey) {
+        payload.avatarKey = chosenPresetKey;
       }
 
       if (Object.keys(payload).length === 0) {
+        hideLoadingOnce();
         this.toggleEdit();
         return;
       }
@@ -152,16 +229,24 @@ Page({
       app.globalData.userProfile = updatedProfile;
       app.globalData.userInfoUpdated = true;
 
+      const resolvedAvatarUrl = avatarUtils.resolveAvatarUrl(
+        updatedProfile.avatarUrl,
+        updatedProfile.userId || updatedProfile.username || "self"
+      );
+
       this.setData({
         userInfo: {
           ...updatedProfile,
+          avatarUrl: resolvedAvatarUrl,
           ratingRounded: Math.round(Number(updatedProfile.rating || 1500))
         },
         isEditing: false,
         tempAvatarUrl: "",
-        pendingAvatarFile: null
+        pendingAvatarFile: null,
+        selectedPresetAvatarKey: avatarUtils.extractPresetKeyFromUrl(resolvedAvatarUrl)
       });
       hideLoadingOnce();
+      soundUtils.play("correct");
       wx.showToast({ title: "保存成功", icon: "success" });
     } catch (err) {
       hideLoadingOnce();
@@ -192,6 +277,10 @@ Page({
         };
         return {
           ...item,
+          opponentAvatarUrl: avatarUtils.resolveAvatarUrl(
+            item.opponentAvatarUrl,
+            item.opponentId || item.battleId || item.opponentUsername
+          ),
           finishedDisplay: item.finishedAt ? String(item.finishedAt).replace("T", " ").slice(0, 16) : "",
           resultLabel: resultLabelMap[item.result] || "平局",
           resultClass: resultClassMap[item.result] || "draw",

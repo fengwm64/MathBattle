@@ -7,6 +7,7 @@ import com.mathbattle.domain.port.ObjectStoragePort;
 import com.mathbattle.domain.port.TokenServicePort;
 import com.mathbattle.domain.port.UserRepositoryPort;
 import com.mathbattle.domain.port.WeChatAuthPort;
+import com.mathbattle.domain.user.DefaultIdentityPolicy;
 import com.mathbattle.domain.user.UserProfile;
 import com.mathbattle.domain.user.UserStatus;
 
@@ -71,8 +72,9 @@ public final class AuthUseCase {
         if (isNew) {
             String initialName = (preferredName != null && !preferredName.isBlank())
                     ? preferredName.trim()
-                    : "小小数学家";
-            profile = userRepo.createUser(openid, initialName, 1);
+                    : DefaultIdentityPolicy.randomNickname();
+            String initialAvatarKey = DefaultIdentityPolicy.randomPresetAvatarKey();
+            profile = userRepo.createUser(openid, initialName, initialAvatarKey, 1);
             leaderboard.upsertIfNewer(
                     profile.id(),
                     profile.ratingState().rating(),
@@ -84,12 +86,21 @@ public final class AuthUseCase {
             if (profile.status() == UserStatus.BANNED) {
                 throw new DomainException(ErrorCode.FORBIDDEN, "账号已被封禁");
             }
+            String upgradeName = (openid.startsWith("mock:") && DefaultIdentityPolicy.isLegacyDefaultName(profile.username()))
+                    ? DefaultIdentityPolicy.randomNickname()
+                    : null;
+            String upgradeAvatar = (profile.avatarKey() == null || profile.avatarKey().isBlank())
+                    ? DefaultIdentityPolicy.randomPresetAvatarKey()
+                    : null;
+            if (upgradeName != null || upgradeAvatar != null) {
+                userRepo.updateProfile(profile.id(), upgradeName, upgradeAvatar, null);
+                profile = userRepo.findById(profile.id()).orElse(profile);
+            }
         }
 
         TokenServicePort.TokenPair tokens = tokenService.issueTokenPair(profile.id(), profile.username());
-        String avatarUrl = profile.avatarKey() == null || profile.avatarKey().isBlank()
-                ? ""
-                : objectStorage.resolveObjectUrl(profile.avatarKey());
+        String avatarUrl = DefaultIdentityPolicy.resolveAvatarUrlOrSeed(
+                profile.avatarKey(), profile.id(), objectStorage);
         return new LoginResult(isNew, tokens, profile, avatarUrl);
     }
 

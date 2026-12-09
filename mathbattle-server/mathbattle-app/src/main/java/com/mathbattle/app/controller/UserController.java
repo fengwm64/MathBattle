@@ -3,6 +3,7 @@ package com.mathbattle.app.controller;
 import com.mathbattle.app.web.SecurityAuthInterceptor;
 import com.mathbattle.domain.application.UserProfileUseCase;
 import com.mathbattle.domain.port.ObjectStoragePort;
+import com.mathbattle.domain.user.DefaultIdentityPolicy;
 import com.mathbattle.protocol.common.ApiResponse;
 import com.mathbattle.protocol.common.PageResult;
 import com.mathbattle.protocol.rest.AuthAndUserDtos;
@@ -54,9 +55,8 @@ public class UserController {
         var stats = profileUseCase.getStats(userId);
         var p = stats.profile();
         var r = stats.rankSummary();
-        String avatarUrl = (p.avatarKey() == null || p.avatarKey().isBlank())
-                ? ""
-                : objectStorage.resolveObjectUrl(p.avatarKey());
+        String avatarUrl = DefaultIdentityPolicy.resolveAvatarUrlOrSeed(
+                p.avatarKey(), p.id(), objectStorage);
         return ApiResponse.ok(new AuthAndUserDtos.UserStatsDto(
                 p.id(),
                 p.username(),

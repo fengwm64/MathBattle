@@ -43,7 +43,12 @@
 
       <view class="stats-container card-container">
         <view class="stats-header card-header">
-          <text class="stats-title card-title">错题统计</text>
+          <view class="header-title-with-icon">
+            <view class="header-icon-chip">
+              <image class="header-icon-img" src="/assets/chart.png" mode="aspectFit"></image>
+            </view>
+            <text class="stats-title card-title">错题统计</text>
+          </view>
         </view>
         <view class="stats-content card-content">
           <view class="stats-item">
@@ -79,7 +84,12 @@
       <view class="errorlist-container card-container">
         <view class="errorlist-header card-header">
           <view class="header-flex">
-            <text class="errorlist-title card-title">错题列表</text>
+            <view class="header-title-with-icon">
+              <view class="header-icon-chip">
+                <image class="header-icon-img" src="/assets/icons/book.png" mode="aspectFit"></image>
+              </view>
+              <text class="errorlist-title card-title">错题列表</text>
+            </view>
             <button
               class="practice-btn btn btn-success btn-md"
               bindtap="generatePractice"
@@ -89,7 +99,8 @@
 
         <view class="errorlist-content">
           <view class="empty-list" wx:if="{{!errorList || errorList.length === 0}}">
-            <text>暂无待复习错题</text>
+            <image class="empty-check-icon" src="/assets/icons/check.png" mode="aspectFit"></image>
+            <text>暂无待复习错题，继续保持！</text>
           </view>
 
           <view wx:else class="error-list">

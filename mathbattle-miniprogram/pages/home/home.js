@@ -1,5 +1,7 @@
 // pages/home/home.js
 const battleLogic = require("../../utils/battle-logic.js");
+const avatarUtils = require("../../utils/avatar.js");
+const soundUtils = require("../../utils/sound.js");
 const { getCapsuleHeaderMetrics } = require("../../utils/layout.js");
 
 Page({
@@ -9,12 +11,13 @@ Page({
       rating: 1500,
       wins: 0,
       winRate: "0%",
-      avatarUrl: "/assets/user-avatar.png",
+      avatarUrl: "/assets/avatars/avatar-1.png",
       totalGames: 0,
       rank: 0,
       totalPlayers: 0,
       percentile: 0
     },
+    soundEnabled: true,
     currentStar: 0,
     currentTierName: "未设置",
     currentTierId: 1,
@@ -41,11 +44,13 @@ Page({
 
   onLoad() {
     this._hasInitialized = false;
+    this.setData({ soundEnabled: soundUtils.isEnabled() });
     this.detectDevice();
     this.bootstrapHome();
   },
 
   onShow() {
+    this.setData({ soundEnabled: soundUtils.isEnabled() });
     const app = getApp();
     if (!this._hasInitialized || !this.data.isLoggedIn) {
       return;
@@ -54,6 +59,19 @@ Page({
       app.globalData.userInfoUpdated = false;
       this.refreshStatsAndProfile();
     }
+  },
+
+  toggleSound() {
+    const next = soundUtils.toggle();
+    this.setData({ soundEnabled: next });
+    if (next) {
+      soundUtils.play("tap");
+    }
+    wx.showToast({
+      title: next ? "音效已开启" : "音效已静音",
+      icon: "none",
+      duration: 1200
+    });
   },
 
   detectDevice() {
@@ -141,14 +159,14 @@ Page({
       } catch (wxErr) {
         if (app.config.enableDevMockFallback) {
           console.warn("wx-login 不可用，切换至开发 Mock 登录:", wxErr.message);
-          loginResp = await app.api.mockLogin("wx-dev-local", "口算选手");
+          loginResp = await app.api.mockLogin("wx-dev-local", "");
         } else {
           throw wxErr;
         }
       }
     } catch (outerErr) {
       if (app.config.enableDevMockFallback) {
-        loginResp = await app.api.mockLogin("wx-dev-local", "口算选手");
+        loginResp = await app.api.mockLogin("wx-dev-local", "");
       } else {
         throw outerErr;
       }
@@ -181,11 +199,12 @@ Page({
     const tierId = preferredTierId || profile.currentTierId || this.data.currentTierId || 1;
     const winRate =
       profile.winRatePercent !== undefined ? `${Number(profile.winRatePercent).toFixed(1)}%` : "0%";
+    const seed = profile.userId || profile.username || "self";
     this.setData({
       userInfo: {
         ...this.data.userInfo,
         username: profile.username || "玩家",
-        avatarUrl: profile.avatarUrl || "/assets/user-avatar.png",
+        avatarUrl: avatarUtils.resolveAvatarUrl(profile.avatarUrl, seed),
         rating: Math.round(Number(profile.rating || 1500)),
         wins: profile.winGames || 0,
         totalGames: profile.totalGames || 0,
@@ -206,11 +225,12 @@ Page({
       }
       if (stats) {
         const starLevel = battleLogic.formatStarLevel(stats.percentile, stats.starLevel);
+        const seed = (profile && profile.userId) || stats.userId || stats.username || this.data.userInfo.username;
         this.setData({
           userInfo: {
             ...this.data.userInfo,
             username: stats.username || this.data.userInfo.username,
-            avatarUrl: stats.avatarUrl || this.data.userInfo.avatarUrl || "/assets/user-avatar.png",
+            avatarUrl: avatarUtils.resolveAvatarUrl(stats.avatarUrl || this.data.userInfo.avatarUrl, seed),
             rating: Math.round(Number(stats.rating || this.data.userInfo.rating)),
             wins: stats.winGames || 0,
             totalGames: stats.totalGames || 0,
@@ -338,6 +358,7 @@ Page({
   },
 
   startRanked(e) {
+    soundUtils.play("tap");
     const playlistId = e.currentTarget.dataset.playlistId;
     wx.navigateTo({
       url: `/pages/loading/loading?mode=ranked&playlistId=${playlistId}`
@@ -345,6 +366,7 @@ Page({
   },
 
   startPractice(e) {
+    soundUtils.play("tap");
     const modeId = e.currentTarget.dataset.modeId;
     const count = e.currentTarget.dataset.count || 5;
     wx.navigateTo({
@@ -353,12 +375,21 @@ Page({
   },
 
   async openLeaderboard() {
+    soundUtils.play("tap");
     const app = getApp();
     this.setData({ showLeaderboard: true, leaderboardLoading: true });
     try {
       const resp = await app.api.getLeaderboard(20);
+      const entries = Array.isArray(resp && resp.entries)
+        ? resp.entries.map((entry) => ({
+            ...entry,
+            ratingRounded: Math.round(Number(entry.rating || 1500)),
+            resolvedAvatar: avatarUtils.resolveAvatarUrl(entry.avatarUrl, entry.userId || entry.username),
+            rankBadgeClass: entry.rank <= 3 ? `top-${entry.rank}` : ""
+          }))
+        : [];
       this.setData({
-        leaderboardData: resp,
+        leaderboardData: resp ? { ...resp, entries } : null,
         leaderboardLoading: false
       });
     } catch (err) {

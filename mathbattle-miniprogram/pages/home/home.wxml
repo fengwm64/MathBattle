@@ -1,7 +1,7 @@
 <!--pages/home/home.wxml-->
 <view wx:if="{{serverHealthError}}" class="status-empty-page">
   <view class="status-card">
-    <view class="server-error-icon">⚠️</view>
+    <image class="status-alert-icon" src="/assets/icons/alert.png" mode="aspectFit" />
     <view class="server-error-text">服务器暂不可用</view>
     <view class="server-error-subtext">请确认后端服务已启动后重试</view>
     <view class="retry-button" bindtap="retryLogin">重新连接</view>
@@ -25,8 +25,22 @@
     class="header-bar"
     style="padding-top: {{headerTopPx}}px; padding-right: {{headerRightReservePx}}px;">
     <view class="header-bar-inner" style="height: {{headerHeightPx}}px;">
-      <view class="title">口算PK</view>
-      <view class="lb-trigger-btn" hover-class="btn-pressed" bindtap="openLeaderboard">🏆 排行榜</view>
+      <view class="title-group">
+        <view class="brand-dot"></view>
+        <view class="title">口算PK</view>
+      </view>
+      <view class="header-actions">
+        <view class="sound-toggle-btn" hover-class="btn-pressed" bindtap="toggleSound">
+          <image
+            class="header-sound-icon"
+            src="{{soundEnabled ? '/assets/icons/sound-on.png' : '/assets/icons/sound-off.png'}}"
+            mode="aspectFit" />
+        </view>
+        <view class="lb-trigger-btn" hover-class="btn-pressed" bindtap="openLeaderboard">
+          <image class="lb-btn-icon" src="/assets/icons/trophy-light.png" mode="aspectFit" />
+          <text>排行榜</text>
+        </view>
+      </view>
     </view>
   </view>
 
@@ -38,7 +52,10 @@
         <view class="username-col">
           <view class="username-section">
             <text class="username">{{userInfo.username}}</text>
-            <text class="rating-badge">{{userInfo.rating}} 分</text>
+            <view class="rating-badge">
+              <image class="rating-bolt-icon" src="/assets/icons/bolt.png" mode="aspectFit" />
+              <text>{{userInfo.rating}} 分</text>
+            </view>
           </view>
           <text class="user-subtitle">实时排位 · 错题复练</text>
         </view>
@@ -46,7 +63,7 @@
       <picker class="grade-picker" bindchange="changeTier" range="{{tierOptions}}" value="{{currentTierIndex}}">
         <view class="picker-content">
           <text>{{currentTierName}}</text>
-          <image class="arrow-down" src="/assets/arrow-down.png" />
+          <image class="arrow-down" src="/assets/arrow-down.png" mode="aspectFit" />
         </view>
       </picker>
     </view>
@@ -54,7 +71,7 @@
     <view class="user-stats">
       <view class="stat-item">
         <view class="stat-header">
-          <image class="stat-icon" src="/assets/trophy.png" />
+          <image class="stat-icon" src="/assets/trophy.png" mode="aspectFit" />
           <text class="stat-label">胜场</text>
         </view>
         <text class="stat-value">{{userInfo.wins}} 场</text>
@@ -62,17 +79,23 @@
       <view class="stat-divider"></view>
       <view class="stat-item">
         <view class="stat-header">
-          <image class="stat-icon" src="/assets/chart.png" />
+          <image class="stat-icon" src="/assets/chart.png" mode="aspectFit" />
           <text class="stat-label">胜率</text>
         </view>
         <text class="stat-value">{{userInfo.winRate}}</text>
       </view>
       <view class="stat-divider"></view>
       <view class="stat-item star-item">
-        <text class="stat-label">段位星级</text>
+        <view class="stat-header">
+          <image class="stat-icon" src="/assets/medal.png" mode="aspectFit" />
+          <text class="stat-label">段位星级</text>
+        </view>
         <view class="star-rating">
           <block wx:for="{{5}}" wx:key="index">
-            <text class="star-glyph {{index < currentStar ? 'active' : ''}}">★</text>
+            <image
+              class="star-icon-img"
+              src="{{index < currentStar ? '/assets/star-full.png' : '/assets/star-empty.png'}}"
+              mode="aspectFit" />
           </block>
         </view>
       </view>
@@ -100,7 +123,10 @@
             class="ranked-join-btn"
             hover-class="btn-pressed"
             bindtap="startRanked"
-            data-playlist-id="{{item.playlistId}}">⚔️ 开始排位</view>
+            data-playlist-id="{{item.playlistId}}">
+            <image class="btn-icon-img" src="/assets/icons/swords.png" mode="aspectFit" />
+            <text>开始排位</text>
+          </view>
         </view>
       </view>
     </scroll-view>
@@ -131,10 +157,10 @@
               <view class="game-difficulty">
                 <text class="diff-label">难度</text>
                 <block wx:for="{{item.difficulty}}" wx:key="*this" wx:for-item="star">
-                  <text class="difficulty-star">★</text>
+                  <image class="diff-star-img" src="/assets/star-full.png" mode="aspectFit" />
                 </block>
                 <block wx:for="{{5 - item.difficulty}}" wx:key="*this" wx:for-item="emptyStar">
-                  <text class="difficulty-star empty">★</text>
+                  <image class="diff-star-img" src="/assets/star-empty.png" mode="aspectFit" />
                 </block>
               </view>
               <text class="practice-count-chip">{{item.questionCount}} 题练习</text>
@@ -153,7 +179,12 @@
               bindtouchend="buttonTouchEnd"
               data-button="practice"
               data-mode-id="{{item.modeId}}"
-              data-count="{{item.questionCount}}">开始练习 ({{item.questionCount}}题)</view>
+              data-count="{{item.questionCount}}">
+              <view class="btn-icon-chip">
+                <image class="btn-icon-inner" src="/assets/icons/book.png" mode="aspectFit" />
+              </view>
+              <text>开始练习 ({{item.questionCount}}题)</text>
+            </view>
           </view>
         </swiper-item>
       </block>
@@ -170,7 +201,10 @@
   <view class="lb-modal-mask" wx:if="{{showLeaderboard}}" bindtap="closeLeaderboard">
     <view class="lb-modal" catchtap="noop">
       <view class="lb-modal-header">
-        <text class="lb-modal-title">🏆 全服 Glicko-2 排行榜</text>
+        <view class="lb-title-wrap">
+          <image class="lb-title-icon" src="/assets/trophy.png" mode="aspectFit" />
+          <text class="lb-modal-title">全服 Glicko-2 排行榜</text>
+        </view>
         <text class="lb-close" bindtap="closeLeaderboard">✕</text>
       </view>
       <view class="lb-my-bar" wx:if="{{leaderboardData}}">
@@ -182,9 +216,10 @@
         <view wx:elif="{{!leaderboardData || !leaderboardData.entries || leaderboardData.entries.length === 0}}" class="lb-empty">暂无上榜选手</view>
         <block wx:else>
           <view class="lb-row" wx:for="{{leaderboardData.entries}}" wx:key="userId">
-            <text class="lb-rank">#{{item.rank}}</text>
+            <text class="lb-rank {{item.rankBadgeClass}}">#{{item.rank}}</text>
+            <image class="lb-avatar" src="{{item.resolvedAvatar}}" mode="aspectFill" />
             <text class="lb-name">{{item.username}}</text>
-            <text class="lb-rating">{{item.rating}} 分</text>
+            <text class="lb-rating">{{item.ratingRounded}} 分</text>
           </view>
         </block>
       </scroll-view>

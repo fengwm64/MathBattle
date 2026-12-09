@@ -39,8 +39,9 @@ page {
   color: #64748b;
 }
 
-.server-error-icon {
-  font-size: 38px;
+.status-alert-icon {
+  width: 48px;
+  height: 48px;
   margin-bottom: 12px;
 }
 
@@ -82,6 +83,20 @@ page {
   gap: 10px;
 }
 
+.title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2563eb, #38bdf8);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+}
+
 .title {
   font-size: 21px;
   font-weight: 800;
@@ -89,8 +104,35 @@ page {
   letter-spacing: 0.4px;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sound-toggle-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.header-sound-icon {
+  width: 18px;
+  height: 18px;
+}
+
 .lb-trigger-btn {
-  padding: 6px 14px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 13px;
   border-radius: 999px;
   background: linear-gradient(135deg, #f59e0b, #d97706);
   color: #ffffff;
@@ -98,6 +140,11 @@ page {
   font-weight: 700;
   box-shadow: 0 4px 12px rgba(245, 158, 11, 0.28);
   white-space: nowrap;
+}
+
+.lb-btn-icon {
+  width: 15px;
+  height: 15px;
 }
 
 .btn-pressed {
@@ -163,6 +210,9 @@ page {
 }
 
 .rating-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   padding: 2px 9px;
   border-radius: 999px;
   background: #fffbeb;
@@ -170,6 +220,11 @@ page {
   color: #b45309;
   font-size: 12px;
   font-weight: 700;
+}
+
+.rating-bolt-icon {
+  width: 12px;
+  height: 12px;
 }
 
 .user-subtitle {
@@ -246,17 +301,12 @@ page {
 .star-rating {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 3px;
 }
 
-.star-glyph {
-  font-size: 14px;
-  line-height: 1.2;
-  color: #cbd5e1;
-}
-
-.star-glyph.active {
-  color: #f59e0b;
+.star-icon-img {
+  width: 15px;
+  height: 15px;
 }
 
 /* 通用区块标题 */
@@ -363,7 +413,10 @@ page {
 }
 
 .ranked-join-btn {
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   padding: 9px 14px;
   font-size: 13px;
   font-weight: 700;
@@ -371,6 +424,11 @@ page {
   background: linear-gradient(135deg, #10b981, #059669);
   color: #ffffff;
   box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+}
+
+.btn-icon-img {
+  width: 15px;
+  height: 15px;
 }
 
 /* 专项练习卡片轮播 */
@@ -425,13 +483,9 @@ page {
   margin-right: 4px;
 }
 
-.difficulty-star {
-  font-size: 13px;
-  color: #f59e0b;
-}
-
-.difficulty-star.empty {
-  color: #cbd5e1;
+.diff-star-img {
+  width: 13px;
+  height: 13px;
 }
 
 .practice-count-chip {
@@ -462,14 +516,32 @@ page {
 }
 
 .invite-pk-button {
-  text-align: center;
-  padding: 11px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 16px;
   border-radius: 999px;
   background: linear-gradient(135deg, #2563eb, #1d4ed8);
   color: #ffffff;
   font-size: 14px;
   font-weight: 700;
   box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+}
+
+.btn-icon-chip {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-icon-inner {
+  width: 13px;
+  height: 13px;
 }
 
 .button-active {
@@ -536,6 +608,17 @@ page {
   border-bottom: 1px solid #f1f5f9;
 }
 
+.lb-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lb-title-icon {
+  width: 20px;
+  height: 20px;
+}
+
 .lb-modal-title {
   font-size: 16px;
   font-weight: 800;
@@ -568,19 +651,45 @@ page {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 11px 6px;
+  gap: 10px;
+  padding: 10px 6px;
   border-bottom: 1px solid #f1f5f9;
   font-size: 14px;
 }
 
 .lb-rank {
-  width: 48px;
+  width: 40px;
   font-weight: 800;
+  color: #64748b;
+}
+
+.lb-rank.top-1 {
   color: #d97706;
+}
+
+.lb-rank.top-2 {
+  color: #475569;
+}
+
+.lb-rank.top-3 {
+  color: #b45309;
+}
+
+.lb-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  flex-shrink: 0;
 }
 
 .lb-name {
   flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: #0f172a;
   font-weight: 600;
 }

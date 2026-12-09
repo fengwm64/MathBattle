@@ -6,6 +6,7 @@ import com.mathbattle.domain.port.BattleHistoryPort;
 import com.mathbattle.domain.port.LeaderboardPort;
 import com.mathbattle.domain.port.ObjectStoragePort;
 import com.mathbattle.domain.port.UserRepositoryPort;
+import com.mathbattle.domain.user.DefaultIdentityPolicy;
 import com.mathbattle.domain.user.UserProfile;
 
 public final class UserProfileUseCase {
@@ -38,9 +39,8 @@ public final class UserProfileUseCase {
     public ProfileView getProfile(long userId) {
         UserProfile profile = userRepo.findById(userId)
                 .orElseThrow(() -> new DomainException(ErrorCode.NOT_FOUND, "用户不存在"));
-        String avatarUrl = (profile.avatarKey() == null || profile.avatarKey().isBlank())
-                ? ""
-                : objectStorage.resolveObjectUrl(profile.avatarKey());
+        String avatarUrl = DefaultIdentityPolicy.resolveAvatarUrlOrSeed(
+                profile.avatarKey(), profile.id(), objectStorage);
         return new ProfileView(profile, avatarUrl);
     }
 
@@ -60,10 +60,14 @@ public final class UserProfileUseCase {
             username = trimmed;
         }
         if (avatarKey != null) {
+            String trimmedKey = avatarKey.trim();
             String expectedPrefix = "avatars/" + userId + "/";
-            if (!avatarKey.startsWith(expectedPrefix) || avatarKey.contains("..")) {
-                throw new DomainException(ErrorCode.BAD_REQUEST, "非法的头像存储 Key，必须先通过预签名直传");
+            boolean validPreset = DefaultIdentityPolicy.isPresetAvatarKey(trimmedKey);
+            boolean validUpload = trimmedKey.startsWith(expectedPrefix) && !trimmedKey.contains("..");
+            if (!validPreset && !validUpload) {
+                throw new DomainException(ErrorCode.BAD_REQUEST, "非法的头像存储 Key，必须先通过预签名直传或选择预设头像");
             }
+            avatarKey = trimmedKey;
         }
         if (currentTierId != null && (currentTierId < 1 || currentTierId > 8)) {
             throw new DomainException(ErrorCode.BAD_REQUEST, "无效的段位ID");

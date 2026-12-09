@@ -2,6 +2,7 @@ package com.mathbattle.infra.persistence.adapter;
 
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.mathbattle.domain.port.UserRepositoryPort;
+import com.mathbattle.domain.user.DefaultIdentityPolicy;
 import com.mathbattle.domain.user.UserProfile;
 import com.mathbattle.domain.user.UserRatingState;
 import com.mathbattle.domain.user.UserStatus;
@@ -36,12 +37,15 @@ public class MyBatisUserRepositoryAdapter implements UserRepositoryPort {
     }
 
     @Override
-    public UserProfile createUser(String openid, String defaultUsername, int defaultTierId) {
+    public UserProfile createUser(String openid, String defaultUsername, String defaultAvatarKey, int defaultTierId) {
         LocalDateTime nowUtc = LocalDateTime.now(ZoneOffset.UTC);
         SysUserEntity entity = new SysUserEntity();
         entity.setWechatOpenid(openid);
         entity.setUsername(defaultUsername);
-        entity.setAvatarKey("");
+        String resolvedAvatarKey = (defaultAvatarKey != null && !defaultAvatarKey.isBlank())
+                ? defaultAvatarKey.trim()
+                : DefaultIdentityPolicy.randomPresetAvatarKey();
+        entity.setAvatarKey(resolvedAvatarKey);
         entity.setCurrentTierId(defaultTierId);
         entity.setRating(BigDecimal.valueOf(UserRatingState.INITIAL_RATING));
         entity.setRatingRd(BigDecimal.valueOf(UserRatingState.INITIAL_RD));

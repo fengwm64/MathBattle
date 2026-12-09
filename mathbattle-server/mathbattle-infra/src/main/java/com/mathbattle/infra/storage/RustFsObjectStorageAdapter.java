@@ -3,6 +3,7 @@ package com.mathbattle.infra.storage;
 import com.mathbattle.domain.common.DomainException;
 import com.mathbattle.domain.common.ErrorCode;
 import com.mathbattle.domain.port.ObjectStoragePort;
+import com.mathbattle.domain.user.DefaultIdentityPolicy;
 import com.mathbattle.infra.config.MathBattleProperties;
 import org.springframework.stereotype.Component;
 import software.amazon.awssdk.core.sync.RequestBody;
@@ -74,6 +75,9 @@ public class RustFsObjectStorageAdapter implements ObjectStoragePort {
             return "";
         }
         String trimmed = objectKey.trim();
+        if (DefaultIdentityPolicy.isPresetAvatarKey(trimmed)) {
+            return DefaultIdentityPolicy.toClientAvatarPath(trimmed);
+        }
         if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
             return trimmed;
         }

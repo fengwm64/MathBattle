@@ -5,14 +5,55 @@
     style="padding-top: {{headerTopPx}}px; padding-right: {{headerRightReservePx}}px;">
     <view class="page-header-inner" style="height: {{headerHeightPx}}px;">
       <text class="page-header-title">我的</text>
+      <view class="sound-pill-btn {{soundEnabled ? 'on' : ''}}" hover-class="btn-pressed" bindtap="toggleSound">
+        <image
+          class="sound-pill-icon"
+          src="{{soundEnabled ? '/assets/icons/sound-on.png' : '/assets/icons/sound-off.png'}}"
+          mode="aspectFit"></image>
+        <text>{{soundEnabled ? '音效开' : '已静音'}}</text>
+      </view>
     </view>
   </view>
 
   <view class="user-card">
     <view class="avatar-section">
       <view class="avatar-wrapper">
-        <image class="avatar" src="{{tempAvatarUrl || (userInfo && userInfo.avatarUrl) || '/assets/user-avatar.png'}}" mode="aspectFill"></image>
-        <view class="avatar-edit" wx:if="{{isEditing}}" bindtap="chooseAvatar">修改头像</view>
+        <image class="avatar" src="{{tempAvatarUrl || (userInfo && userInfo.avatarUrl) || '/assets/avatars/avatar-1.png'}}" mode="aspectFill"></image>
+        <view class="avatar-edit" wx:if="{{isEditing}}" bindtap="chooseAvatar">相册换图</view>
+      </view>
+
+      <view class="identity-quick-actions" wx:if="{{isEditing}}">
+        <view class="mini-action-btn" hover-class="btn-pressed" bindtap="randomizeAvatar">
+          <image class="mini-action-icon" src="/assets/icons/dice.png" mode="aspectFit"></image>
+          <text>随机头像</text>
+        </view>
+        <view class="mini-action-btn" hover-class="btn-pressed" bindtap="chooseAvatar">
+          <image class="mini-action-icon" src="/assets/icons/camera.png" mode="aspectFit"></image>
+          <text>相册上传</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 预设萌趣头像库（编辑态展开） -->
+    <view class="preset-gallery" wx:if="{{isEditing}}">
+      <view class="preset-gallery-header">
+        <text class="preset-gallery-title">选择萌趣默认头像</text>
+      </view>
+      <view class="preset-grid">
+        <view
+          class="preset-avatar-item {{selectedPresetAvatarKey === item.key ? 'active' : ''}}"
+          wx:for="{{presetAvatars}}"
+          wx:key="key"
+          bindtap="selectPresetAvatar"
+          data-key="{{item.key}}"
+          data-url="{{item.url}}">
+          <image class="preset-avatar-img" src="{{item.url}}" mode="aspectFill"></image>
+          <image
+            class="preset-avatar-check"
+            wx:if="{{selectedPresetAvatarKey === item.key}}"
+            src="/assets/icons/check.png"
+            mode="aspectFit"></image>
+        </view>
       </view>
     </view>
 
@@ -20,7 +61,13 @@
       <view class="info-item">
         <text class="label">用户名</text>
         <block wx:if="{{isEditing}}">
-          <input class="input" value="{{newUsername}}" bindinput="onUsernameInput" maxlength="20" placeholder="请输入用户名" />
+          <view class="username-edit-wrap">
+            <input class="input" value="{{newUsername}}" bindinput="onUsernameInput" maxlength="20" placeholder="请输入用户名" />
+            <view class="random-name-btn" hover-class="btn-pressed" bindtap="randomizeNickname">
+              <image class="random-name-icon" src="/assets/icons/dice.png" mode="aspectFit"></image>
+              <text>随机</text>
+            </view>
+          </view>
         </block>
         <block wx:else>
           <text class="value">{{userInfo.username}}</text>
@@ -28,17 +75,26 @@
       </view>
 
       <view class="info-item">
-        <text class="label">排位积分</text>
-        <text class="value">{{userInfo.ratingRounded}} (胜率 {{userInfo.winRatePercent}}%)</text>
+        <view class="label-with-icon">
+          <image class="info-row-icon" src="/assets/trophy.png" mode="aspectFit"></image>
+          <text class="label">排位积分</text>
+        </view>
+        <text class="value">{{userInfo.ratingRounded}} 分 (胜率 {{userInfo.winRatePercent}}%)</text>
       </view>
 
       <view class="info-item">
-        <text class="label">经验 / 金币</text>
+        <view class="label-with-icon">
+          <image class="info-row-icon" src="/assets/medal.png" mode="aspectFit"></image>
+          <text class="label">经验 / 金币</text>
+        </view>
         <text class="value">{{userInfo.exp}} EXP / {{userInfo.coins}} 金币</text>
       </view>
 
       <view class="info-item">
-        <text class="label">用户 ID</text>
+        <view class="label-with-icon">
+          <image class="info-row-icon" src="/assets/chart.png" mode="aspectFit"></image>
+          <text class="label">用户 ID</text>
+        </view>
         <text class="value">{{userInfo.userId}}</text>
       </view>
     </view>
@@ -46,16 +102,19 @@
     <view class="btn-group">
       <block wx:if="{{isEditing}}">
         <button class="btn cancel" bindtap="toggleEdit">取消</button>
-        <button class="btn save" bindtap="saveUserInfo">保存</button>
+        <button class="btn save" bindtap="saveUserInfo">保存资料</button>
       </block>
       <block wx:else>
-        <button class="btn edit" bindtap="toggleEdit">编辑资料</button>
+        <button class="btn edit" bindtap="toggleEdit">编辑资料 / 换头像</button>
       </block>
     </view>
   </view>
 
   <view class="battle-records-card">
-    <view class="card-title">战绩记录 (共 {{totalRecords}} 场)</view>
+    <view class="card-title-row">
+      <image class="card-title-icon" src="/assets/trophy.png" mode="aspectFit"></image>
+      <text class="card-title">战绩记录 (共 {{totalRecords}} 场)</text>
+    </view>
 
     <view class="no-records" wx:if="{{battleRecords.length === 0}}">
       暂无对战记录
@@ -64,7 +123,7 @@
     <scroll-view class="record-list" scroll-y="true" bindscrolltolower="loadMoreRecords" wx:else>
       <view class="record-item" wx:for="{{battleRecords}}" wx:key="battleId">
         <view class="record-left">
-          <image class="opponent-avatar" src="{{item.opponentAvatarUrl || '/assets/user-avatar.png'}}" mode="aspectFill"></image>
+          <image class="opponent-avatar" src="{{item.opponentAvatarUrl || '/assets/avatars/avatar-1.png'}}" mode="aspectFill"></image>
           <view class="record-info">
             <view class="opponent-name">
               <text class="opponent-tag">对手</text>{{item.opponentUsername}}

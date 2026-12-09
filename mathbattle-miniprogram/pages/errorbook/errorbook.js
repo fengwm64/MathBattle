@@ -1,5 +1,6 @@
 // pages/errorbook/errorbook.js
 const battleLogic = require("../../utils/battle-logic.js");
+const soundUtils = require("../../utils/sound.js");
 const { getCapsuleHeaderMetrics } = require("../../utils/layout.js");
 
 Page({
@@ -135,6 +136,7 @@ Page({
   },
 
   switchMode(e) {
+    soundUtils.play("tap");
     const modeId = Number(e.currentTarget.dataset.modeId || 0);
     if (modeId === this.data.currentModeId) return;
     this.setData({
@@ -146,6 +148,7 @@ Page({
   },
 
   generatePractice() {
+    soundUtils.play("tap");
     const modeId = this.data.currentModeId > 0 ? this.data.currentModeId : "";
     wx.navigateTo({
       url: `/pages/loading/loading?mode=errorbook&modeId=${modeId}&count=5`
@@ -176,6 +179,7 @@ Page({
 
     try {
       await app.api.markErrorMastered(fp);
+      soundUtils.play("correct");
       wx.showToast({ title: "已标记掌握", icon: "success" });
       await this.refreshAll();
     } catch (err) {

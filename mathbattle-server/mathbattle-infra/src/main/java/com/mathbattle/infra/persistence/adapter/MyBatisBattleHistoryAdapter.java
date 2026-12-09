@@ -2,6 +2,7 @@ package com.mathbattle.infra.persistence.adapter;
 
 import com.mathbattle.domain.port.BattleHistoryPort;
 import com.mathbattle.domain.port.ObjectStoragePort;
+import com.mathbattle.domain.user.DefaultIdentityPolicy;
 import com.mathbattle.infra.battle.BotPersonaNames;
 import com.mathbattle.infra.persistence.UtcTime;
 import com.mathbattle.infra.persistence.mapper.BattleRecordMapper;
@@ -66,7 +67,8 @@ public class MyBatisBattleHistoryAdapter implements BattleHistoryPort {
                 ? BotPersonaNames.forBattleId(battleId)
                 : (row.get("opp_username") != null ? String.valueOf(row.get("opp_username")) : "玩家" + oppId);
         String oppAvatarKey = row.get("opp_avatar_key") != null ? String.valueOf(row.get("opp_avatar_key")) : "";
-        String oppAvatarUrl = oppAvatarKey.isBlank() ? "" : objectStorage.resolveObjectUrl(oppAvatarKey);
+        String oppAvatarUrl = DefaultIdentityPolicy.resolveAvatarUrlOrSeed(
+                oppAvatarKey, oppId == 0L ? battleId : oppId, objectStorage);
 
         Instant finishedAt = null;
         Object fa = row.get("finished_at");

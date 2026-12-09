@@ -3,6 +3,7 @@ package com.mathbattle.infra.redis;
 import com.mathbattle.domain.port.LeaderboardPort;
 import com.mathbattle.domain.port.ObjectStoragePort;
 import com.mathbattle.domain.port.UserRepositoryPort;
+import com.mathbattle.domain.user.DefaultIdentityPolicy;
 import com.mathbattle.domain.user.UserProfile;
 import com.mathbattle.domain.user.UserRatingState;
 import org.slf4j.Logger;
@@ -112,9 +113,8 @@ public class RedisLeaderboardAdapter implements LeaderboardPort {
             Optional<UserProfile> userOpt = userRepo.findById(uid);
             if (userOpt.isPresent()) {
                 UserProfile p = userOpt.get();
-                String avatarUrl = (p.avatarKey() == null || p.avatarKey().isBlank())
-                        ? ""
-                        : objectStorage.resolveObjectUrl(p.avatarKey());
+                String avatarUrl = DefaultIdentityPolicy.resolveAvatarUrlOrSeed(
+                        p.avatarKey(), uid, objectStorage);
                 entries.add(new LeaderboardEntry(
                         rank,
                         uid,
@@ -126,7 +126,8 @@ public class RedisLeaderboardAdapter implements LeaderboardPort {
                 ));
             } else {
                 double approxRating = t.getScore() != null ? (t.getScore() / (double) SCORE_MULTIPLIER) : 1500.0;
-                entries.add(new LeaderboardEntry(rank, uid, "玩家" + uid, "", approxRating, 0, 0));
+                entries.add(new LeaderboardEntry(
+                        rank, uid, "玩家" + uid, DefaultIdentityPolicy.avatarPathForSeed(uid), approxRating, 0, 0));
             }
             rank++;
         }

@@ -186,18 +186,23 @@ page {
 }
 
 .result-page.draw .hero-crest {
-  background: linear-gradient(135deg, #2dd4bf, #0d9488);
+  background: linear-gradient(135deg, #ffffff, #e0f2fe);
   box-shadow: 0 8px 24px rgba(13, 148, 136, 0.5);
 }
 
 .result-page.practice .hero-crest {
-  background: linear-gradient(135deg, #34d399, #10b981);
+  background: linear-gradient(135deg, #ffffff, #ecfdf5);
   box-shadow: 0 8px 24px rgba(16, 185, 129, 0.5);
 }
 
-.hero-icon {
-  font-size: 36px;
-  line-height: 1;
+.result-page.neutral .hero-crest {
+  background: linear-gradient(135deg, #ffffff, #f1f5f9);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.4);
+}
+
+.hero-icon-img {
+  width: 40px;
+  height: 40px;
 }
 
 .prestige-pill {
@@ -300,12 +305,13 @@ page {
   box-shadow: 0 0 18px rgba(245, 158, 11, 0.65);
 }
 
-.crown-badge {
+.crown-badge-img {
   position: absolute;
-  top: -12px;
-  right: -6px;
-  font-size: 18px;
-  line-height: 1;
+  top: -13px;
+  right: -5px;
+  width: 22px;
+  height: 22px;
+  z-index: 3;
 }
 
 .fighter-avatar {
@@ -534,7 +540,32 @@ page {
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   box-shadow: 0 8px 22px rgba(245, 158, 11, 0.42);
+}
+
+.dock-btn-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.dock-icon-chip {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dock-icon-chip.subtle {
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.dock-icon-chip-img {
+  width: 14px;
+  height: 14px;
 }
 
 .secondary-row {
@@ -554,6 +585,7 @@ page {
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
 }
 
 .btn-pressed {

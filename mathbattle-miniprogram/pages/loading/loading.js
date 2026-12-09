@@ -1,5 +1,6 @@
 // pages/loading/loading.js
 const battleLogic = require("../../utils/battle-logic.js");
+const avatarUtils = require("../../utils/avatar.js");
 
 Page({
   data: {
@@ -19,11 +20,11 @@ Page({
     animationFinished: false,
 
     player: {
-      avatar: "/assets/user-avatar.png",
+      avatar: "/assets/avatars/avatar-1.png",
       name: "玩家"
     },
     opponent: {
-      avatar: "/assets/user-avatar.png",
+      avatar: "/assets/avatars/avatar-2.png",
       name: "寻找实时对手..."
     }
   },
@@ -37,9 +38,10 @@ Page({
     const app = getApp();
     const cachedProfile = app.storage.getUserProfile();
     if (cachedProfile) {
+      const seed = cachedProfile.userId || cachedProfile.username || "self";
       this.setData({
         "player.name": cachedProfile.username || "玩家",
-        "player.avatar": cachedProfile.avatarUrl || "/assets/user-avatar.png"
+        "player.avatar": avatarUtils.resolveAvatarUrl(cachedProfile.avatarUrl, seed)
       });
     }
 
@@ -173,8 +175,10 @@ Page({
       this.cleanupResources();
       app.globalData.activeRoomSnapshot = snap;
       const oppName = snap.opponent && snap.opponent.username ? snap.opponent.username : "匹配成功";
-      const oppAvatar =
-        snap.opponent && snap.opponent.avatarUrl ? snap.opponent.avatarUrl : "/assets/user-avatar.png";
+      const oppAvatar = avatarUtils.resolveAvatarUrl(
+        snap.opponent && snap.opponent.avatarUrl,
+        (snap.opponent && snap.opponent.userId) || snap.battleId || oppName
+      );
 
       this.setData({
         loadingProgress: 100,

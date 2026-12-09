@@ -31,8 +31,8 @@
   "sitemapLocation": "sitemap.json",
   "lazyCodeLoading": "requiredComponents",
   "tabBar": {
-    "color": "#707070",
-    "selectedColor": "#1296db",
+    "color": "#64748B",
+    "selectedColor": "#2563EB",
     "borderStyle": "white",
     "list": [
       {

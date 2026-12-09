@@ -2,7 +2,7 @@
 <view class="container">
   <view class="player-section {{showDoorAnimation ? 'slide-up' : ''}}">
     <view class="player-info">
-      <image class="player-avatar" src="{{player.avatar || '/assets/user-avatar.png'}}" mode="aspectFill"></image>
+      <image class="player-avatar" src="{{player.avatar || '/assets/avatars/avatar-1.png'}}" mode="aspectFill"></image>
       <view class="player-name">{{player.name || '玩家'}}</view>
     </view>
     <view class="vs-container">
@@ -12,7 +12,7 @@
 
   <view class="opponent-section {{showDoorAnimation ? 'slide-down' : ''}}">
     <view class="opponent-info">
-      <image class="opponent-avatar" src="{{opponent.avatar || '/assets/user-avatar.png'}}" mode="aspectFill"></image>
+      <image class="opponent-avatar" src="{{opponent.avatar || '/assets/avatars/avatar-2.png'}}" mode="aspectFill"></image>
       <view class="opponent-name">{{opponent.name}}</view>
     </view>
   </view>

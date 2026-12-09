@@ -22,6 +22,7 @@ import com.mathbattle.domain.question.ModeSpec;
 import com.mathbattle.domain.question.PlaylistSpec;
 import com.mathbattle.domain.question.QuestionSetAssembler;
 import com.mathbattle.domain.user.ClientCapability;
+import com.mathbattle.domain.user.DefaultIdentityPolicy;
 import com.mathbattle.domain.user.UserProfile;
 import com.mathbattle.infra.config.MathBattleProperties;
 import com.mathbattle.infra.metrics.BattleMetrics;
@@ -467,9 +468,8 @@ public class MatchmakingCoordinatorService {
     ) {
         UserProfile p1Prof = userRepo.findById(p1Ticket.userId())
                 .orElseThrow(() -> new IllegalStateException("Missing P1 profile " + p1Ticket.userId()));
-        String p1AvatarUrl = (p1Prof.avatarKey() == null || p1Prof.avatarKey().isBlank())
-                ? ""
-                : objectStorage.resolveObjectUrl(p1Prof.avatarKey());
+        String p1AvatarUrl = DefaultIdentityPolicy.resolveAvatarUrlOrSeed(
+                p1Prof.avatarKey(), p1Prof.id(), objectStorage);
         RoomPlayerState p1State = new RoomPlayerState(
                 p1Prof.id(), p1Prof.username(), p1AvatarUrl, p1Prof.ratingState().rating(),
                 p1Ticket.ticketId(), p1Ticket.sessionGen(),
@@ -479,15 +479,17 @@ public class MatchmakingCoordinatorService {
         RoomPlayerState p2State;
         if (alloc.battleType() == BattleType.BOT_PRACTICE || p2Ticket == null) {
             p2State = new RoomPlayerState(
-                    BattleRoomFsm.BOT_USER_ID, BotPersonaNames.forBattleId(alloc.battleId()), "", p1Prof.ratingState().rating(),
+                    BattleRoomFsm.BOT_USER_ID,
+                    BotPersonaNames.forBattleId(alloc.battleId()),
+                    DefaultIdentityPolicy.avatarPathForSeed(alloc.battleId()),
+                    p1Prof.ratingState().rating(),
                     "", "BOT", true, 1, 0, 0, 0L, 0L, true, 0L, 0L, 0L, 0, 0L, List.of()
             );
         } else {
             UserProfile p2Prof = userRepo.findById(p2Ticket.userId())
                     .orElseThrow(() -> new IllegalStateException("Missing P2 profile " + p2Ticket.userId()));
-            String p2AvatarUrl = (p2Prof.avatarKey() == null || p2Prof.avatarKey().isBlank())
-                    ? ""
-                    : objectStorage.resolveObjectUrl(p2Prof.avatarKey());
+            String p2AvatarUrl = DefaultIdentityPolicy.resolveAvatarUrlOrSeed(
+                    p2Prof.avatarKey(), p2Prof.id(), objectStorage);
             p2State = new RoomPlayerState(
                     p2Prof.id(), p2Prof.username(), p2AvatarUrl, p2Prof.ratingState().rating(),
                     p2Ticket.ticketId(), p2Ticket.sessionGen(),

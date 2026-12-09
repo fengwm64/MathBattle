@@ -5,6 +5,8 @@ const inferenceUtils = require("./utils/inference.js");
 const handwritingModule = require("./utils/handwriting.js");
 const scratchpadModule = require("./utils/scratchpad.js");
 const battleLogic = require("../../utils/battle-logic.js");
+const avatarUtils = require("../../utils/avatar.js");
+const soundUtils = require("../../utils/sound.js");
 
 const staleGuard = battleLogic.createStaleRecognitionGuard();
 
@@ -59,7 +61,7 @@ Page({
     selfProgressPulse: false,
 
     player: {
-      avatar: "/assets/user-avatar.png",
+      avatar: "/assets/avatars/avatar-1.png",
       name: "玩家",
       rating: 1500,
       ready: false,
@@ -67,7 +69,7 @@ Page({
       connected: true
     },
     opponent: {
-      avatar: "/assets/user-avatar.png",
+      avatar: "/assets/avatars/avatar-2.png",
       name: "对手",
       rating: 1500,
       ready: false,
@@ -75,6 +77,7 @@ Page({
       connected: true
     },
 
+    soundEnabled: true,
     showScratchpad: false,
     scratchpadTool: "pen",
     scratchpadBtnStyle: "right:20px;bottom:120px;",
@@ -131,8 +134,12 @@ Page({
       mode,
       isPractice,
       selfUserId,
+      soundEnabled: soundUtils.isEnabled(),
       "player.name": (cachedProfile && cachedProfile.username) || "玩家",
-      "player.avatar": (cachedProfile && cachedProfile.avatarUrl) || "/assets/user-avatar.png"
+      "player.avatar": avatarUtils.resolveAvatarUrl(
+        cachedProfile && cachedProfile.avatarUrl,
+        selfUserId || (cachedProfile && cachedProfile.username) || "self"
+      )
     };
 
     if (!isPractice) {
@@ -153,7 +160,10 @@ Page({
         }
         if (peekSnap.opponent) {
           initData["opponent.name"] = peekSnap.opponent.username || "对手";
-          initData["opponent.avatar"] = peekSnap.opponent.avatarUrl || "/assets/user-avatar.png";
+          initData["opponent.avatar"] = avatarUtils.resolveAvatarUrl(
+            peekSnap.opponent.avatarUrl,
+            peekSnap.opponent.userId || peekSnap.battleId || peekSnap.opponent.username || "opp"
+          );
           initData["opponent.rating"] = Math.round(Number(peekSnap.opponent.rating || 1500));
         }
       } else {
@@ -233,39 +243,27 @@ Page({
     handwritingModule.destroy();
     scratchpadModule.destroy();
     inferenceUtils.destroyInference();
-    if (this._correctAudio) {
-      this._correctAudio.destroy();
-      this._correctAudio = null;
-    }
-    if (this._wrongAudio) {
-      this._wrongAudio.destroy();
-      this._wrongAudio = null;
-    }
   },
 
   initOptionalAudio() {
-    const app = getApp();
-    if (!app.config.audioEnabled) return;
-    if (app.config.audioUrls && app.config.audioUrls.correct) {
-      this._correctAudio = wx.createInnerAudioContext();
-      this._correctAudio.src = app.config.audioUrls.correct;
+    this.setData({ soundEnabled: soundUtils.isEnabled() });
+  },
+
+  toggleSound() {
+    const next = soundUtils.toggle();
+    this.setData({ soundEnabled: next });
+    if (next) {
+      soundUtils.play("tap");
     }
-    if (app.config.audioUrls && app.config.audioUrls.wrong) {
-      this._wrongAudio = wx.createInnerAudioContext();
-      this._wrongAudio.src = app.config.audioUrls.wrong;
-    }
+    wx.showToast({
+      title: next ? "音效已开启" : "音效已静音",
+      icon: "none",
+      duration: 1200
+    });
   },
 
   playAudio(kind) {
-    const ctx = kind === "correct" ? this._correctAudio : this._wrongAudio;
-    if (!ctx) return;
-    try {
-      ctx.stop();
-      ctx.seek(0);
-      ctx.play();
-    } catch (e) {
-      // Ignore audio errors
-    }
+    soundUtils.play(kind);
   },
 
   restoreScratchpadBtnPosition() {
@@ -341,6 +339,7 @@ Page({
       this._oppScoreHideTimer = null;
     }
     const step = Math.max(1, Number(delta) || 1);
+    this.playAudio("oppScore");
     this.setData({
       oppScorePopActive: true,
       oppScorePopText: `+${step}`,
@@ -592,13 +591,19 @@ Page({
       totalQuestions: snap.totalQuestions || 5,
       comboCount: self.combo || 0,
       "player.name": self.username || this.data.player.name,
-      "player.avatar": self.avatarUrl || this.data.player.avatar,
+      "player.avatar": avatarUtils.resolveAvatarUrl(
+        self.avatarUrl || this.data.player.avatar,
+        self.userId || this.data.selfUserId || self.username || "self"
+      ),
       "player.rating": Math.round(Number(self.rating !== undefined && self.rating !== null ? self.rating : this.data.player.rating || 1500)),
       "player.ready": Boolean(self.ready),
       "player.score": nextSelfScore,
       "player.connected": self.connected !== false,
       "opponent.name": opp.username || this.data.opponent.name,
-      "opponent.avatar": opp.avatarUrl || this.data.opponent.avatar,
+      "opponent.avatar": avatarUtils.resolveAvatarUrl(
+        opp.avatarUrl || this.data.opponent.avatar,
+        opp.userId || battleId || opp.username || "opp"
+      ),
       "opponent.rating": Math.round(Number(opp.rating !== undefined && opp.rating !== null ? opp.rating : this.data.opponent.rating || 1500)),
       "opponent.ready": Boolean(opp.ready),
       "opponent.score": nextOppScore,
@@ -653,6 +658,7 @@ Page({
         cdUpdate.countdownPulseEven = !this.data.countdownPulseEven;
         cdUpdate.countdownProgressPct = pct;
         this.triggerVibrate(sec === 1 ? "heavy" : "light");
+        this.playAudio("countdown");
       }
       this.setData(cdUpdate);
     } else if (snap.phase === "PLAYING") {
@@ -665,6 +671,7 @@ Page({
             countdownProgressPct: 0
           });
           this.triggerVibrate("heavy");
+          this.playAudio("go");
           this.registerTimeout(() => {
             if (!this._unloaded) {
               this.setData({ showVsOverlay: false, vsStageState: "closed" });
@@ -711,6 +718,7 @@ Page({
           updates.countdownSubtitle = this.getCountdownSubtitle(sec);
           updates.countdownPulseEven = !this.data.countdownPulseEven;
           this.triggerVibrate(sec === 1 ? "heavy" : "light");
+          this.playAudio("countdown");
         }
       }
       if (Math.abs(pct - this.data.countdownProgressPct) >= 2 || (pct === 0 && this.data.countdownProgressPct !== 0)) {
@@ -848,10 +856,12 @@ Page({
       return;
     }
     if (this.data.inferenceMode === "SINGLE_CHAR") {
+      this.playAudio("tap");
       this.setData({ userAnswer: ch });
       this.submitAnswerValue(ch);
       return;
     }
+    this.playAudio("tap");
     const maxLen = (q.answerSpec && q.answerSpec.maxLength) || 8;
     const next = (this.data.userAnswer + ch).slice(0, maxLen);
     this.setData({ userAnswer: next });
@@ -1374,9 +1384,13 @@ Page({
   onAvatarError(e) {
     const type = e.currentTarget.dataset.type;
     if (type === "player") {
-      this.setData({ "player.avatar": "/assets/user-avatar.png" });
+      this.setData({
+        "player.avatar": avatarUtils.resolveAvatarUrl("", this.data.selfUserId || this.data.player.name || "self")
+      });
     } else if (type === "opponent") {
-      this.setData({ "opponent.avatar": "/assets/user-avatar.png" });
+      this.setData({
+        "opponent.avatar": avatarUtils.resolveAvatarUrl("", this.data.battleId || this.data.opponent.name || "opp")
+      });
     }
   }
 });

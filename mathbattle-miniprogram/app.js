@@ -4,6 +4,8 @@ const storage = require("./utils/storage.js");
 const api = require("./utils/api.js");
 const wsClient = require("./utils/ws-client.js");
 const modelManager = require("./utils/model-manager.js");
+const avatar = require("./utils/avatar.js");
+const sound = require("./utils/sound.js");
 
 App({
   globalData: {
@@ -19,6 +21,8 @@ App({
   api,
   wsClient,
   modelManager,
+  avatar,
+  sound,
 
   onLaunch() {
     const cachedProfile = storage.getUserProfile();

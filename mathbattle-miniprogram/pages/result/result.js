@@ -1,6 +1,9 @@
 // pages/result/result.js
 // Fullscreen post-battle & practice settlement summary page.
 
+const avatarUtils = require("../../utils/avatar.js");
+const soundUtils = require("../../utils/sound.js");
+
 const SPARKLES = [
   { id: 1, leftPct: 12, topPct: 12, delay: "0s", color: "#fde047" },
   { id: 2, leftPct: 86, topPct: 14, delay: "0.25s", color: "#38bdf8" },
@@ -24,27 +27,27 @@ function computeThemeClass(result) {
 
 function getHeroMeta(result, themeClass) {
   if (themeClass === "win") {
-    return { icon: "🏆", tag: "VICTORY" };
+    return { iconSrc: "/assets/icons/trophy-light.png", tag: "VICTORY" };
   }
   if (themeClass === "lose") {
-    return { icon: "⚔️", tag: "DEFEAT" };
+    return { iconSrc: "/assets/icons/swords.png", tag: "DEFEAT" };
   }
   if (themeClass === "draw") {
-    return { icon: "🤝", tag: "DRAW" };
+    return { iconSrc: "/assets/icons/handshake.png", tag: "DRAW" };
   }
   if (result && (result.kind === "practice" || result.kind === "errorbook")) {
-    return { icon: "🎯", tag: "COMPLETED" };
+    return { iconSrc: "/assets/icons/target.png", tag: "COMPLETED" };
   }
   if (result && result.outcomeType === "aborted") {
-    return { icon: "⏸️", tag: "CANCELLED" };
+    return { iconSrc: "/assets/icons/pause.png", tag: "CANCELLED" };
   }
-  return { icon: "⏸️", tag: "NO CONTEST" };
+  return { iconSrc: "/assets/icons/pause.png", tag: "NO CONTEST" };
 }
 
 Page({
   data: {
     themeClass: "neutral",
-    heroIcon: "🏆",
+    heroIconSrc: "/assets/icons/trophy-light.png",
     prestigeTag: "COMPLETED",
     isPerfectPractice: false,
     selfWon: false,
@@ -75,8 +78,8 @@ Page({
       accuracyText: "0.0%",
       wrongCount: 0,
       wrongSummary: "",
-      player: { name: "玩家", avatar: "/assets/user-avatar.png", rating: 1500 },
-      opponent: { name: "对手", avatar: "/assets/user-avatar.png", rating: 1500 }
+      player: { name: "玩家", avatar: "/assets/avatars/avatar-1.png", rating: 1500 },
+      opponent: { name: "对手", avatar: "/assets/avatars/avatar-2.png", rating: 1500 }
     }
   },
 
@@ -84,6 +87,10 @@ Page({
     this._unloaded = false;
     const app = getApp();
     const raw = (app.globalData && app.globalData.lastBattleResult) || null;
+    const cachedProfile = app.storage && typeof app.storage.getUserProfile === "function"
+      ? app.storage.getUserProfile()
+      : null;
+    const selfSeed = (cachedProfile && (cachedProfile.userId || cachedProfile.username)) || "self";
     const result = raw
       ? {
           kind: raw.kind || "ranked",
@@ -106,12 +113,15 @@ Page({
           wrongSummary: raw.wrongSummary || "",
           player: {
             name: (raw.player && raw.player.name) || "玩家",
-            avatar: (raw.player && raw.player.avatar) || "/assets/user-avatar.png",
+            avatar: avatarUtils.resolveAvatarUrl(raw.player && raw.player.avatar, selfSeed),
             rating: Math.round(Number((raw.player && raw.player.rating) || 1500))
           },
           opponent: {
             name: (raw.opponent && raw.opponent.name) || "对手",
-            avatar: (raw.opponent && raw.opponent.avatar) || "/assets/user-avatar.png",
+            avatar: avatarUtils.resolveAvatarUrl(
+              raw.opponent && raw.opponent.avatar,
+              raw.battleId || (raw.opponent && raw.opponent.name) || "opp"
+            ),
             rating: Math.round(Number((raw.opponent && raw.opponent.rating) || 1500))
           }
         }
@@ -130,9 +140,6 @@ Page({
       else if (result.myRatingDelta < 0) deltaClass = "down";
     }
 
-    const cachedProfile = app.storage && typeof app.storage.getUserProfile === "function"
-      ? app.storage.getUserProfile()
-      : null;
     const initRating = Math.round(
       Number((cachedProfile && cachedProfile.rating) || result.player.rating || 1500)
     );
@@ -142,7 +149,7 @@ Page({
     this.setData({
       result,
       themeClass,
-      heroIcon: heroMeta.icon,
+      heroIconSrc: heroMeta.iconSrc,
       prestigeTag: heroMeta.tag,
       isPerfectPractice,
       selfWon: result.outcomeType === "win",
@@ -156,6 +163,7 @@ Page({
     });
 
     if (themeClass === "win" || isPerfectPractice) {
+      soundUtils.play("win");
       if (typeof wx !== "undefined" && typeof wx.vibrateShort === "function") {
         try {
           wx.vibrateShort({ type: "medium" });
@@ -163,6 +171,10 @@ Page({
           // Ignore unsupported runtimes
         }
       }
+    } else if (themeClass === "lose") {
+      soundUtils.play("lose");
+    } else if (themeClass === "draw" || themeClass === "practice") {
+      soundUtils.play("correct");
     }
 
     this.refreshAuthoritativeProfile();
@@ -174,9 +186,9 @@ Page({
 
   async refreshAuthoritativeProfile() {
     const app = getApp();
-    if (!app.api || typeof app.api.getUserProfile !== "function") return;
+    if (!app.api || typeof app.api.getProfile !== "function") return;
     try {
-      const profile = await app.api.getUserProfile();
+      const profile = await app.api.getProfile();
       if (this._unloaded || !profile) return;
       if (app.storage && typeof app.storage.setUserProfile === "function") {
         app.storage.setUserProfile(profile);
@@ -197,6 +209,7 @@ Page({
   },
 
   playAgain() {
+    soundUtils.play("tap");
     const r = this.data.result;
     let url = "/pages/loading/loading?mode=ranked&playlistId=" + (r.playlistId || 1);
     if (r.kind === "errorbook") {
@@ -208,10 +221,12 @@ Page({
   },
 
   goErrorbook() {
+    soundUtils.play("tap");
     wx.switchTab({ url: "/pages/errorbook/errorbook" });
   },
 
   goHome() {
+    soundUtils.play("tap");
     wx.reLaunch({ url: "/pages/home/home" });
   }
 });

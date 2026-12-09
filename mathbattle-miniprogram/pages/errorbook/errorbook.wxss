@@ -134,6 +134,28 @@ page {
   width: 100%;
 }
 
+.header-title-with-icon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.header-icon-chip {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.header-icon-img {
+  width: 15px;
+  height: 15px;
+}
+
 .card-title {
   font-size: 15px;
   font-weight: 800;
@@ -313,9 +335,18 @@ page {
 
 .empty-list {
   padding: 36px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
   text-align: center;
-  color: #94a3b8;
+  color: #64748b;
   font-size: 14px;
+}
+
+.empty-check-icon {
+  width: 40px;
+  height: 40px;
 }
 
 .error-item {

@@ -827,7 +827,7 @@ test("Opponent +1 progress surge fires on score increment and result page loads 
   loader.appInstance.modelManager = { verifyCachedModel: async () => null };
   loader.appInstance.api = {
     getActiveBattle: async () => ({ state: "NOT_FOUND" }),
-    getUserProfile: async () => ({ rating: 1518.4, winGames: 6, winRatePercent: 75.0 })
+    getProfile: async () => ({ rating: 1518.4, winGames: 6, winRatePercent: 75.0 })
   };
   loader.appInstance.wsClient = {
     on: () => () => {},
