@@ -28,7 +28,7 @@
   <view class="battle-info-container" wx:if="{{!isPractice}}">
     <view class="player-info left">
       <view class="player-head">
-        <view class="player-avatar">
+        <view class="player-avatar {{selfProgressPulse ? 'avatar-surge-self' : ''}}">
           <image src="{{player.avatar}}" mode="aspectFill" binderror="onAvatarError" data-type="player"></image>
         </view>
         <view class="player-meta">
@@ -37,8 +37,9 @@
         </view>
       </view>
       <view class="player-progress">
-        <text class="progress-text">{{player.score}}/{{totalQuestions}}</text>
-        <view class="progress-bar">
+        <view class="score-pop-badge self {{selfScorePopEven ? 'float-a' : 'float-b'}}" wx:if="{{selfScorePopActive}}">{{selfScorePopText}}</view>
+        <text class="progress-text {{selfProgressPulse ? 'text-surge-self' : ''}}">{{player.score}}/{{totalQuestions}}</text>
+        <view class="progress-bar {{selfProgressPulse ? 'bar-surge-self' : ''}}">
           <view
             class="progress-fill"
             style="width: {{totalQuestions > 0 ? (player.score / totalQuestions * 100) : 0}}%"></view>
@@ -57,13 +58,14 @@
         <view class="player-meta right">
           <view class="player-name">{{opponent.name || '对手'}}</view>
         </view>
-        <view class="player-avatar opponent">
+        <view class="player-avatar opponent {{oppProgressPulse ? 'avatar-surge-opp' : ''}}">
           <image src="{{opponent.avatar}}" mode="aspectFill" binderror="onAvatarError" data-type="opponent"></image>
         </view>
       </view>
       <view class="player-progress">
-        <text class="progress-text">{{opponent.score}}/{{totalQuestions}}</text>
-        <view class="progress-bar">
+        <view class="score-pop-badge opp {{oppScorePopEven ? 'float-a' : 'float-b'}}" wx:if="{{oppScorePopActive}}">🔥 {{oppScorePopText}}</view>
+        <text class="progress-text {{oppProgressPulse ? 'text-surge-opp' : ''}}">{{opponent.score}}/{{totalQuestions}}</text>
+        <view class="progress-bar {{oppProgressPulse ? 'bar-surge-opp' : ''}}">
           <view
             class="progress-fill opponent"
             style="width: {{totalQuestions > 0 ? (opponent.score / totalQuestions * 100) : 0}}%"></view>

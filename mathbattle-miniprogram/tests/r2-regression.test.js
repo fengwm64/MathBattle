@@ -381,10 +381,10 @@ test("R2 P1-4: battle page enters SETTLING from ROOM_STATE_SNAPSHOT alone and po
     }
   };
 
-  let modalTitle = null;
+  let redirectedUrl = null;
   let initInferenceCalls = 0;
-  loader.wx.showModal = (opts) => {
-    modalTitle = opts.title;
+  loader.wx.redirectTo = (opts) => {
+    redirectedUrl = opts.url;
   };
   loader.appInstance.config = { audioEnabled: false };
   loader.appInstance.storage = {
@@ -454,7 +454,13 @@ test("R2 P1-4: battle page enters SETTLING from ROOM_STATE_SNAPSHOT alone and po
   assert.equal(activeCalls, 12);
   assert.equal(page.data.isGameFinished, true);
   assert.equal(page.data.roomPhase, "FINISHED");
-  assert.equal(modalTitle, "恭喜你获胜！");
+  assert.equal(redirectedUrl, "/pages/result/result");
+  assert.equal(loader.appInstance.globalData.lastBattleResult.title, "恭喜你获胜！");
+  assert.equal(loader.appInstance.globalData.lastBattleResult.outcomeType, "win");
+  assert.equal(loader.appInstance.globalData.lastBattleResult.myScore, 5);
+  assert.equal(loader.appInstance.globalData.lastBattleResult.oppScore, 3);
+  assert.equal(loader.appInstance.globalData.lastBattleResult.myRatingDelta, 15.5);
+  page.onUnload();
 });
 
 test("R3-1: synchronous wx.connectSocket fail rejects without TDZ hang, closes task, and schedules reconnect", async () => {
@@ -767,4 +773,171 @@ test("VS fullscreen overlay animates 3->2->1->GO! into PLAYING and stays closed 
   assert.equal(p3.data.vsStageState, "closed");
   p2.onUnload();
   p3.onUnload();
+});
+
+test("Opponent +1 progress surge fires on score increment and result page loads outcome & navigation actions", async () => {
+  const scheduled = [];
+  let seqId = 1;
+  const loader = createSandboxLoader({
+    setTimeout(fn, ms) {
+      const id = seqId++;
+      scheduled.push({ id, fn, ms, cleared: false });
+      return id;
+    },
+    clearTimeout(id) {
+      const item = scheduled.find((t) => t.id === id);
+      if (item) item.cleared = true;
+    },
+    setInterval() {
+      return seqId++;
+    },
+    clearInterval() {},
+    moduleMocks: {
+      "pages/battle/utils/inference.js": { initInference() {}, destroyInference() {} },
+      "pages/battle/utils/handwriting.js": { init() {}, destroy() {}, syncSize() {}, clearCanvas() {}, setCaptureTimeout() {} },
+      "pages/battle/utils/scratchpad.js": { init() {}, destroy() {} }
+    }
+  });
+
+  loader.loadModule("utils/battle-logic.js");
+  loader.loadModule("pages/battle/battle.js");
+  const battleDef = loader.getRegisteredPage();
+  const battlePage = {
+    ...battleDef,
+    data: JSON.parse(JSON.stringify(battleDef.data)),
+    setData(patch) {
+      Object.assign(this.data, patch);
+    }
+  };
+
+  let navUrl = null;
+  let switchedTab = null;
+  let relaunchedUrl = null;
+  loader.wx.redirectTo = (opts) => { navUrl = opts.url; };
+  loader.wx.switchTab = (opts) => { switchedTab = opts.url; };
+  loader.wx.reLaunch = (opts) => { relaunchedUrl = opts.url; };
+
+  loader.appInstance.config = { audioEnabled: false };
+  loader.appInstance.globalData = { activeRoomSnapshot: null };
+  loader.appInstance.storage = {
+    getUserProfile: () => ({ userId: "101", username: "Tester", rating: 1500 }),
+    setUserProfile() {},
+    getScratchpadBtnPos: () => null
+  };
+  loader.appInstance.modelManager = { verifyCachedModel: async () => null };
+  loader.appInstance.api = {
+    getActiveBattle: async () => ({ state: "NOT_FOUND" }),
+    getUserProfile: async () => ({ rating: 1518.4, winGames: 6, winRatePercent: 75.0 })
+  };
+  loader.appInstance.wsClient = {
+    on: () => () => {},
+    connect: async () => ({ userId: "101" }),
+    getSessionInfo: () => ({ userId: "101" }),
+    sendSyncReq() {},
+    sendRoomReady() {},
+    markBattleTerminal() {}
+  };
+
+  await battlePage.onLoad({ mode: "ranked", ticketId: "tkt-pop", playlistId: "2" });
+
+  // Initial PLAYING snapshot (0:0) must NOT fire +1 pop
+  const now = Date.now();
+  battlePage.applyRoomSnapshot({
+    battleId: "700",
+    phase: "PLAYING",
+    rated: true,
+    battleType: "RANKED_PVP",
+    totalQuestions: 5,
+    serverTimeMs: now,
+    phaseDeadlineMs: now + 180000,
+    self: { userId: 101, username: "Tester", rating: 1500, ready: true, score: 0, combo: 0 },
+    opponent: { userId: 202, username: "晴天小宇", rating: 1510, ready: true, score: 0 }
+  });
+  assert.equal(battlePage.data.oppScorePopActive, false);
+  assert.equal(battlePage.data.oppProgressPulse, false);
+
+  // Opponent scores 0 -> 1
+  battlePage.applyRoomSnapshot({
+    battleId: "700",
+    phase: "PLAYING",
+    rated: true,
+    battleType: "RANKED_PVP",
+    totalQuestions: 5,
+    serverTimeMs: now + 1000,
+    phaseDeadlineMs: now + 180000,
+    self: { userId: 101, username: "Tester", rating: 1500, ready: true, score: 0, combo: 0 },
+    opponent: { userId: 202, username: "晴天小宇", rating: 1510, ready: true, score: 1 }
+  });
+  assert.equal(battlePage.data.oppScorePopActive, true);
+  assert.equal(battlePage.data.oppScorePopText, "+1");
+  assert.equal(battlePage.data.oppProgressPulse, true);
+  const firstEven = battlePage.data.oppScorePopEven;
+
+  // Opponent scores again 1 -> 2 before clearing -> flips even/odd toggle to retrigger animation
+  battlePage.applyRoomSnapshot({
+    battleId: "700",
+    phase: "PLAYING",
+    rated: true,
+    battleType: "RANKED_PVP",
+    totalQuestions: 5,
+    serverTimeMs: now + 2000,
+    phaseDeadlineMs: now + 180000,
+    self: { userId: 101, username: "Tester", rating: 1500, ready: true, score: 1, combo: 1 },
+    opponent: { userId: 202, username: "晴天小宇", rating: 1510, ready: true, score: 2 }
+  });
+  assert.equal(battlePage.data.oppScorePopActive, true);
+  assert.equal(battlePage.data.oppScorePopText, "+1");
+  assert.notEqual(battlePage.data.oppScorePopEven, firstEven);
+  assert.equal(battlePage.data.selfScorePopActive, true);
+
+  // Flush pulse (650ms) and hide (950ms) timers
+  for (const t of scheduled) {
+    if (!t.cleared && (t.ms === 650 || t.ms === 950)) {
+      t.cleared = true;
+      t.fn();
+    }
+  }
+  assert.equal(battlePage.data.oppProgressPulse, false);
+  assert.equal(battlePage.data.oppScorePopActive, false);
+
+  // Simulate GAME_OVER win -> stored in globalData.lastBattleResult + redirected to /pages/result/result
+  battlePage.handleGameOver({
+    battleId: "700",
+    status: "FINISHED",
+    finishReason: "COMPLETED",
+    winnerId: "101",
+    p1UserId: "101",
+    p1Score: 5,
+    p2Score: 2,
+    rated: true,
+    p1RatingDelta: 18.4,
+    p2RatingDelta: -18.4
+  });
+  assert.equal(navUrl, "/pages/result/result");
+  assert.ok(loader.appInstance.globalData.lastBattleResult);
+  battlePage.onUnload();
+
+  // Now load pages/result/result.js in the same sandbox
+  loader.loadModule("pages/result/result.js");
+  const resultDef = loader.getRegisteredPage();
+  const resultPage = {
+    ...resultDef,
+    data: JSON.parse(JSON.stringify(resultDef.data)),
+    setData(patch) {
+      Object.assign(this.data, patch);
+    }
+  };
+  await resultPage.onLoad();
+  await new Promise((r) => setImmediate(r));
+  assert.equal(resultPage.data.themeClass, "win");
+  assert.equal(resultPage.data.selfWon, true);
+  assert.equal(resultPage.data.currentRating, 1518);
+
+  resultPage.playAgain();
+  assert.equal(navUrl, "/pages/loading/loading?mode=ranked&playlistId=2");
+  resultPage.goErrorbook();
+  assert.equal(switchedTab, "/pages/errorbook/errorbook");
+  resultPage.goHome();
+  assert.equal(relaunchedUrl, "/pages/home/home");
+  resultPage.onUnload();
 });

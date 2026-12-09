@@ -139,7 +139,7 @@ Page({
       modeName: bundle.modeName,
       questions: bundle.questions || []
     };
-    this.playDoorAndEnter(`/pages/battle/battle?mode=practice&modeId=${bundle.modeId}`);
+    this.playDoorAndEnter(`/pages/battle/battle?mode=practice&modeId=${bundle.modeId}&count=${this.data.count}`);
   },
 
   async startErrorbookFlow() {
@@ -154,7 +154,7 @@ Page({
       focusSkillTags: bundle.focusSkillTags || [],
       questions: bundle.questions || []
     };
-    this.playDoorAndEnter("/pages/battle/battle?mode=errorbook");
+    this.playDoorAndEnter(`/pages/battle/battle?mode=errorbook&modeId=${this.data.modeId}&count=${this.data.count}`);
   },
 
   async startRankedFlow() {
@@ -185,7 +185,7 @@ Page({
         statusText: "对手已就位，进入赛场！"
       });
       this._navigatingToBattle = true;
-      const targetUrl = `/pages/battle/battle?mode=ranked&ticketId=${encodeURIComponent(ticketId)}`;
+      const targetUrl = `/pages/battle/battle?mode=ranked&ticketId=${encodeURIComponent(ticketId)}&playlistId=${this.data.playlistId}`;
       const enterTimer = setTimeout(() => {
         wx.redirectTo({ url: targetUrl });
       }, 220);

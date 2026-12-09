@@ -49,6 +49,15 @@ Page({
     cooldownSec: 0,
     comboCount: 0,
 
+    oppScorePopActive: false,
+    oppScorePopText: "+1",
+    oppScorePopEven: false,
+    oppProgressPulse: false,
+    selfScorePopActive: false,
+    selfScorePopText: "+1",
+    selfScorePopEven: false,
+    selfProgressPulse: false,
+
     player: {
       avatar: "/assets/user-avatar.png",
       name: "玩家",
@@ -100,6 +109,17 @@ Page({
     this._questionShownAtMs = Date.now();
     this._sawCountdown = false;
     this._sawReady = false;
+    this._playlistId = Number(options.playlistId || 1);
+    this._modeId = Number(options.modeId || 0);
+    this._questionCount = Number(options.count || 5);
+    this._hasAppliedSnapshot = false;
+    this._lastKnownOppScore = 0;
+    this._lastKnownSelfScore = 0;
+    this._maxCombo = 0;
+    this._oppScorePulseTimer = null;
+    this._oppScoreHideTimer = null;
+    this._selfScorePulseTimer = null;
+    this._selfScoreHideTimer = null;
 
     const app = getApp();
     const mode = options.mode || "ranked";
@@ -293,6 +313,82 @@ Page({
     this._unsubs = [];
     this._holdingCorrectAnim = false;
     this._deferredNextQuestion = null;
+    if (this._oppScorePulseTimer) {
+      clearTimeout(this._oppScorePulseTimer);
+      this._oppScorePulseTimer = null;
+    }
+    if (this._oppScoreHideTimer) {
+      clearTimeout(this._oppScoreHideTimer);
+      this._oppScoreHideTimer = null;
+    }
+    if (this._selfScorePulseTimer) {
+      clearTimeout(this._selfScorePulseTimer);
+      this._selfScorePulseTimer = null;
+    }
+    if (this._selfScoreHideTimer) {
+      clearTimeout(this._selfScoreHideTimer);
+      this._selfScoreHideTimer = null;
+    }
+  },
+
+  triggerOpponentScorePop(delta = 1) {
+    if (this._oppScorePulseTimer) {
+      clearTimeout(this._oppScorePulseTimer);
+      this._oppScorePulseTimer = null;
+    }
+    if (this._oppScoreHideTimer) {
+      clearTimeout(this._oppScoreHideTimer);
+      this._oppScoreHideTimer = null;
+    }
+    const step = Math.max(1, Number(delta) || 1);
+    this.setData({
+      oppScorePopActive: true,
+      oppScorePopText: `+${step}`,
+      oppScorePopEven: !this.data.oppScorePopEven,
+      oppProgressPulse: true
+    });
+    this._oppScorePulseTimer = setTimeout(() => {
+      this._oppScorePulseTimer = null;
+      if (!this._unloaded) {
+        this.setData({ oppProgressPulse: false });
+      }
+    }, 650);
+    this._oppScoreHideTimer = setTimeout(() => {
+      this._oppScoreHideTimer = null;
+      if (!this._unloaded) {
+        this.setData({ oppScorePopActive: false });
+      }
+    }, 950);
+  },
+
+  triggerSelfScorePop(delta = 1) {
+    if (this._selfScorePulseTimer) {
+      clearTimeout(this._selfScorePulseTimer);
+      this._selfScorePulseTimer = null;
+    }
+    if (this._selfScoreHideTimer) {
+      clearTimeout(this._selfScoreHideTimer);
+      this._selfScoreHideTimer = null;
+    }
+    const step = Math.max(1, Number(delta) || 1);
+    this.setData({
+      selfScorePopActive: true,
+      selfScorePopText: `+${step}`,
+      selfScorePopEven: !this.data.selfScorePopEven,
+      selfProgressPulse: true
+    });
+    this._selfScorePulseTimer = setTimeout(() => {
+      this._selfScorePulseTimer = null;
+      if (!this._unloaded) {
+        this.setData({ selfProgressPulse: false });
+      }
+    }, 650);
+    this._selfScoreHideTimer = setTimeout(() => {
+      this._selfScoreHideTimer = null;
+      if (!this._unloaded) {
+        this.setData({ selfScorePopActive: false });
+      }
+    }, 950);
   },
 
   // ---------------- Practice / Errorbook Mode ----------------
@@ -484,6 +580,9 @@ Page({
     const prevPhase = this.data.roomPhase;
     const self = snap.self || {};
     const opp = snap.opponent || {};
+    const nextOppScore = Number(opp.score || 0);
+    const nextSelfScore = Number(self.score || 0);
+    this._maxCombo = Math.max(this._maxCombo || 0, Number(self.combo || 0));
 
     this.setData({
       battleId,
@@ -496,15 +595,27 @@ Page({
       "player.avatar": self.avatarUrl || this.data.player.avatar,
       "player.rating": Math.round(Number(self.rating !== undefined && self.rating !== null ? self.rating : this.data.player.rating || 1500)),
       "player.ready": Boolean(self.ready),
-      "player.score": self.score || 0,
+      "player.score": nextSelfScore,
       "player.connected": self.connected !== false,
       "opponent.name": opp.username || this.data.opponent.name,
       "opponent.avatar": opp.avatarUrl || this.data.opponent.avatar,
       "opponent.rating": Math.round(Number(opp.rating !== undefined && opp.rating !== null ? opp.rating : this.data.opponent.rating || 1500)),
       "opponent.ready": Boolean(opp.ready),
-      "opponent.score": opp.score || 0,
+      "opponent.score": nextOppScore,
       "opponent.connected": opp.connected !== false
     });
+    if (this._hasAppliedSnapshot && snap.phase === "PLAYING") {
+      if (nextOppScore > this._lastKnownOppScore) {
+        this.triggerOpponentScorePop(nextOppScore - this._lastKnownOppScore);
+      }
+      if (nextSelfScore > this._lastKnownSelfScore) {
+        this.triggerSelfScorePop(nextSelfScore - this._lastKnownSelfScore);
+      }
+    }
+    this._lastKnownOppScore = nextOppScore;
+    this._lastKnownSelfScore = nextSelfScore;
+    this._hasAppliedSnapshot = true;
+
     if (snap.phase !== prevPhase) {
       this.syncHandwritingCanvas();
     }
@@ -897,9 +1008,16 @@ Page({
 
     if (ack.correct) {
       this._holdingCorrectAnim = true;
+      const nextScore = Number(ack.newScore || 0);
+      const nextCombo = Number(ack.newCombo || 0);
+      this._maxCombo = Math.max(this._maxCombo || 0, nextCombo);
+      if (nextScore > this._lastKnownSelfScore) {
+        this.triggerSelfScorePop(nextScore - this._lastKnownSelfScore);
+        this._lastKnownSelfScore = nextScore;
+      }
       this.setData({
-        comboCount: ack.newCombo || 0,
-        "player.score": ack.newScore
+        comboCount: nextCombo,
+        "player.score": nextScore
       });
       this.triggerCorrectFeedback(() => {
         this._holdingCorrectAnim = false;
@@ -972,14 +1090,30 @@ Page({
       const wrongItems = (res.details || []).filter((d) => !d.correct);
       const wrongSummary =
         wrongItems.length > 0
-          ? `\n错题已自动收录错题本(${wrongItems.length}道)`
-          : "\n全部答对！";
-      wx.showModal({
-        title: "练习完成",
-        content: `得分: ${res.correctCount}/${res.totalQuestions}\n正确率: ${Number(res.accuracyPercent).toFixed(1)}%${wrongSummary}`,
-        showCancel: false,
-        success: () => wx.reLaunch({ url: "/pages/home/home" })
-      });
+          ? `已自动收录 ${wrongItems.length} 道错题`
+          : "全部答对，无错题！";
+      app.globalData.lastBattleResult = {
+        kind: this.data.mode === "errorbook" ? "errorbook" : "practice",
+        modeId: this._modeId || 0,
+        outcomeType: wrongItems.length === 0 ? "win" : "practice",
+        title: wrongItems.length === 0 ? "满分通关！" : "练习完成",
+        subtitle: wrongItems.length === 0 ? "全部答对，状态火热！" : "错题已自动收录进错题本，记得巩固哦",
+        myScore: res.correctCount,
+        totalQuestions: res.totalQuestions,
+        accuracyText: `${Number(res.accuracyPercent).toFixed(1)}%`,
+        wrongCount: wrongItems.length,
+        wrongSummary
+      };
+      if (typeof wx.redirectTo === "function") {
+        wx.redirectTo({ url: "/pages/result/result" });
+      } else {
+        wx.showModal({
+          title: app.globalData.lastBattleResult.title,
+          content: `得分: ${res.correctCount}/${res.totalQuestions}\n正确率: ${app.globalData.lastBattleResult.accuracyText}\n${wrongSummary}`,
+          showCancel: false,
+          success: () => wx.reLaunch({ url: "/pages/home/home" })
+        });
+      }
     } catch (err) {
       wx.hideLoading();
       wx.showModal({
@@ -988,6 +1122,23 @@ Page({
         showCancel: false,
         success: () => wx.reLaunch({ url: "/pages/home/home" })
       });
+    }
+  },
+
+  formatFinishReason(reason) {
+    switch (String(reason || "")) {
+      case "COMPLETED":
+        return "全题完赛";
+      case "TIMEOUT":
+        return "时间到结算";
+      case "SURRENDER":
+        return "提前认输";
+      case "DISCONNECT_TIMEOUT":
+        return "掉线结算";
+      case "READY_TIMEOUT":
+        return "准备超时";
+      default:
+        return "对局结束";
     }
   },
 
@@ -1013,29 +1164,75 @@ Page({
     const oppScore = isP1 ? outcome.p2Score : outcome.p1Score;
     const myDelta = Number(isP1 ? outcome.p1RatingDelta : outcome.p2RatingDelta || 0);
 
-    let title = "对局结束";
+    let outcomeType = "lose";
+    let title = "遗憾惜败";
+    let subtitle = "差一点点就赢了，再来一局找回手感！";
     if (outcome.status === "ABORTED") {
+      outcomeType = "aborted";
       title = "对局已取消";
+      subtitle = "本局未能完成开赛，积分未受影响";
     } else if (outcome.status === "NO_CONTEST") {
-      title = "对局无效 (不计分)";
+      outcomeType = "no_contest";
+      title = "对局无效";
+      subtitle = "对局被判定为无效对局，不计胜负与积分";
     } else if (!outcome.winnerId) {
-      title = "握手言和 (平局)";
+      outcomeType = "draw";
+      title = "握手言和";
+      subtitle = "棋逢对手，势均力敌的一战！";
     } else if (String(outcome.winnerId) === selfId) {
+      outcomeType = "win";
       title = "恭喜你获胜！";
-    } else {
-      title = "遗憾惜败";
+      subtitle = myScore >= (this.data.totalQuestions || 5) && oppScore < myScore
+        ? "火力全开，实力碾压拿下胜利！"
+        : "手速与准确率兼备，精彩获胜！";
     }
 
     const deltaText = outcome.rated
-      ? `积分变化: ${myDelta >= 0 ? "+" : ""}${myDelta.toFixed(1)}`
-      : "热身排位局（本局不扣分）";
+      ? `${myDelta >= 0 ? "+" : ""}${myDelta.toFixed(1)}`
+      : "热身局";
+    const finishReasonLabel = this.formatFinishReason(outcome.finishReason);
 
-    wx.showModal({
+    app.globalData.lastBattleResult = {
+      kind: "ranked",
+      battleId: String(outcome.battleId || this.data.battleId || ""),
+      playlistId: this._playlistId || 1,
+      outcomeType,
       title,
-      content: `终局比分: ${myScore} : ${oppScore}\n结束原因: ${outcome.finishReason}\n${deltaText}`,
-      showCancel: false,
-      success: () => wx.reLaunch({ url: "/pages/home/home" })
-    });
+      subtitle,
+      finishReason: outcome.finishReason || "",
+      finishReasonLabel,
+      myScore,
+      oppScore,
+      totalQuestions: this.data.totalQuestions || 5,
+      rated: Boolean(outcome.rated),
+      myRatingDelta: myDelta,
+      deltaText,
+      maxCombo: this._maxCombo || 0,
+      player: {
+        name: this.data.player.name,
+        avatar: this.data.player.avatar,
+        rating: this.data.player.rating
+      },
+      opponent: {
+        name: this.data.opponent.name,
+        avatar: this.data.opponent.avatar,
+        rating: this.data.opponent.rating
+      }
+    };
+
+    if (typeof wx.redirectTo === "function") {
+      wx.redirectTo({ url: "/pages/result/result" });
+    } else {
+      const legacyDelta = outcome.rated
+        ? `积分变化: ${myDelta >= 0 ? "+" : ""}${myDelta.toFixed(1)}`
+        : "热身排位局（本局不扣分）";
+      wx.showModal({
+        title,
+        content: `终局比分: ${myScore} : ${oppScore}\n结束原因: ${outcome.finishReason}\n${legacyDelta}`,
+        showCancel: false,
+        success: () => wx.reLaunch({ url: "/pages/home/home" })
+      });
+    }
   },
 
   // ---------------- Exit / Canvas / Scratchpad UI ----------------

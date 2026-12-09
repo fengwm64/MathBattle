@@ -2,6 +2,7 @@
   "pages": [
     "pages/home/home",
     "pages/battle/battle",
+    "pages/result/result",
     "pages/loading/loading",
     "pages/errorbook/errorbook",
     "pages/myinfo/myinfo"

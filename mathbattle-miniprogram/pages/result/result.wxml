@@ -1,0 +1,128 @@
+<!--pages/result/result.wxml-->
+<view class="result-page {{themeClass}}">
+  <!-- 氛围背景光晕与庆祝星芒 -->
+  <view class="bg-orb top-orb"></view>
+  <view class="bg-orb bottom-orb"></view>
+
+  <block wx:if="{{themeClass === 'win' || isPerfectPractice}}">
+    <view class="sparkle-layer">
+      <block wx:for="{{sparkles}}" wx:key="id">
+        <view
+          class="sparkle-dot"
+          style="left: {{item.leftPct}}%; top: {{item.topPct}}%; animation-delay: {{item.delay}}; background: {{item.color}};"></view>
+      </block>
+    </view>
+  </block>
+
+  <scroll-view class="result-scroll" scroll-y="true" enhanced="true" show-scrollbar="false">
+    <view class="result-scroll-body">
+      <!-- 顶部荣誉徽章横幅 -->
+      <view class="hero-banner">
+        <view class="hero-crest-wrap">
+          <view class="hero-ring outer"></view>
+          <view class="hero-ring inner"></view>
+          <view class="hero-crest">
+            <text class="hero-icon">{{heroIcon}}</text>
+          </view>
+        </view>
+        <text class="prestige-pill">{{prestigeTag}}</text>
+        <text class="hero-title">{{result.title}}</text>
+        <text class="hero-subtitle" wx:if="{{result.subtitle}}">{{result.subtitle}}</text>
+      </view>
+
+      <!-- 实时对战比分与双方对比卡 -->
+      <view class="summary-card ranked-card" wx:if="{{result.kind === 'ranked'}}">
+        <view class="card-section-row">
+          <text class="card-section-label">对局战报</text>
+          <text class="reason-pill">{{result.finishReasonLabel}}</text>
+        </view>
+
+        <view class="duel-board">
+          <view class="fighter-col">
+            <view class="avatar-wrap {{selfWon ? 'winner-ring' : ''}}">
+              <text class="crown-badge" wx:if="{{selfWon}}">👑</text>
+              <image class="fighter-avatar" src="{{result.player.avatar || '/assets/user-avatar.png'}}" mode="aspectFill"></image>
+            </view>
+            <text class="fighter-name">{{result.player.name}}</text>
+            <text class="role-chip self">我方</text>
+            <view class="duel-bar-track">
+              <view class="duel-bar-fill self" style="width: {{myPct}}%;"></view>
+            </view>
+          </view>
+
+          <view class="score-clash-col">
+            <view class="big-score-line">
+              <text class="big-score self">{{result.myScore}}</text>
+              <text class="big-colon">:</text>
+              <text class="big-score opp">{{result.oppScore}}</text>
+            </view>
+            <text class="score-sub-label">共 {{result.totalQuestions}} 题</text>
+          </view>
+
+          <view class="fighter-col">
+            <view class="avatar-wrap opp {{oppWon ? 'winner-ring' : ''}}">
+              <text class="crown-badge" wx:if="{{oppWon}}">👑</text>
+              <image class="fighter-avatar" src="{{result.opponent.avatar || '/assets/user-avatar.png'}}" mode="aspectFill"></image>
+            </view>
+            <text class="fighter-name">{{result.opponent.name}}</text>
+            <text class="role-chip opp">对手</text>
+            <view class="duel-bar-track">
+              <view class="duel-bar-fill opp" style="width: {{oppPct}}%;"></view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 专项练习 / 错题巩固总结卡 -->
+      <view class="summary-card practice-card" wx:elif="{{result.kind === 'practice' || result.kind === 'errorbook'}}">
+        <view class="practice-accuracy-wrap">
+          <text class="practice-accuracy-val">{{result.accuracyText}}</text>
+          <text class="practice-accuracy-label">本次正确率</text>
+        </view>
+        <view class="practice-score-line">答对 {{result.myScore}} / {{result.totalQuestions}} 题</view>
+        <view class="practice-tip-chip {{result.wrongCount === 0 ? 'perfect' : ''}}">{{result.wrongSummary}}</view>
+      </view>
+
+      <!-- 战力与积分变动明细卡 -->
+      <view class="stats-card" wx:if="{{result.kind === 'ranked'}}">
+        <view class="stat-cell">
+          <text class="stat-label">积分变化</text>
+          <text class="stat-value {{deltaClass}}">{{result.deltaText}}</text>
+        </view>
+        <view class="stat-sep"></view>
+        <view class="stat-cell">
+          <text class="stat-label">当前战力分</text>
+          <text class="stat-value primary">{{currentRating}}</text>
+        </view>
+        <view class="stat-sep"></view>
+        <view class="stat-cell">
+          <text class="stat-label">最高连击</text>
+          <text class="stat-value accent">{{result.maxCombo}} 连击</text>
+        </view>
+      </view>
+
+      <view class="stats-card" wx:else>
+        <view class="stat-cell">
+          <text class="stat-label">答对题数</text>
+          <text class="stat-value up">{{result.myScore}} 题</text>
+        </view>
+        <view class="stat-sep"></view>
+        <view class="stat-cell">
+          <text class="stat-label">新收录错题</text>
+          <text class="stat-value {{result.wrongCount > 0 ? 'down' : 'up'}}">{{result.wrongCount}} 道</text>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 底部操作栏 -->
+  <view class="action-dock">
+    <view class="primary-btn" hover-class="btn-pressed" bindtap="playAgain">
+      {{result.kind === 'ranked' ? '⚔️ 再来一局' : '📝 再练一组'}}
+    </view>
+    <view class="secondary-row">
+      <view class="secondary-btn" hover-class="btn-pressed" bindtap="goErrorbook">📚 错题本</view>
+      <view class="secondary-btn" hover-class="btn-pressed" bindtap="goHome">🏠 返回主页</view>
+    </view>
+  </view>
+</view>

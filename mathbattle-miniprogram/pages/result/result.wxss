@@ -1,0 +1,562 @@
+/* pages/result/result.wxss */
+
+page {
+  height: 100%;
+  overflow: hidden;
+  background: #0f172a;
+}
+
+.result-page {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+  background: linear-gradient(165deg, #0f172a 0%, #1e293b 52%, #334155 100%);
+}
+
+.result-page.win {
+  background: linear-gradient(165deg, #0b132b 0%, #172554 48%, #1e3a8a 100%);
+}
+
+.result-page.lose {
+  background: linear-gradient(165deg, #0f172a 0%, #1e1b4b 54%, #312e81 100%);
+}
+
+.result-page.draw {
+  background: linear-gradient(165deg, #042f2e 0%, #0f766e 56%, #115e59 100%);
+}
+
+.result-page.practice {
+  background: linear-gradient(165deg, #022c22 0%, #065f46 56%, #047857 100%);
+}
+
+.bg-orb {
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.top-orb {
+  top: -80px;
+  right: -70px;
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.28) 0%, rgba(251, 191, 36, 0) 70%);
+}
+
+.result-page.lose .top-orb {
+  background: radial-gradient(circle, rgba(129, 140, 248, 0.25) 0%, rgba(129, 140, 248, 0) 70%);
+}
+
+.bottom-orb {
+  bottom: 40px;
+  left: -80px;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.24) 0%, rgba(56, 189, 248, 0) 70%);
+}
+
+/* 庆祝星芒 */
+@keyframes sparkleFloat {
+  0% { opacity: 0; transform: translateY(16px) scale(0.4); }
+  35% { opacity: 0.95; transform: translateY(0) scale(1.1); }
+  75% { opacity: 0.8; transform: translateY(-14px) scale(0.95); }
+  100% { opacity: 0; transform: translateY(-28px) scale(0.5); }
+}
+
+.sparkle-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 55%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.sparkle-dot {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow: 0 0 12px rgba(253, 224, 71, 0.85);
+  animation: sparkleFloat 2.4s ease-in-out infinite;
+}
+
+.result-scroll {
+  flex: 1;
+  height: 0;
+  min-height: 0;
+  width: 100%;
+  position: relative;
+  z-index: 2;
+}
+
+.result-scroll-body {
+  padding: calc(env(safe-area-inset-top) + 44px) 16px 16px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* 顶部荣誉横幅 */
+@keyframes heroPopIn {
+  0% { opacity: 0; transform: scale(0.76) translateY(14px); }
+  65% { opacity: 1; transform: scale(1.04) translateY(-2px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes trophyFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes ringPulse {
+  0%, 100% { transform: scale(0.96); opacity: 0.5; }
+  50% { transform: scale(1.08); opacity: 0.95; }
+}
+
+@keyframes cardSlideUp {
+  0% { opacity: 0; transform: translateY(20px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.hero-banner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 10px 8px 4px;
+  animation: heroPopIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.hero-crest-wrap {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.hero-ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  box-sizing: border-box;
+  border: 2px solid rgba(251, 191, 36, 0.45);
+  animation: ringPulse 2.2s ease-in-out infinite;
+}
+
+.hero-ring.inner {
+  top: 7px;
+  left: 7px;
+  width: 82px;
+  height: 82px;
+  border-color: rgba(56, 189, 248, 0.4);
+}
+
+.result-page.lose .hero-ring {
+  border-color: rgba(148, 163, 184, 0.4);
+}
+
+.hero-crest {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  border: 3px solid #ffffff;
+  box-shadow: 0 8px 28px rgba(245, 158, 11, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: trophyFloat 2.6s ease-in-out infinite;
+}
+
+.result-page.lose .hero-crest {
+  background: linear-gradient(135deg, #64748b, #475569);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.5);
+}
+
+.result-page.draw .hero-crest {
+  background: linear-gradient(135deg, #2dd4bf, #0d9488);
+  box-shadow: 0 8px 24px rgba(13, 148, 136, 0.5);
+}
+
+.result-page.practice .hero-crest {
+  background: linear-gradient(135deg, #34d399, #10b981);
+  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.5);
+}
+
+.hero-icon {
+  font-size: 36px;
+  line-height: 1;
+}
+
+.prestige-pill {
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #fde68a;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin-bottom: 6px;
+}
+
+.result-page.lose .prestige-pill {
+  color: #cbd5e1;
+}
+
+.hero-title {
+  font-size: 28px;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 4px 16px rgba(2, 6, 23, 0.55);
+  margin-bottom: 6px;
+}
+
+.hero-subtitle {
+  font-size: 13px;
+  color: rgba(241, 245, 249, 0.85);
+  line-height: 1.45;
+  max-width: 280px;
+}
+
+/* 对战比份主卡片 */
+.summary-card,
+.stats-card {
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 16px;
+  box-shadow: 0 14px 32px rgba(2, 6, 23, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  animation: cardSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.card-section-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.card-section-label {
+  font-size: 13px;
+  font-weight: 800;
+  color: #1e293b;
+}
+
+.reason-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.duel-board {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fighter-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.avatar-wrap {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  padding: 2px;
+  background: #3b82f6;
+  box-sizing: border-box;
+}
+
+.avatar-wrap.opp {
+  background: #f87171;
+}
+
+.avatar-wrap.winner-ring {
+  background: linear-gradient(135deg, #fde047, #f59e0b);
+  box-shadow: 0 0 18px rgba(245, 158, 11, 0.65);
+}
+
+.crown-badge {
+  position: absolute;
+  top: -12px;
+  right: -6px;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.fighter-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  background: #0f172a;
+}
+
+.fighter-name {
+  font-size: 13px;
+  font-weight: 800;
+  color: #0f172a;
+  max-width: 96px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.role-chip {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.role-chip.self {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.role-chip.opp {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.duel-bar-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.duel-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.duel-bar-fill.self {
+  background: linear-gradient(90deg, #10b981, #34d399);
+}
+
+.duel-bar-fill.opp {
+  background: linear-gradient(90deg, #f87171, #ef4444);
+}
+
+.score-clash-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 0 4px;
+}
+
+.big-score-line {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+
+.big-score {
+  font-size: 32px;
+  font-weight: 900;
+  color: #0f172a;
+  line-height: 1;
+}
+
+.big-score.self {
+  color: #2563eb;
+}
+
+.big-score.opp {
+  color: #dc2626;
+}
+
+.big-colon {
+  font-size: 24px;
+  font-weight: 800;
+  color: #94a3b8;
+}
+
+.score-sub-label {
+  margin-top: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #64748b;
+}
+
+/* 练习总结卡 */
+.practice-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 20px 16px;
+}
+
+.practice-accuracy-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.practice-accuracy-val {
+  font-size: 38px;
+  font-weight: 900;
+  color: #059669;
+  line-height: 1.05;
+}
+
+.practice-accuracy-label {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.practice-score-line {
+  font-size: 16px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.practice-tip-chip {
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #b45309;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.practice-tip-chip.perfect {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #047857;
+}
+
+/* 战绩明细栏 */
+.stats-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 10px;
+}
+
+.stat-cell {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.stat-sep {
+  width: 1px;
+  height: 30px;
+  background: #e2e8f0;
+}
+
+.stat-label {
+  font-size: 12px;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.stat-value {
+  font-size: 18px;
+  font-weight: 900;
+  color: #0f172a;
+}
+
+.stat-value.up {
+  color: #10b981;
+}
+
+.stat-value.down {
+  color: #ef4444;
+}
+
+.stat-value.primary {
+  color: #2563eb;
+}
+
+.stat-value.accent {
+  color: #d97706;
+}
+
+.stat-value.neutral {
+  color: #475569;
+}
+
+/* 底部固定操作按钮 */
+.action-dock {
+  position: relative;
+  z-index: 3;
+  flex-shrink: 0;
+  padding: 10px 16px calc(env(safe-area-inset-bottom) + 18px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.primary-btn {
+  width: 100%;
+  height: 48px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 22px rgba(245, 158, 11, 0.42);
+}
+
+.secondary-row {
+  display: flex;
+  gap: 10px;
+}
+
+.secondary-btn {
+  flex: 1;
+  height: 42px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #f8fafc;
+  font-size: 14px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-pressed {
+  opacity: 0.84;
+  transform: scale(0.97);
+}
