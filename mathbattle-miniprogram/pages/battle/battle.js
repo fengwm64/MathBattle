@@ -124,12 +124,14 @@ Page({
                 console.log("端侧推理会话就绪");
                 if (!this._unloaded) {
                   this.setData({ handwritingReady: true });
+                  this.syncHandwritingCanvas();
                 }
               },
               (err) => {
                 console.error("推理会话初始化失败:", err);
                 if (!this._unloaded) {
                   this.setData({ handwritingReady: false });
+                  this.syncHandwritingCanvas();
                 }
                 wx.showToast({ title: "模型加载失败，可使用底部按键辅助作答", icon: "none" });
               }
@@ -156,6 +158,10 @@ Page({
     } else {
       this.initRankedMode(options.ticketId || "");
     }
+  },
+
+  onReady() {
+    this.syncHandwritingCanvas();
   },
 
   onUnload() {
@@ -273,6 +279,7 @@ Page({
       roomPhase: "PLAYING",
       studyTip: bundle.studyTip || ""
     });
+    this.syncHandwritingCanvas();
 
     this.applyActiveQuestion(bundle.sessionId, bundle.questions[0]);
     const tick = setInterval(() => {
@@ -421,6 +428,7 @@ Page({
     const serverTimeMs = Number(snap.serverTimeMs || Date.now());
     this._clockOffsetMs = serverTimeMs - Date.now();
 
+    const prevPhase = this.data.roomPhase;
     const self = snap.self || {};
     const opp = snap.opponent || {};
 
@@ -440,6 +448,9 @@ Page({
       "opponent.score": opp.score || 0,
       "opponent.connected": opp.connected !== false
     });
+    if (snap.phase !== prevPhase) {
+      this.syncHandwritingCanvas();
+    }
 
     if (snap.phase === "READY" && !self.ready) {
       try {
@@ -509,12 +520,13 @@ Page({
     staleGuard.advance(battleKey, q.questionIndex);
     handwritingModule.clearCanvas();
 
+    const prevInferenceMode = this.data.inferenceMode;
     const parsed = battleLogic.parsePromptWithBlank(q.prompt);
     const inferenceMode = battleLogic.decideInferenceMode(q.answerSpec);
     const allowedStr = q.answerSpec && q.answerSpec.allowedChars ? q.answerSpec.allowedChars : "0123456789";
     const keypadChars = Array.from(allowedStr);
     if (typeof handwritingModule.setCaptureTimeout === "function") {
-      handwritingModule.setCaptureTimeout(inferenceMode === "SINGLE_CHAR" ? 550 : 1000);
+      handwritingModule.setCaptureTimeout(inferenceMode === "SINGLE_CHAR" ? 850 : 1000);
     }
 
     this._holdingCorrectAnim = false;
@@ -533,6 +545,9 @@ Page({
       isShaking: false,
       submitting: false
     });
+    if (inferenceMode !== prevInferenceMode) {
+      this.syncHandwritingCanvas();
+    }
   },
 
   // ---------------- Handwriting Recognition & Guard ----------------
@@ -630,6 +645,7 @@ Page({
 
   toggleManualKeypad() {
     this.setData({ manualKeypadOpen: !this.data.manualKeypadOpen });
+    this.syncHandwritingCanvas();
   },
 
   submitManualAnswer() {
@@ -907,6 +923,18 @@ Page({
 
   // ---------------- Exit / Canvas / Scratchpad UI ----------------
 
+  syncHandwritingCanvas() {
+    if (typeof handwritingModule.syncSize !== "function") return;
+    const run = () => {
+      if (!this._unloaded) handwritingModule.syncSize();
+    };
+    if (typeof wx !== "undefined" && typeof wx.nextTick === "function") {
+      wx.nextTick(run);
+    } else {
+      this.registerTimeout(run, 30);
+    }
+  },
+
   canvasStart(e) {
     if (typeof handwritingModule.handleStart === "function") {
       handwritingModule.handleStart(e);
@@ -917,8 +945,8 @@ Page({
     handwritingModule.handleMove(e);
   },
 
-  canvasEnd() {
-    handwritingModule.handleEnd();
+  canvasEnd(e) {
+    handwritingModule.handleEnd(e);
   },
 
   canvasClear() {

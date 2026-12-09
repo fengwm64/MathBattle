@@ -9,9 +9,30 @@ const modelChannel = 3;
 
 const LABEL_MAP_VERSION = "mobilenetv3-17cls-v2";
 
-// Matches source/mobileNet/2_train.ipynb ImageFolder class order (17 classes, indices 0..16).
-// Index 16 is '-' ('sub'); legacy index 16 duplicated '/'.
+// Matches best_mobilenet_v3_20250421_val_acc_0.9961.onnx output order (18 logits, indices 0..17).
+// CLASSES_17 preserves compatibility with 17-logit sessions.
 const classes = [
+  "0",
+  "1",
+  "2",
+  "3",
+  "4",
+  "5",
+  "6",
+  "7",
+  "8",
+  "9",
+  "+",
+  "/",
+  "=",
+  ">",
+  "<",
+  "*",
+  "/",
+  "-"
+];
+
+const CLASSES_17 = [
   "0",
   "1",
   "2",
@@ -276,6 +297,13 @@ function segmentCharacters(imageData) {
   return cutImageByBoundaries(imageData, boundaries, binaryData);
 }
 
+function getLabelsForLogits(logits) {
+  if (logits && logits.length === 17) {
+    return CLASSES_17;
+  }
+  return classes;
+}
+
 function getMaxIndex(array) {
   let maxIndex = 0;
   for (let i = 1; i < array.length; i++) {
@@ -286,11 +314,104 @@ function getMaxIndex(array) {
   return maxIndex;
 }
 
-function runInference(imageData, onResult, onError) {
+function pickBestClass(logits, allowedChars) {
+  const labels = getLabelsForLogits(logits);
+  const rawIndex = getMaxIndex(logits);
+  const rawLabel = labels[rawIndex] || "";
+  const rawScore = Number(logits[rawIndex] || 0);
+
+  if (typeof allowedChars === "string" && allowedChars.length > 0) {
+    let bestAllowedIdx = -1;
+    let bestAllowedScore = -Infinity;
+    for (let i = 0; i < logits.length && i < labels.length; i++) {
+      const ch = labels[i];
+      if (ch && allowedChars.indexOf(ch) !== -1 && logits[i] > bestAllowedScore) {
+        bestAllowedScore = logits[i];
+        bestAllowedIdx = i;
+      }
+    }
+    if (bestAllowedIdx !== -1) {
+      return {
+        index: bestAllowedIdx,
+        label: labels[bestAllowedIdx] || "",
+        score: Number(logits[bestAllowedIdx] || 0),
+        rawIndex,
+        rawLabel,
+        rawScore
+      };
+    }
+  }
+
+  return {
+    index: rawIndex,
+    label: rawLabel,
+    score: rawScore,
+    rawIndex,
+    rawLabel,
+    rawScore
+  };
+}
+
+function padSingleChar(imageData) {
+  if (!imageData || !imageData.width || !imageData.height || !imageData.data) {
+    return null;
+  }
+  const { binaryData, width, height } = hybridBinarize(imageData);
+  let minX = width;
+  let minY = height;
+  let maxX = -1;
+  let maxY = -1;
+  let darkCount = 0;
+
+  for (let y = 0; y < height; y++) {
+    const rowOffset = y * width;
+    for (let x = 0; x < width; x++) {
+      if (binaryData[rowOffset + x] === 0) {
+        darkCount++;
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+
+  if (darkCount < 15 || maxX < minX || maxY < minY) {
+    return null;
+  }
+
+  const tw = maxX - minX + 1;
+  const th = maxY - minY + 1;
+  const pad = Math.max(48, Math.round(Math.max(tw, th) * 0.35));
+  const targetW = tw + pad * 2;
+  const targetH = th + pad * 2;
+  const out = new Uint8ClampedArray(targetW * targetH * 4);
+  out.fill(255);
+
+  const src = imageData.data;
+  for (let y = 0; y < th; y++) {
+    const sy = minY + y;
+    for (let x = 0; x < tw; x++) {
+      const sx = minX + x;
+      const si = (sy * width + sx) * 4;
+      const di = ((pad + y) * targetW + (pad + x)) * 4;
+      out[di] = src[si];
+      out[di + 1] = src[si + 1];
+      out[di + 2] = src[si + 2];
+      out[di + 3] = src[si + 3];
+    }
+  }
+
+  return { width: targetW, height: targetH, data: out };
+}
+
+function runInference(imageData, onResult, onError, options) {
   if (!session) {
     onError && onError("推理会话未初始化");
     return;
   }
+
+  const allowedChars = options && typeof options.allowedChars === "string" ? options.allowedChars : "";
 
   preprocessImage(imageData)
     .then((processedData) => {
@@ -303,21 +424,34 @@ function runInference(imageData, onResult, onError) {
     })
     .then((result) => {
       const logits = new Float32Array(result.output.data);
-      const maxIndex = getMaxIndex(logits);
-      const recognizedChar = classes[maxIndex] || "";
-      onResult && onResult(recognizedChar, -1, false);
+      const picked = pickBestClass(logits, allowedChars);
+      console.log(
+        "[Inference] allowed=" +
+          (allowedChars || "*") +
+          " raw=" +
+          picked.rawLabel +
+          "(" +
+          picked.rawScore.toFixed(2) +
+          ") -> " +
+          picked.label +
+          "(" +
+          picked.score.toFixed(2) +
+          ")"
+      );
+      onResult && onResult(picked.label, -1, false);
     })
     .catch((err) => {
       onError && onError("推理失败: " + (err && err.message ? err.message : err));
     });
 }
 
-function runInferenceAsync(imageData) {
+function runInferenceAsync(imageData, options) {
   return new Promise((resolve, reject) => {
     runInference(
       imageData,
       (ch) => resolve(ch),
-      (err) => reject(err)
+      (err) => reject(err),
+      options
     );
   });
 }
@@ -348,7 +482,7 @@ function padCharToSquare(charImg) {
   return { width: side, height: side, data: out };
 }
 
-async function runMultiCharInference(imageData, onResult, onError) {
+async function runMultiCharInference(imageData, onResult, onError, options) {
   if (!session) {
     onError && onError("推理会话未初始化");
     return;
@@ -357,7 +491,7 @@ async function runMultiCharInference(imageData, onResult, onError) {
   try {
     const charImages = segmentCharacters(imageData);
     if (charImages.length === 0) {
-      runInference(imageData, onResult, onError);
+      onResult && onResult("", -1, false);
       return;
     }
 
@@ -365,7 +499,7 @@ async function runMultiCharInference(imageData, onResult, onError) {
     for (let i = 0; i < charImages.length; i++) {
       const normImg = padCharToSquare(charImages[i]);
       try {
-        const ch = await runInferenceAsync(normImg);
+        const ch = await runInferenceAsync(normImg, options);
         results.push(ch);
       } catch (err) {
         console.error(`字符 ${i + 1} 识别错误:`, err);
@@ -390,15 +524,21 @@ function runSpecInference(imageData, answerSpec, onResult, onError) {
   }
 
   const mode = battleLogic.decideInferenceMode(answerSpec);
+  const allowedChars = answerSpec && typeof answerSpec.allowedChars === "string" ? answerSpec.allowedChars : "";
   const wrappedResult = (recognizedText, idx, isMulti) => {
     const filtered = battleLogic.filterRecognizedBySpec(recognizedText, answerSpec);
     onResult && onResult(filtered, idx, isMulti);
   };
 
   if (mode === "SINGLE_CHAR") {
-    runInference(imageData, wrappedResult, onError);
+    const padded = padSingleChar(imageData);
+    if (!padded) {
+      wrappedResult("", -1, false);
+      return;
+    }
+    runInference(padded, wrappedResult, onError, { allowedChars });
   } else {
-    runMultiCharInference(imageData, wrappedResult, onError);
+    runMultiCharInference(imageData, wrappedResult, onError, { allowedChars });
   }
 }
 
@@ -408,7 +548,9 @@ module.exports = {
   initInference,
   destroyInference,
   preprocessImage,
+  padSingleChar,
   padCharToSquare,
+  pickBestClass,
   segmentCharacters,
   runInference,
   runMultiCharInference,

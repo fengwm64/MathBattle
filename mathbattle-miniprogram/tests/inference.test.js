@@ -22,14 +22,16 @@ function drawBlackRect(img, x0, y0, w, h) {
   }
 }
 
-test("17-class label map matches MobileNetV3 training order", () => {
+test("18-output ONNX label map matches MobileNetV3 production output order", () => {
   assert.equal(inference.LABEL_MAP_VERSION, "mobilenetv3-17cls-v2");
-  assert.equal(inference.classes.length, 17);
+  assert.equal(inference.classes.length, 18);
   assert.equal(inference.classes[11], "/");
-  assert.equal(inference.classes[16], "-");
+  assert.equal(inference.classes[12], "=");
+  assert.equal(inference.classes[16], "/");
+  assert.equal(inference.classes[17], "-");
   assert.deepEqual(inference.classes, [
     "0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
-    "+", "/", "=", ">", "<", "*", "-"
+    "+", "/", "=", ">", "<", "*", "/", "-"
   ]);
 });
 
@@ -137,6 +139,7 @@ test("handwriting accumulates bounding box across multiple strokes/digits ('3' t
                     clearRect: noop,
                     beginPath: noop,
                     moveTo: noop,
+                    lineTo: noop,
                     quadraticCurveTo: noop,
                     stroke: noop,
                     getImageData: (left, top, width, height) => {
@@ -232,4 +235,214 @@ test("initInference is idempotent per modelPath and destroyInference releases na
 
   inference.destroyInference();
   assert.equal(destroyedCount, 1);
+  global.wx = undefined;
+});
+
+test("padSingleChar returns null for blank images and symmetrically pads near-edge '=' ink", () => {
+  const blank = makeBlankImage(80, 60);
+  assert.equal(inference.padSingleChar(blank), null);
+
+  // Near-top edge '=' with two horizontal bars (40px wide, y=2..4 and y=14..16)
+  const nearTop = makeBlankImage(120, 60);
+  drawBlackRect(nearTop, 30, 2, 40, 4);
+  drawBlackRect(nearTop, 30, 14, 40, 4);
+  const padded = inference.padSingleChar(nearTop);
+  assert.ok(padded);
+  // Symmetric padding around tight 40x16 box => pad = Math.max(48, Math.round(40 * 0.35)) = 48
+  assert.equal(padded.width, 40 + 48 * 2);
+  assert.equal(padded.height, 16 + 48 * 2);
+  // Top border row is pure white (no edge clipping)
+  assert.equal(padded.data[0], 255);
+  assert.equal(padded.data[1], 255);
+  assert.equal(padded.data[2], 255);
+});
+
+test("runSpecInference with RELATION allowedChars='><=' picks '=' over higher non-allowed logits and rejects blank", async () => {
+  const savedWx = global.wx;
+  let onLoadCb = null;
+  let runCalls = 0;
+  global.wx = {
+    env: { USER_DATA_PATH: "/mock" },
+    createInferenceSession: () => ({
+      onError: () => {},
+      onLoad: (cb) => { onLoadCb = cb; },
+      run: async () => {
+        runCalls += 1;
+        const out = new Float32Array(18);
+        if (runCalls === 1) {
+          out[17] = 10.5; // '-' highest globally
+          out[12] = 7.2;  // '=' highest among '><='
+          out[13] = -2.0; // '>'
+          out[14] = -1.5; // '<'
+        } else if (runCalls === 2) {
+          out[11] = 8.1;  // '/' highest globally
+          out[12] = 5.5;  // '=' highest among '><='
+        } else {
+          out[5] = 6.4;   // '5' highest globally
+          out[12] = 1.8;  // '=' highest among '><='
+        }
+        return { output: { data: out.buffer } };
+      },
+      destroy: () => {}
+    })
+  };
+
+  try {
+    inference.destroyInference();
+    await new Promise((resolve) => {
+      inference.initInference("/mock/model-rel.onnx", resolve);
+      onLoadCb();
+    });
+
+    const relSpec = { format: "RELATION", inputHint: "SINGLE_CHAR", allowedChars: "><=" };
+    const eqImg = makeBlankImage(120, 80);
+    drawBlackRect(eqImg, 25, 25, 60, 5);
+    drawBlackRect(eqImg, 25, 45, 60, 5);
+
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const res = await new Promise((resolve, reject) => {
+        inference.runSpecInference(eqImg, relSpec, (txt) => resolve(txt), reject);
+      });
+      assert.equal(res, "=");
+    }
+
+    const blankImg = makeBlankImage(80, 60);
+    const blankRes = await new Promise((resolve, reject) => {
+      inference.runSpecInference(blankImg, relSpec, (txt) => resolve(txt), reject);
+    });
+    assert.equal(blankRes, "");
+    assert.equal(runCalls, 3);
+  } finally {
+    inference.destroyInference();
+    global.wx = savedWx;
+  }
+});
+
+test("runSpecInference with INTEGER allowedChars='0123456789' picks '12' even when unconstrained top-1 for '1' is '='", async () => {
+  const savedWx = global.wx;
+  let onLoadCb = null;
+  let callIdx = 0;
+  global.wx = {
+    env: { USER_DATA_PATH: "/mock" },
+    createInferenceSession: () => ({
+      onError: () => {},
+      onLoad: (cb) => { onLoadCb = cb; },
+      run: async () => {
+        callIdx += 1;
+        const out = new Float32Array(18);
+        if (callIdx === 1) {
+          out[12] = 9.0; // '=' highest globally
+          out[1] = 6.5;  // '1' highest among digits
+        } else {
+          out[2] = 9.5;  // '2'
+        }
+        return { output: { data: out.buffer } };
+      },
+      destroy: () => {}
+    })
+  };
+
+  try {
+    inference.destroyInference();
+    await new Promise((resolve) => {
+      inference.initInference("/mock/model-int.onnx", resolve);
+      onLoadCb();
+    });
+
+    const img = makeBlankImage(80, 40);
+    drawBlackRect(img, 8, 8, 6, 24);
+    drawBlackRect(img, 26, 8, 14, 24);
+    const intSpec = { format: "INTEGER", allowedChars: "0123456789", maxLength: 4 };
+
+    const recognized = await new Promise((resolve, reject) => {
+      inference.runSpecInference(img, intSpec, (txt) => resolve(txt), reject);
+    });
+    assert.equal(recognized, "12");
+  } finally {
+    inference.destroyInference();
+    global.wx = savedWx;
+  }
+});
+
+test("handwriting flushes final straight segment on fast stroke, ignores bare tap, and syncSize skips mid-stroke", async () => {
+  const savedWx = global.wx;
+  let selectorWidth = 300;
+  let selectorHeight = 220;
+  const lineToCalls = [];
+  const noop = () => {};
+  const node = {
+    width: 0,
+    height: 0,
+    getContext: () => ({
+      fillStyle: "",
+      strokeStyle: "",
+      lineCap: "",
+      lineJoin: "",
+      lineWidth: 1,
+      fillRect: noop,
+      clearRect: noop,
+      beginPath: noop,
+      moveTo: noop,
+      lineTo: (x, y) => lineToCalls.push({ x, y }),
+      quadraticCurveTo: noop,
+      stroke: noop,
+      getImageData: (left, top, width, height) => ({
+        left,
+        top,
+        width,
+        height,
+        data: new Uint8ClampedArray(width * height * 4).fill(255)
+      })
+    })
+  };
+
+  global.wx = {
+    createSelectorQuery: () => ({
+      select: () => ({
+        fields: () => ({
+          exec: (cb) => cb([{ width: selectorWidth, height: selectorHeight, node }])
+        })
+      })
+    })
+  };
+
+  try {
+    const captured = [];
+    handwriting.init({
+      onImageCaptured: (img) => captured.push(img)
+    });
+    handwriting.setCaptureTimeout(300);
+
+    // 1. Bare tap (zero movement) must NOT schedule capture
+    handwriting.handleStart({ touches: [{ x: 100, y: 100 }] });
+    handwriting.handleEnd({ changedTouches: [{ x: 100, y: 100 }] });
+    await new Promise((r) => setTimeout(r, 340));
+    assert.equal(captured.length, 0);
+
+    // 2. Fast 1-move straight horizontal stroke must flush final half via lineTo(lastPoint)
+    handwriting.handleStart({ touches: [{ x: 50, y: 110 }] });
+    handwriting.handleMove({ changedTouches: [{ x: 210, y: 110 }] });
+
+    // Mid-stroke syncSize must NOT wipe/resize active canvas
+    selectorHeight = 320;
+    handwriting.syncSize();
+    assert.equal(node.height, 220);
+
+    handwriting.handleEnd();
+    assert.equal(lineToCalls.length, 1);
+    assert.deepEqual(lineToCalls[0], { x: 210, y: 110 });
+
+    await new Promise((r) => setTimeout(r, 340));
+    assert.equal(captured.length, 1);
+    assert.ok(captured[0].left <= 50);
+    assert.ok(captured[0].left + captured[0].width >= 210);
+
+    // 3. Idle after capture: syncSize updates canvas backing store to match new layout height
+    handwriting.syncSize();
+    assert.equal(node.height, 320);
+  } finally {
+    handwriting.destroy();
+    handwriting.setCaptureTimeout(550);
+    global.wx = savedWx;
+  }
 });

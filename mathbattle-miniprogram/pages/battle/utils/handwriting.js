@@ -21,6 +21,8 @@ let timeoutId = null;
 let rightDownCorner = null;
 let leftUpCorner = null;
 let prevMidPoint = null;
+let isDrawing = false;
+let hasInk = false;
 
 let onDrawCallback = null;
 let onImageCapturedCallback = null;
@@ -37,6 +39,8 @@ function resetStrokeBounds() {
   prevMidPoint = null;
   leftUpCorner = null;
   rightDownCorner = null;
+  isDrawing = false;
+  hasInk = false;
 }
 
 function expandBounds(x, y) {
@@ -90,6 +94,7 @@ function handleStart(e) {
   if (!touch) return;
 
   clearCaptureTimer();
+  isDrawing = true;
   if (onDrawCallback) {
     onDrawCallback(true);
   }
@@ -101,13 +106,13 @@ function handleStart(e) {
   };
   lastPoint = startPoint;
   prevMidPoint = startPoint;
-  expandBounds(startPoint.x, startPoint.y);
 }
 
 function handleMove(e) {
   if (!context || !e || !e.changedTouches || !e.changedTouches.length) {
     return;
   }
+  isDrawing = true;
   if (onDrawCallback) {
     onDrawCallback(true);
   }
@@ -124,7 +129,6 @@ function handleMove(e) {
   if (!lastPoint) {
     lastPoint = currPoint;
     prevMidPoint = currPoint;
-    expandBounds(currPoint.x, currPoint.y);
     return;
   }
 
@@ -142,17 +146,76 @@ function handleMove(e) {
   context.quadraticCurveTo(lastPoint.x, lastPoint.y, midPoint.x, midPoint.y);
   context.stroke();
 
+  hasInk = true;
+  expandBounds(prevMidPoint.x, prevMidPoint.y);
+  expandBounds(lastPoint.x, lastPoint.y);
+  expandBounds(midPoint.x, midPoint.y);
   expandBounds(currPoint.x, currPoint.y);
 
   prevMidPoint = midPoint;
   lastPoint = currPoint;
 }
 
-function handleEnd() {
+function handleEnd(e) {
+  if (!context) {
+    isDrawing = false;
+    lastPoint = null;
+    prevMidPoint = null;
+    return;
+  }
+
+  if (lastPoint && prevMidPoint) {
+    const endTouch =
+      (e && e.changedTouches && e.changedTouches[0]) ||
+      (e && e.touches && e.touches[0]) ||
+      null;
+    if (
+      endTouch &&
+      typeof endTouch.x === "number" &&
+      typeof endTouch.y === "number" &&
+      Math.hypot(endTouch.x - lastPoint.x, endTouch.y - lastPoint.y) >= 1
+    ) {
+      context.beginPath();
+      context.strokeStyle = "#000000";
+      context.lineCap = "round";
+      context.lineJoin = "round";
+      context.lineWidth = lastPoint.w || LINE_WIDTH;
+      context.moveTo(prevMidPoint.x, prevMidPoint.y);
+      context.quadraticCurveTo(lastPoint.x, lastPoint.y, endTouch.x, endTouch.y);
+      context.stroke();
+
+      hasInk = true;
+      expandBounds(prevMidPoint.x, prevMidPoint.y);
+      expandBounds(lastPoint.x, lastPoint.y);
+      expandBounds(endTouch.x, endTouch.y);
+    } else if (Math.hypot(lastPoint.x - prevMidPoint.x, lastPoint.y - prevMidPoint.y) >= 1) {
+      context.beginPath();
+      context.strokeStyle = "#000000";
+      context.lineCap = "round";
+      context.lineJoin = "round";
+      context.lineWidth = lastPoint.w || LINE_WIDTH;
+      context.moveTo(prevMidPoint.x, prevMidPoint.y);
+      context.lineTo(lastPoint.x, lastPoint.y);
+      context.stroke();
+
+      hasInk = true;
+      expandBounds(prevMidPoint.x, prevMidPoint.y);
+      expandBounds(lastPoint.x, lastPoint.y);
+    }
+  }
+
+  isDrawing = false;
   lastPoint = null;
-  if (!context) return;
+  prevMidPoint = null;
 
   clearCaptureTimer();
+  if (!hasInk) {
+    if (onDrawCallback) {
+      onDrawCallback(false);
+    }
+    return;
+  }
+
   timeoutId = setTimeout(() => {
     timeoutId = null;
     if (!context || !canvas) return;
@@ -179,7 +242,7 @@ function clearCanvas() {
 }
 
 function saveCanvas() {
-  if (!canvas || !context || !leftUpCorner || !rightDownCorner) {
+  if (!hasInk || !canvas || !context || !leftUpCorner || !rightDownCorner) {
     return null;
   }
 
@@ -194,6 +257,33 @@ function saveCanvas() {
     return null;
   }
   return context.getImageData(left, top, width, height);
+}
+
+function syncSize() {
+  if (isDrawing || hasInk) return;
+  if (typeof wx === "undefined" || typeof wx.createSelectorQuery !== "function") return;
+  wx.createSelectorQuery()
+    .select("#white-boad")
+    .fields({ node: true, size: true })
+    .exec((res) => {
+      if (isDrawing || hasInk) return;
+      if (!res || !res[0] || !(res[0].width > 0) || !(res[0].height > 0)) return;
+      if (!canvas && res[0].node) {
+        canvas = res[0].node;
+        context = canvas.getContext("2d");
+      }
+      if (
+        canvas &&
+        context &&
+        (Math.abs(res[0].width - canvasWidth) >= 2 || Math.abs(res[0].height - canvasHeight) >= 2)
+      ) {
+        canvas.width = res[0].width;
+        canvas.height = res[0].height;
+        canvasWidth = res[0].width;
+        canvasHeight = res[0].height;
+        fillWhiteBackground();
+      }
+    });
 }
 
 function destroy() {
@@ -213,6 +303,7 @@ module.exports = {
   handleMove,
   handleEnd,
   clearCanvas,
+  syncSize,
   setCaptureTimeout,
   destroy
 };
