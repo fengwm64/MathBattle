@@ -1,12 +1,16 @@
 {
-  "appid": "wxdee3ba53ee919cef",
+  "appid": "wx1c566eac375582d7",
   "compileType": "miniprogram",
   "libVersion": "3.6.3",
   "packOptions": {
     "ignore": [
       {
-        "type": "folder",
-        "value": "tests"
+        "value": "tests",
+        "type": "folder"
+      },
+      {
+        "value": ".key",
+        "type": "suffix"
       }
     ],
     "include": []
@@ -23,11 +27,22 @@
       "ignore": [],
       "disablePlugins": [],
       "outputPath": ""
-    }
+    },
+    "compileWorklet": false,
+    "uglifyFileName": false,
+    "uploadWithSourceMap": true,
+    "packNpmManually": false,
+    "minifyWXSS": true,
+    "minifyWXML": true,
+    "localPlugins": false,
+    "disableUseStrict": false,
+    "useCompilerPlugins": false,
+    "condition": false
   },
   "condition": {},
   "editorSetting": {
     "tabIndent": "insertSpaces",
     "tabSize": 2
-  }
+  },
+  "simulatorPluginLibVersion": {}
 }

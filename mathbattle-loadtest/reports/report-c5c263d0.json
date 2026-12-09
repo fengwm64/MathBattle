@@ -1,0 +1,284 @@
+{
+  "runId": "c5c263d0",
+  "startedAt": "2026-12-09T09:12:10.526Z",
+  "finishedAt": "2026-12-09T09:13:06.181Z",
+  "host": "192.168.211.223",
+  "args": {
+    "users": 6,
+    "rounds": 1,
+    "host": "192.168.211.223",
+    "concurrency": 6,
+    "chaos": true,
+    "stage": null,
+    "timeoutMs": 180000
+  },
+  "summary": {
+    "totalVUs": 6,
+    "rounds": 1,
+    "identity": "6/6",
+    "practice": "6/6",
+    "battles": {
+      "total": 6,
+      "finished": 6,
+      "surrendered": 0,
+      "aborted": 0,
+      "reconnected": 0,
+      "answered": 40,
+      "wrongSent": 10,
+      "retries": 10,
+      "byType": {
+        "RANKED_PVP": 5,
+        "BOT_PRACTICE": 1
+      },
+      "checks": [
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 晴天小宇"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测00_63d0"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测04_63d0"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 青柠少年"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 北辰流光"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "BOT_PRACTICE vs 白茶清欢"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        }
+      ]
+    },
+    "chaos": {
+      "ran": 3,
+      "ok": 3,
+      "fail": 0
+    },
+    "restRequests": 114,
+    "restFailures": 0,
+    "wsSent": 58,
+    "wsReceived": 147,
+    "wsErrors": 0
+  },
+  "latency": [
+    {
+      "op": "auth.mock-login",
+      "count": 6,
+      "min": 24.54,
+      "avg": 30.8,
+      "p50": 31.18,
+      "p95": 33.59,
+      "p99": 33.59,
+      "max": 33.59
+    },
+    {
+      "op": "auth.refresh",
+      "count": 6,
+      "min": 10.15,
+      "avg": 15.81,
+      "p50": 11.33,
+      "p95": 24.77,
+      "p99": 24.77,
+      "max": 24.77
+    },
+    {
+      "op": "errorbook.delete",
+      "count": 6,
+      "min": 9.65,
+      "avg": 14.03,
+      "p50": 12.64,
+      "p95": 18.52,
+      "p99": 18.52,
+      "max": 18.52
+    },
+    {
+      "op": "errorbook.list",
+      "count": 6,
+      "min": 6.9,
+      "avg": 9.66,
+      "p50": 9.85,
+      "p95": 13.35,
+      "p99": 13.35,
+      "max": 13.35
+    },
+    {
+      "op": "errorbook.stats",
+      "count": 12,
+      "min": 6.06,
+      "avg": 9.17,
+      "p50": 9.23,
+      "p95": 12.38,
+      "p99": 12.38,
+      "max": 12.38
+    },
+    {
+      "op": "game.categories",
+      "count": 12,
+      "min": 6.63,
+      "avg": 7.99,
+      "p50": 8.24,
+      "p95": 9.25,
+      "p99": 9.25,
+      "max": 9.25
+    },
+    {
+      "op": "game.leaderboard",
+      "count": 12,
+      "min": 35.34,
+      "avg": 42.72,
+      "p50": 41.72,
+      "p95": 60.5,
+      "p99": 60.5,
+      "max": 60.5
+    },
+    {
+      "op": "game.practice.answer",
+      "count": 12,
+      "min": 5.76,
+      "avg": 8.79,
+      "p50": 9.52,
+      "p95": 10.26,
+      "p99": 10.26,
+      "max": 10.26
+    },
+    {
+      "op": "game.practice.check",
+      "count": 6,
+      "min": 10.86,
+      "avg": 15.53,
+      "p50": 15.07,
+      "p95": 18.07,
+      "p99": 18.07,
+      "max": 18.07
+    },
+    {
+      "op": "game.practice.start",
+      "count": 6,
+      "min": 6.39,
+      "avg": 8.82,
+      "p50": 8.71,
+      "p95": 10.09,
+      "p99": 10.09,
+      "max": 10.09
+    },
+    {
+      "op": "model.latest",
+      "count": 6,
+      "min": 6.32,
+      "avg": 7.68,
+      "p50": 6.93,
+      "p95": 10.21,
+      "p99": 10.21,
+      "max": 10.21
+    },
+    {
+      "op": "user.profile.get",
+      "count": 6,
+      "min": 4.31,
+      "avg": 7.25,
+      "p50": 6.91,
+      "p95": 9.27,
+      "p99": 9.27,
+      "max": 9.27
+    },
+    {
+      "op": "user.profile.put",
+      "count": 6,
+      "min": 11.46,
+      "avg": 13.09,
+      "p50": 12.69,
+      "p95": 14.77,
+      "p99": 14.77,
+      "max": 14.77
+    },
+    {
+      "op": "user.stats",
+      "count": 12,
+      "min": 5.33,
+      "avg": 8.74,
+      "p50": 8.62,
+      "p95": 11.04,
+      "p99": 11.04,
+      "max": 11.04
+    }
+  ],
+  "invariantViolations": [],
+  "errorTaxonomy": {},
+  "healthBefore": {
+    "status": "UP"
+  },
+  "healthAfter": {
+    "status": "UP"
+  },
+  "postStormBattle": {
+    "finished": true,
+    "aborted": false,
+    "battleType": "BOT_PRACTICE",
+    "result": {
+      "battleId": "501",
+      "runtimeGen": "2",
+      "status": "FINISHED",
+      "finishReason": "COMPLETED",
+      "rated": false,
+      "confirmedAtMs": 1796807586161,
+      "winnerId": "10926",
+      "p1Score": 5,
+      "p2Score": 1,
+      "p1RatingDelta": 0,
+      "p2RatingDelta": 0,
+      "p1UserId": "10926",
+      "p2UserId": "0"
+    },
+    "error": null
+  },
+  "failedChecks": {
+    "identity": [],
+    "practice": [],
+    "battles": [],
+    "chaos": []
+  }
+}

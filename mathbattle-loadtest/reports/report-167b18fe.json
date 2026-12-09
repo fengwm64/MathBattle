@@ -1,0 +1,1124 @@
+{
+  "runId": "167b18fe",
+  "startedAt": "2026-12-09T09:27:13.449Z",
+  "finishedAt": "2026-12-09T09:28:32.735Z",
+  "host": "192.168.211.223",
+  "args": {
+    "users": 30,
+    "rounds": 3,
+    "host": "192.168.211.223",
+    "concurrency": 30,
+    "chaos": true,
+    "stage": null,
+    "timeoutMs": 240000
+  },
+  "summary": {
+    "totalVUs": 30,
+    "rounds": 3,
+    "identity": "30/30",
+    "practice": "90/90",
+    "battles": {
+      "total": 90,
+      "finished": 90,
+      "surrendered": 0,
+      "aborted": 0,
+      "reconnected": 0,
+      "answered": 532,
+      "wrongSent": 115,
+      "retries": 115,
+      "byType": {
+        "RANKED_PVP": 78,
+        "BOT_PRACTICE": 12
+      },
+      "checks": [
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测10_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测11_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测16_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测21_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测27_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测15_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测02_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测26_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测22_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测12_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测20_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测07_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测24_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测18_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测23_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测08_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测03_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测28_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测13_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测29_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测14_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测01_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测09_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测25_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测05_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测04_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测17_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测00_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "BOT_PRACTICE vs 糯米团子"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 北辰流光"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 月光布丁"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "SURRENDER"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 蓝莓骑士"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "SURRENDER"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 星光小熊"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "SURRENDER"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测20_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测22_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测08_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测18_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测27_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测05_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 橘子汽水"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测10_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测29_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测24_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测16_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测26_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 晴天小宇"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测21_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测25_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测09_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测15_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测23_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测17_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测07_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测14_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测06_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 极光糖豆"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 珊瑚团子"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测03_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 芒果布丁"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测23_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测25_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "BOT_PRACTICE vs 沐光而行"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测21_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测18_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测10_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测17_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 北辰流光"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 橘子汽水"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测07_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测11_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 青柠少年"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测20_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测16_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 压测09_18fe"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "BOT_PRACTICE vs 清风徐来"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 晴天小宇"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "BOT_PRACTICE vs 星河微光"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 元气小熊"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 海盐浪花"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "BOT_PRACTICE vs 糯米团子"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "BOT_PRACTICE vs 南风知意"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 元气泡芙"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "BOT_PRACTICE vs 沐光而行"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "BOT_PRACTICE vs 清风徐来"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 青柠少年"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "BOT_PRACTICE vs 星河微光"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "RANKED_PVP vs 北辰流光"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "BOT_PRACTICE vs 南风知意"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "BOT_PRACTICE vs 半夏时光"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        },
+        {
+          "name": "MATCH_FOUND received",
+          "pass": true,
+          "detail": "BOT_PRACTICE vs 沐光而行"
+        },
+        {
+          "name": "GAME_OVER received",
+          "pass": true,
+          "detail": "COMPLETED"
+        }
+      ]
+    },
+    "chaos": {
+      "ran": 3,
+      "ok": 3,
+      "fail": 0
+    },
+    "restRequests": 1230,
+    "restFailures": 0,
+    "wsSent": 800,
+    "wsReceived": 2060,
+    "wsErrors": 0
+  },
+  "latency": [
+    {
+      "op": "auth.mock-login",
+      "count": 30,
+      "min": 21.9,
+      "avg": 40.06,
+      "p50": 35.33,
+      "p95": 58.67,
+      "p99": 59.47,
+      "max": 59.47
+    },
+    {
+      "op": "auth.refresh",
+      "count": 30,
+      "min": 6.75,
+      "avg": 15.59,
+      "p50": 14.5,
+      "p95": 29.53,
+      "p99": 29.79,
+      "max": 29.79
+    },
+    {
+      "op": "errorbook.delete",
+      "count": 90,
+      "min": 7.75,
+      "avg": 14.14,
+      "p50": 10.64,
+      "p95": 25.81,
+      "p99": 38.97,
+      "max": 38.97
+    },
+    {
+      "op": "errorbook.list",
+      "count": 90,
+      "min": 4.91,
+      "avg": 9.58,
+      "p50": 7.57,
+      "p95": 19.1,
+      "p99": 22.29,
+      "max": 22.29
+    },
+    {
+      "op": "errorbook.stats",
+      "count": 180,
+      "min": 4.84,
+      "avg": 9.95,
+      "p50": 7.95,
+      "p95": 21.31,
+      "p99": 27.05,
+      "max": 29.67
+    },
+    {
+      "op": "game.categories",
+      "count": 120,
+      "min": 4.14,
+      "avg": 8.82,
+      "p50": 8.21,
+      "p95": 13.22,
+      "p99": 18.24,
+      "max": 21.24
+    },
+    {
+      "op": "game.leaderboard",
+      "count": 120,
+      "min": 18.36,
+      "avg": 62.77,
+      "p50": 31,
+      "p95": 146.94,
+      "p99": 159.5,
+      "max": 179.48
+    },
+    {
+      "op": "game.practice.answer",
+      "count": 180,
+      "min": 4.03,
+      "avg": 9.26,
+      "p50": 8.49,
+      "p95": 15.73,
+      "p99": 22.18,
+      "max": 23.24
+    },
+    {
+      "op": "game.practice.check",
+      "count": 90,
+      "min": 7.57,
+      "avg": 16.96,
+      "p50": 12.78,
+      "p95": 35.64,
+      "p99": 45.51,
+      "max": 45.51
+    },
+    {
+      "op": "game.practice.start",
+      "count": 90,
+      "min": 4.97,
+      "avg": 10.7,
+      "p50": 9.11,
+      "p95": 23.95,
+      "p99": 30.23,
+      "max": 30.23
+    },
+    {
+      "op": "model.latest",
+      "count": 30,
+      "min": 7.18,
+      "avg": 13.21,
+      "p50": 13.47,
+      "p95": 20.34,
+      "p99": 20.4,
+      "max": 20.4
+    },
+    {
+      "op": "user.profile.get",
+      "count": 30,
+      "min": 4.79,
+      "avg": 12.72,
+      "p50": 10.51,
+      "p95": 24.02,
+      "p99": 29.56,
+      "max": 29.56
+    },
+    {
+      "op": "user.profile.put",
+      "count": 30,
+      "min": 14.88,
+      "avg": 24.82,
+      "p50": 23.14,
+      "p95": 42.49,
+      "p99": 48.66,
+      "max": 48.66
+    },
+    {
+      "op": "user.stats",
+      "count": 120,
+      "min": 4.7,
+      "avg": 11.27,
+      "p50": 9.13,
+      "p95": 32.05,
+      "p99": 33.63,
+      "max": 35.4
+    }
+  ],
+  "invariantViolations": [],
+  "errorTaxonomy": {},
+  "healthBefore": {
+    "status": "UP"
+  },
+  "healthAfter": {
+    "status": "UP"
+  },
+  "postStormBattle": {
+    "finished": true,
+    "aborted": false,
+    "battleType": "BOT_PRACTICE",
+    "result": {
+      "battleId": "615",
+      "runtimeGen": "2",
+      "status": "FINISHED",
+      "finishReason": "COMPLETED",
+      "rated": false,
+      "confirmedAtMs": 1796808512671,
+      "winnerId": "11019",
+      "p1Score": 5,
+      "p2Score": 1,
+      "p1RatingDelta": 0,
+      "p2RatingDelta": 0,
+      "p1UserId": "11019",
+      "p2UserId": "0"
+    },
+    "error": null
+  },
+  "failedChecks": {
+    "identity": [],
+    "practice": [],
+    "battles": [],
+    "chaos": []
+  }
+}

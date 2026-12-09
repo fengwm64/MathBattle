@@ -2,6 +2,8 @@
 .env
 .env.local
 .env.*.local
+*.key
+private.*.key
 
 # Build outputs
 **/target/
