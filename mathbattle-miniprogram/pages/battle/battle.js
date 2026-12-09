@@ -1023,12 +1023,12 @@ Page({
     } else if (String(outcome.winnerId) === selfId) {
       title = "恭喜你获胜！";
     } else {
-      title = String(outcome.winnerId) === "0" ? "AI 陪练获胜" : "遗憾惜败";
+      title = "遗憾惜败";
     }
 
     const deltaText = outcome.rated
       ? `积分变化: ${myDelta >= 0 ? "+" : ""}${myDelta.toFixed(1)}`
-      : "AI 陪练局（不计排位分）";
+      : "热身排位局（本局不扣分）";
 
     wx.showModal({
       title,

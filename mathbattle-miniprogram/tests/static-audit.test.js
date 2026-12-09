@@ -93,6 +93,17 @@ test("errorbook delegates vertical scroll to scroll-view with bottom pagination 
   assert.ok(errWxml.includes('bindscrolltolower="loadMoreErrors"'), "errorbook.wxml must trigger pagination on scroll");
 });
 
+test("pages contain zero user-visible AI/bot identity leaks", () => {
+  const banned = ["AI 陪练", "AI陪练", "AI 对手", "🤖", "·AI"];
+  for (const f of walkFiles(path.join(ROOT, "pages"))) {
+    if (!f.endsWith(".js") && !f.endsWith(".wxml")) continue;
+    const content = fs.readFileSync(f, "utf8");
+    for (const token of banned) {
+      assert.ok(!content.includes(token), `AI/bot leak '${token}' in ${f}`);
+    }
+  }
+});
+
 const legacyInference = path.resolve(
   ROOT,
   "..",

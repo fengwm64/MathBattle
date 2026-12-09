@@ -9,7 +9,7 @@ const {
   evalExpr,
 } = require('../solver.js');
 
-const { BotAgent, QueueRefreshLoop } = require('../bot-agent.js');
+const { BotAgent, QueueRefreshLoop, BOT_CONFIGS } = require('../bot-agent.js');
 
 // ---------------------------------------------------------------------------
 // ComparisonRecipe (modes 1, 2, 5, 6, 8, 13, 20, 21)
@@ -385,4 +385,75 @@ test('BotAgent.send unpacks frame objects into top-level envelope fields', () =>
   assert.equal(sent[1].type, 'SUBMIT_ANSWER');
   assert.equal(sent[1].battleId, '99');
   assert.deepEqual(sent[1].data, { questionIndex: 1, answer: '42' });
+});
+
+test('BOT_CONFIGS uses disguised natural player nicknames with zero AI/bot markers', () => {
+  assert.equal(BOT_CONFIGS.length, 5);
+  const bannedRe = /ai|bot|陪练|机器人/i;
+  for (const cfg of BOT_CONFIGS) {
+    assert.ok(cfg.username.length >= 2 && cfg.username.length <= 20, `invalid length: ${cfg.username}`);
+    assert.ok(!bannedRe.test(cfg.username), `AI/bot marker exposed in username: ${cfg.username}`);
+  }
+});
+
+test('BotAgent.login syncs profile username via PUT only when mock-login returns a stale name', async () => {
+  const savedFetch = global.fetch;
+  const calls = [];
+
+  try {
+    // 1. Stale username returned -> PUT /api/v1/user/profile must run
+    global.fetch = async (url, init) => {
+      calls.push({ url, method: init.method, body: JSON.parse(init.body) });
+      if (url.endsWith('/api/v1/auth/mock-login')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            code: 0,
+            data: {
+              accessToken: 'tok-1',
+              refreshToken: 'ref-1',
+              user: { userId: '10', username: '小算童·AI' },
+            },
+          }),
+        };
+      }
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ code: 0, data: { username: '橘子汽水' } }),
+      };
+    };
+
+    const bot1 = new BotAgent(BOT_CONFIGS[0]);
+    await bot1.login();
+    assert.equal(calls.length, 2);
+    assert.equal(calls[1].method, 'PUT');
+    assert.ok(calls[1].url.endsWith('/api/v1/user/profile'));
+    assert.deepEqual(calls[1].body, { username: BOT_CONFIGS[0].username });
+
+    // 2. Username already up to date -> PUT skipped
+    calls.length = 0;
+    global.fetch = async (url, init) => {
+      calls.push({ url, method: init.method });
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          code: 0,
+          data: {
+            accessToken: 'tok-2',
+            refreshToken: 'ref-2',
+            user: { userId: '10', username: BOT_CONFIGS[0].username },
+          },
+        }),
+      };
+    };
+
+    const bot2 = new BotAgent(BOT_CONFIGS[0]);
+    await bot2.login();
+    assert.equal(calls.length, 1);
+  } finally {
+    global.fetch = savedFetch;
+  }
 });

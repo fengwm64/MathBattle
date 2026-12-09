@@ -680,7 +680,7 @@ test("VS fullscreen overlay animates 3->2->1->GO! into PLAYING and stays closed 
     serverTimeMs: now,
     phaseDeadlineMs: now + 9000,
     self: { userId: 101, username: "Tester", rating: 1520, ready: true, score: 0 },
-    opponent: { userId: 0, username: "小算童·AI", rating: 1500, ready: true, score: 0 }
+    opponent: { userId: 0, username: "橘子汽水", rating: 1500, ready: true, score: 0 }
   });
   assert.equal(p1.data.showVsOverlay, true);
   assert.equal(p1.data.vsStageState, "ready");
@@ -695,7 +695,7 @@ test("VS fullscreen overlay animates 3->2->1->GO! into PLAYING and stays closed 
     serverTimeMs: t0,
     phaseDeadlineMs: t0 + 3000,
     self: { userId: 101, username: "Tester", rating: 1520, ready: true, score: 0 },
-    opponent: { userId: 0, username: "小算童·AI", rating: 1500, ready: true, score: 0 }
+    opponent: { userId: 0, username: "橘子汽水", rating: 1500, ready: true, score: 0 }
   });
   assert.equal(p1.data.showVsOverlay, true);
   assert.equal(p1.data.vsStageState, "countdown");
@@ -726,7 +726,7 @@ test("VS fullscreen overlay animates 3->2->1->GO! into PLAYING and stays closed 
     serverTimeMs: tPlay,
     phaseDeadlineMs: tPlay + 180000,
     self: { userId: 101, username: "Tester", rating: 1520, ready: true, score: 0 },
-    opponent: { userId: 0, username: "小算童·AI", rating: 1500, ready: true, score: 0 }
+    opponent: { userId: 0, username: "橘子汽水", rating: 1500, ready: true, score: 0 }
   });
   assert.equal(p1.data.showVsOverlay, true);
   assert.equal(p1.data.vsStageState, "opening");

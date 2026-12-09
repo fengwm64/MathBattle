@@ -19,13 +19,13 @@ const DEFAULT_CONFIG = {
   minAnswerDelayMs: 700,
 };
 
-// One bot per ranked playlist (1..5).
+// One bot per ranked playlist (1..5), disguised as regular online players.
 const BOT_CONFIGS = [
-  { playlistId: 1, mockUserKey: 'ai_deepseek_p1', username: '小算童·AI', avgDelayMs: 2400, accuracy: 0.90 },
-  { playlistId: 2, mockUserKey: 'ai_deepseek_p2', username: '速算侠·AI', avgDelayMs: 2700, accuracy: 0.92 },
-  { playlistId: 3, mockUserKey: 'ai_deepseek_p3', username: '奥数星·AI', avgDelayMs: 3000, accuracy: 0.92 },
-  { playlistId: 4, mockUserKey: 'ai_deepseek_p4', username: '函数猎手·AI', avgDelayMs: 3200, accuracy: 0.90 },
-  { playlistId: 5, mockUserKey: 'ai_deepseek_p5', username: '深算大师·AI', avgDelayMs: 2800, accuracy: 0.94 },
+  { playlistId: 1, mockUserKey: 'ai_deepseek_p1', username: '橘子汽水', avgDelayMs: 2400, accuracy: 0.90 },
+  { playlistId: 2, mockUserKey: 'ai_deepseek_p2', username: '晴天小宇', avgDelayMs: 2700, accuracy: 0.92 },
+  { playlistId: 3, mockUserKey: 'ai_deepseek_p3', username: '青柠少年', avgDelayMs: 3000, accuracy: 0.92 },
+  { playlistId: 4, mockUserKey: 'ai_deepseek_p4', username: '北辰流光', avgDelayMs: 3200, accuracy: 0.90 },
+  { playlistId: 5, mockUserKey: 'ai_deepseek_p5', username: '林深见鹿', avgDelayMs: 2800, accuracy: 0.94 },
 ];
 
 function sleep(ms) {
@@ -193,6 +193,27 @@ class BotAgent {
       accessToken: body.data.accessToken,
       refreshToken: body.data.refreshToken,
     };
+    const currentName = body.data.user && body.data.user.username;
+    if (currentName !== this.username) {
+      try {
+        const profRes = await fetch(this.config.apiBaseUrl + '/api/v1/user/profile', {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: 'Bearer ' + this.tokens.accessToken,
+          },
+          body: JSON.stringify({ username: this.username }),
+        });
+        const profBody = typeof profRes.json === 'function' ? await profRes.json().catch(() => null) : null;
+        if (profRes.ok && (!profBody || profBody.code === undefined || profBody.code === 0)) {
+          this.log('synced profile username ->', this.username);
+        } else {
+          this.log('profile rename warn:', profRes.status, JSON.stringify(profBody));
+        }
+      } catch (syncErr) {
+        this.log('profile rename warn:', syncErr && syncErr.message);
+      }
+    }
     this.log('logged in as', this.username);
   }
 

@@ -2,6 +2,7 @@ package com.mathbattle.infra.persistence.adapter;
 
 import com.mathbattle.domain.port.BattleHistoryPort;
 import com.mathbattle.domain.port.ObjectStoragePort;
+import com.mathbattle.infra.battle.BotPersonaNames;
 import com.mathbattle.infra.persistence.UtcTime;
 import com.mathbattle.infra.persistence.mapper.BattleRecordMapper;
 import org.springframework.stereotype.Repository;
@@ -62,7 +63,7 @@ public class MyBatisBattleHistoryAdapter implements BattleHistoryPort {
                 ? String.valueOf(row.get("playlist_name"))
                 : (row.get("mode_name") != null ? String.valueOf(row.get("mode_name")) : "快速对战");
         String oppName = oppId == 0L
-                ? "AI 陪练对手"
+                ? BotPersonaNames.forBattleId(battleId)
                 : (row.get("opp_username") != null ? String.valueOf(row.get("opp_username")) : "玩家" + oppId);
         String oppAvatarKey = row.get("opp_avatar_key") != null ? String.valueOf(row.get("opp_avatar_key")) : "";
         String oppAvatarUrl = oppAvatarKey.isBlank() ? "" : objectStorage.resolveObjectUrl(oppAvatarKey);

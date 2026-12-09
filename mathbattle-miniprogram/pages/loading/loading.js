@@ -182,7 +182,7 @@ Page({
         "opponent.avatar": oppAvatar,
         canCancelMatch: false,
         showDoorAnimation: false,
-        statusText: snap.battleType === "BOT_PRACTICE" ? "AI 陪练已就位，进入赛场！" : "对手已就位，进入赛场！"
+        statusText: "对手已就位，进入赛场！"
       });
       this._navigatingToBattle = true;
       const targetUrl = `/pages/battle/battle?mode=ranked&ticketId=${encodeURIComponent(ticketId)}`;
@@ -253,7 +253,7 @@ Page({
     }
     this.setData({
       loadingProgress: 80,
-      statusText: "正在匹配实力相近的对手... (8秒后自动匹配AI陪练)"
+      statusText: "正在匹配实力相近的对手..."
     });
 
     const elapsedTimer = setInterval(() => {

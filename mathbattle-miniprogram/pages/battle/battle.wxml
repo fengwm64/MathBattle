@@ -3,7 +3,7 @@
   <view class="dynamic-background"></view>
 
   <navigation-bar
-    title="{{isPractice ? '专项练习' : (battleType === 'BOT_PRACTICE' ? 'AI 陪练' : '实时排位')}}"
+    title="{{isPractice ? '专项练习' : '实时排位'}}"
     back="{{true}}"
     color="white"
     background="transparent"
@@ -24,7 +24,7 @@
     <view class="hud-timer-pill">{{formattedTime}}</view>
   </view>
 
-  <!-- 实时对战 / AI 陪练记分牌 -->
+  <!-- 实时对战记分牌 -->
   <view class="battle-info-container" wx:if="{{!isPractice}}">
     <view class="player-info left">
       <view class="player-head">
@@ -47,7 +47,7 @@
     </view>
 
     <view class="battle-center-col">
-      <view class="battle-mode-pill">{{battleType === 'BOT_PRACTICE' ? 'AI 陪练' : '实时排位'}}</view>
+      <view class="battle-mode-pill">实时排位</view>
       <view class="battle-vs">VS</view>
       <view class="hud-timer-pill compact {{remainingMatchSec <= 15 ? 'timer-warning' : ''}}">{{formattedTime}}</view>
     </view>
@@ -165,7 +165,7 @@
     </view>
   </view>
 
-  <!-- 全屏 VS 联动 3 秒开战倒计时幕布（仅限排位 / AI 陪练） -->
+  <!-- 全屏 VS 联动 3 秒开战倒计时幕布（仅限实时对战） -->
   <view
     class="vs-fullscreen-overlay {{vsStageState}} {{roomPhase === 'COUNTDOWN' && phaseCountdownSec === 1 ? 'urgent' : ''}}"
     wx:if="{{!isPractice && showVsOverlay}}">
@@ -173,7 +173,7 @@
       <view class="vs-panel-speedlines"></view>
       <view class="vs-panel-glow blue"></view>
       <view class="vs-top-meta">
-        <text class="vs-mode-badge">{{battleType === 'BOT_PRACTICE' ? 'AI 陪练' : '实时排位'}} · {{totalQuestions}} 题竞速</text>
+        <text class="vs-mode-badge">实时排位 · {{totalQuestions}} 题竞速</text>
       </view>
       <view class="vs-fighter-card self">
         <view class="vs-avatar-halo blue">
@@ -206,7 +206,7 @@
         </view>
         <view class="vs-fighter-name">{{opponent.name || '对手'}}</view>
         <view class="vs-fighter-tags">
-          <text class="vs-rating-chip opp">{{battleType === 'BOT_PRACTICE' ? '🤖 AI 对手' : '⚡ ' + (opponent.rating || 1500) + ' 分'}}</text>
+          <text class="vs-rating-chip opp">⚡ {{opponent.rating || 1500}} 分</text>
           <text class="vs-ready-chip {{opponent.ready ? 'is-ready' : ''}}">{{opponent.ready ? '✓ 已就绪' : '等待对手...'}}</text>
         </view>
       </view>

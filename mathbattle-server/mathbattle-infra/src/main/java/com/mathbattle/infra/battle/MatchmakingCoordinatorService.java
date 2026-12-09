@@ -479,7 +479,7 @@ public class MatchmakingCoordinatorService {
         RoomPlayerState p2State;
         if (alloc.battleType() == BattleType.BOT_PRACTICE || p2Ticket == null) {
             p2State = new RoomPlayerState(
-                    BattleRoomFsm.BOT_USER_ID, "AI 陪练对手", "", p1Prof.ratingState().rating(),
+                    BattleRoomFsm.BOT_USER_ID, BotPersonaNames.forBattleId(alloc.battleId()), "", p1Prof.ratingState().rating(),
                     "", "BOT", true, 1, 0, 0, 0L, 0L, true, 0L, 0L, 0L, 0, 0L, List.of()
             );
         } else {

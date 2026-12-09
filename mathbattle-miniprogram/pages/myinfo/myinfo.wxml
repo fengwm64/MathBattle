@@ -67,7 +67,7 @@
           <image class="opponent-avatar" src="{{item.opponentAvatarUrl || '/assets/user-avatar.png'}}" mode="aspectFill"></image>
           <view class="record-info">
             <view class="opponent-name">
-              <text class="opponent-tag">{{item.battleType === 'BOT_PRACTICE' ? 'AI陪练' : '对手'}}</text>{{item.opponentUsername}}
+              <text class="opponent-tag">对手</text>{{item.opponentUsername}}
             </view>
             <view class="game-mode">
               <text class="mode-tag">模式</text>{{item.modeName}}
