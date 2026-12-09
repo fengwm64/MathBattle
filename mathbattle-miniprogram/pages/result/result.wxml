@@ -40,7 +40,7 @@
         <view class="duel-board">
           <view class="fighter-col">
             <view class="avatar-wrap {{selfWon ? 'winner-ring' : ''}}">
-              <image class="crown-badge-img" src="/assets/icons/crown.png" mode="aspectFit" wx:if="{{selfWon}}"></image>
+              <image class="crown-badge-img" src="/assets/icons/crown.svg" mode="aspectFit" wx:if="{{selfWon}}"></image>
               <image class="fighter-avatar" src="{{result.player.avatar || '/assets/avatars/avatar-1.png'}}" mode="aspectFill"></image>
             </view>
             <text class="fighter-name">{{result.player.name}}</text>
@@ -61,7 +61,7 @@
 
           <view class="fighter-col">
             <view class="avatar-wrap opp {{oppWon ? 'winner-ring' : ''}}">
-              <image class="crown-badge-img" src="/assets/icons/crown.png" mode="aspectFit" wx:if="{{oppWon}}"></image>
+              <image class="crown-badge-img" src="/assets/icons/crown.svg" mode="aspectFit" wx:if="{{oppWon}}"></image>
               <image class="fighter-avatar" src="{{result.opponent.avatar || '/assets/avatars/avatar-2.png'}}" mode="aspectFill"></image>
             </view>
             <text class="fighter-name">{{result.opponent.name}}</text>
@@ -118,22 +118,22 @@
   <!-- 底部操作栏 -->
   <view class="action-dock">
     <view class="primary-btn" hover-class="btn-pressed" bindtap="playAgain">
-      <image wx:if="{{result.kind === 'ranked'}}" class="dock-btn-icon" src="/assets/icons/swords.png" mode="aspectFit"></image>
+      <image wx:if="{{result.kind === 'ranked'}}" class="dock-btn-icon" src="/assets/icons/swords.svg" mode="aspectFit"></image>
       <view wx:else class="dock-icon-chip">
-        <image class="dock-icon-chip-img" src="/assets/icons/book.png" mode="aspectFit"></image>
+        <image class="dock-icon-chip-img" src="/assets/icons/book.svg" mode="aspectFit"></image>
       </view>
       <text>{{result.kind === 'ranked' ? '再来一局' : '再练一组'}}</text>
     </view>
     <view class="secondary-row">
       <view class="secondary-btn" hover-class="btn-pressed" bindtap="goErrorbook">
         <view class="dock-icon-chip subtle">
-          <image class="dock-icon-chip-img" src="/assets/icons/book.png" mode="aspectFit"></image>
+          <image class="dock-icon-chip-img" src="/assets/icons/book.svg" mode="aspectFit"></image>
         </view>
         <text>错题本</text>
       </view>
       <view class="secondary-btn" hover-class="btn-pressed" bindtap="goHome">
         <view class="dock-icon-chip subtle">
-          <image class="dock-icon-chip-img" src="/assets/icons/home-nav.png" mode="aspectFit"></image>
+          <image class="dock-icon-chip-img" src="/assets/icons/home-nav.svg" mode="aspectFit"></image>
         </view>
         <text>返回主页</text>
       </view>

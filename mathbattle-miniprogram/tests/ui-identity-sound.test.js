@@ -151,10 +151,11 @@ test("sound utility bundles all 8 MP3 SFX, defaults enabled, persists mute toggl
   }
 });
 
-test("result page uses app.api.getProfile and WXML pages replace raw icon emojis", () => {
+test("result page uses app.api.getProfile, UI pages reference SVG icons cleanly, and raw emojis are removed", () => {
   const resultJs = fs.readFileSync(path.join(ROOT, "pages", "result", "result.js"), "utf8");
   assert.ok(resultJs.includes("app.api.getProfile"), "result.js must call app.api.getProfile");
   assert.ok(!resultJs.includes("app.api.getUserProfile"), "result.js must not call nonexistent app.api.getUserProfile");
+  assert.ok(!resultJs.includes("/assets/icons/") || resultJs.includes(".svg"), "result.js icons should use SVG");
 
   const pages = ["home", "battle", "result", "errorbook", "myinfo", "loading"];
   const rawEmoji = ["🏆", "⚔️", "👑", "🔥", "⚡", "⚠️", "🎯", "🤝", "⏸️", "📚", "🏠", "📝"];
@@ -163,5 +164,6 @@ test("result page uses app.api.getProfile and WXML pages replace raw icon emojis
     for (const em of rawEmoji) {
       assert.ok(!wxml.includes(em), `Legacy emoji '${em}' left in pages/${p}/${p}.wxml`);
     }
+    assert.ok(!/\/assets\/icons\/[A-Za-z0-9_-]+\.png/.test(wxml), `Unexpected raster icon in pages/${p}/${p}.wxml`);
   }
 });

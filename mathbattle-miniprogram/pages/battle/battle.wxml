@@ -64,7 +64,7 @@
       </view>
       <view class="player-progress">
         <view class="score-pop-badge opp {{oppScorePopEven ? 'float-a' : 'float-b'}}" wx:if="{{oppScorePopActive}}">
-          <image class="pop-flame-icon" src="/assets/icons/flame.png" mode="aspectFit" />
+          <image class="pop-flame-icon" src="/assets/icons/flame.svg" mode="aspectFit" />
           <text>{{oppScorePopText}}</text>
         </view>
         <text class="progress-text {{oppProgressPulse ? 'text-surge-opp' : ''}}">{{opponent.score}}/{{totalQuestions}}</text>
@@ -125,7 +125,7 @@
           <view class="drawing-pill-btn sound-pill" bindtap="toggleSound">
             <image
               class="drawing-sound-icon"
-              src="{{soundEnabled ? '/assets/icons/sound-on.png' : '/assets/icons/sound-off.png'}}"
+              src="{{soundEnabled ? '/assets/icons/sound-on.svg' : '/assets/icons/sound-off.svg'}}"
               mode="aspectFit" />
           </view>
           <view
@@ -200,7 +200,7 @@
         <view class="vs-fighter-name">{{player.name || '玩家'}}</view>
         <view class="vs-fighter-tags">
           <view class="vs-rating-chip">
-            <image class="vs-bolt-icon" src="/assets/icons/bolt.png" mode="aspectFit" />
+            <image class="vs-bolt-icon" src="/assets/icons/bolt.svg" mode="aspectFit" />
             <text>{{player.rating || 1500}} 分</text>
           </view>
           <text class="vs-ready-chip {{player.ready ? 'is-ready' : ''}}">{{player.ready ? '✓ 已就绪' : '准备中...'}}</text>
@@ -223,7 +223,7 @@
         <view class="vs-fighter-name">{{opponent.name || '对手'}}</view>
         <view class="vs-fighter-tags">
           <view class="vs-rating-chip opp">
-            <image class="vs-bolt-icon" src="/assets/icons/bolt.png" mode="aspectFit" />
+            <image class="vs-bolt-icon" src="/assets/icons/bolt.svg" mode="aspectFit" />
             <text>{{opponent.rating || 1500}} 分</text>
           </view>
           <text class="vs-ready-chip {{opponent.ready ? 'is-ready' : ''}}">{{opponent.ready ? '✓ 已就绪' : '等待对手...'}}</text>
@@ -248,9 +248,9 @@
 
       <block wx:elif="{{vsStageState === 'countdown'}}">
         <view class="vs-mini-crest">
-          <image class="vs-bolt-icon" src="/assets/icons/bolt.png" mode="aspectFit" />
+          <image class="vs-bolt-icon" src="/assets/icons/bolt.svg" mode="aspectFit" />
           <text>VS</text>
-          <image class="vs-bolt-icon" src="/assets/icons/bolt.png" mode="aspectFit" />
+          <image class="vs-bolt-icon" src="/assets/icons/bolt.svg" mode="aspectFit" />
         </view>
         <view class="vs-countdown-ring-wrap">
           <view class="cd-shockwave s1 {{countdownPulseEven ? 'pop-a' : 'pop-b'}}"></view>

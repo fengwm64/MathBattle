@@ -8,7 +8,7 @@
       <view class="sound-pill-btn {{soundEnabled ? 'on' : ''}}" hover-class="btn-pressed" bindtap="toggleSound">
         <image
           class="sound-pill-icon"
-          src="{{soundEnabled ? '/assets/icons/sound-on.png' : '/assets/icons/sound-off.png'}}"
+          src="{{soundEnabled ? '/assets/icons/sound-on.svg' : '/assets/icons/sound-off.svg'}}"
           mode="aspectFit"></image>
         <text>{{soundEnabled ? '音效开' : '已静音'}}</text>
       </view>
@@ -24,11 +24,11 @@
 
       <view class="identity-quick-actions" wx:if="{{isEditing}}">
         <view class="mini-action-btn" hover-class="btn-pressed" bindtap="randomizeAvatar">
-          <image class="mini-action-icon" src="/assets/icons/dice.png" mode="aspectFit"></image>
+          <image class="mini-action-icon" src="/assets/icons/dice.svg" mode="aspectFit"></image>
           <text>随机头像</text>
         </view>
         <view class="mini-action-btn" hover-class="btn-pressed" bindtap="chooseAvatar">
-          <image class="mini-action-icon" src="/assets/icons/camera.png" mode="aspectFit"></image>
+          <image class="mini-action-icon" src="/assets/icons/camera.svg" mode="aspectFit"></image>
           <text>相册上传</text>
         </view>
       </view>
@@ -51,7 +51,7 @@
           <image
             class="preset-avatar-check"
             wx:if="{{selectedPresetAvatarKey === item.key}}"
-            src="/assets/icons/check.png"
+            src="/assets/icons/check.svg"
             mode="aspectFit"></image>
         </view>
       </view>
@@ -64,7 +64,7 @@
           <view class="username-edit-wrap">
             <input class="input" value="{{newUsername}}" bindinput="onUsernameInput" maxlength="20" placeholder="请输入用户名" />
             <view class="random-name-btn" hover-class="btn-pressed" bindtap="randomizeNickname">
-              <image class="random-name-icon" src="/assets/icons/dice.png" mode="aspectFit"></image>
+              <image class="random-name-icon" src="/assets/icons/dice.svg" mode="aspectFit"></image>
               <text>随机</text>
             </view>
           </view>
@@ -76,7 +76,7 @@
 
       <view class="info-item">
         <view class="label-with-icon">
-          <image class="info-row-icon" src="/assets/trophy.png" mode="aspectFit"></image>
+          <image class="info-row-icon" src="/assets/icons/trophy.svg" mode="aspectFit"></image>
           <text class="label">排位积分</text>
         </view>
         <text class="value">{{userInfo.ratingRounded}} 分 (胜率 {{userInfo.winRatePercent}}%)</text>
@@ -84,7 +84,7 @@
 
       <view class="info-item">
         <view class="label-with-icon">
-          <image class="info-row-icon" src="/assets/medal.png" mode="aspectFit"></image>
+          <image class="info-row-icon" src="/assets/icons/medal.svg" mode="aspectFit"></image>
           <text class="label">经验 / 金币</text>
         </view>
         <text class="value">{{userInfo.exp}} EXP / {{userInfo.coins}} 金币</text>
@@ -92,7 +92,7 @@
 
       <view class="info-item">
         <view class="label-with-icon">
-          <image class="info-row-icon" src="/assets/chart.png" mode="aspectFit"></image>
+          <image class="info-row-icon" src="/assets/icons/chart.svg" mode="aspectFit"></image>
           <text class="label">用户 ID</text>
         </view>
         <text class="value">{{userInfo.userId}}</text>
@@ -112,7 +112,7 @@
 
   <view class="battle-records-card">
     <view class="card-title-row">
-      <image class="card-title-icon" src="/assets/trophy.png" mode="aspectFit"></image>
+      <image class="card-title-icon" src="/assets/icons/trophy.svg" mode="aspectFit"></image>
       <text class="card-title">战绩记录 (共 {{totalRecords}} 场)</text>
     </view>
 

@@ -400,7 +400,7 @@ Page({
         title: "题目未加载",
         content: "请重新选择练习模式进入。",
         showCancel: false,
-        success: () => wx.reLaunch({ url: "/pages/home/home" })
+        success: () => this.navigateHomeTab()
       });
       return;
     }
@@ -446,7 +446,7 @@ Page({
           title: "连接已断开",
           content: (payload && payload.reason) || "你的账号在另一设备登录",
           showCancel: false,
-          success: () => wx.reLaunch({ url: "/pages/home/home" })
+          success: () => this.navigateHomeTab()
         });
       }),
       app.wsClient.on("ERROR", (err) => {
@@ -1121,7 +1121,7 @@ Page({
           title: app.globalData.lastBattleResult.title,
           content: `得分: ${res.correctCount}/${res.totalQuestions}\n正确率: ${app.globalData.lastBattleResult.accuracyText}\n${wrongSummary}`,
           showCancel: false,
-          success: () => wx.reLaunch({ url: "/pages/home/home" })
+          success: () => this.navigateHomeTab()
         });
       }
     } catch (err) {
@@ -1130,7 +1130,7 @@ Page({
         title: "提交失败",
         content: err.message || "网络异常，请重试",
         showCancel: false,
-        success: () => wx.reLaunch({ url: "/pages/home/home" })
+        success: () => this.navigateHomeTab()
       });
     }
   },
@@ -1240,7 +1240,7 @@ Page({
         title,
         content: `终局比分: ${myScore} : ${oppScore}\n结束原因: ${outcome.finishReason}\n${legacyDelta}`,
         showCancel: false,
-        success: () => wx.reLaunch({ url: "/pages/home/home" })
+        success: () => this.navigateHomeTab()
       });
     }
   },
@@ -1277,9 +1277,28 @@ Page({
     handwritingModule.clearCanvas();
   },
 
+  navigateHomeTab() {
+    const app = getApp();
+    if (app && app.globalData) {
+      app.globalData.userInfoUpdated = true;
+    }
+    if (typeof wx !== "undefined" && typeof wx.switchTab === "function") {
+      wx.switchTab({
+        url: "/pages/home/home",
+        fail: () => {
+          if (typeof wx.reLaunch === "function") {
+            wx.reLaunch({ url: "/pages/home/home" });
+          }
+        }
+      });
+    } else if (typeof wx !== "undefined" && typeof wx.reLaunch === "function") {
+      wx.reLaunch({ url: "/pages/home/home" });
+    }
+  },
+
   canvasOut() {
     if (this.data.isGameFinished) {
-      wx.reLaunch({ url: "/pages/home/home" });
+      this.navigateHomeTab();
       return;
     }
     if (!this.data.isPractice && this.data.roomPhase !== "PLAYING") {
@@ -1300,7 +1319,7 @@ Page({
         if (this.data.isPractice) {
           this.setData({ isGameFinished: true });
           this.clearAllTimers();
-          wx.reLaunch({ url: "/pages/home/home" });
+          this.navigateHomeTab();
           return;
         }
         try {
@@ -1308,7 +1327,7 @@ Page({
         } catch (e) {
           this.setData({ isGameFinished: true });
           this.clearAllTimers();
-          wx.reLaunch({ url: "/pages/home/home" });
+          this.navigateHomeTab();
         }
       }
     });

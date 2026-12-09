@@ -27,27 +27,27 @@ function computeThemeClass(result) {
 
 function getHeroMeta(result, themeClass) {
   if (themeClass === "win") {
-    return { iconSrc: "/assets/icons/trophy-light.png", tag: "VICTORY" };
+    return { iconSrc: "/assets/icons/trophy-light.svg", tag: "VICTORY" };
   }
   if (themeClass === "lose") {
-    return { iconSrc: "/assets/icons/swords.png", tag: "DEFEAT" };
+    return { iconSrc: "/assets/icons/swords.svg", tag: "DEFEAT" };
   }
   if (themeClass === "draw") {
-    return { iconSrc: "/assets/icons/handshake.png", tag: "DRAW" };
+    return { iconSrc: "/assets/icons/handshake.svg", tag: "DRAW" };
   }
   if (result && (result.kind === "practice" || result.kind === "errorbook")) {
-    return { iconSrc: "/assets/icons/target.png", tag: "COMPLETED" };
+    return { iconSrc: "/assets/icons/target.svg", tag: "COMPLETED" };
   }
   if (result && result.outcomeType === "aborted") {
-    return { iconSrc: "/assets/icons/pause.png", tag: "CANCELLED" };
+    return { iconSrc: "/assets/icons/pause.svg", tag: "CANCELLED" };
   }
-  return { iconSrc: "/assets/icons/pause.png", tag: "NO CONTEST" };
+  return { iconSrc: "/assets/icons/pause.svg", tag: "NO CONTEST" };
 }
 
 Page({
   data: {
     themeClass: "neutral",
-    heroIconSrc: "/assets/icons/trophy-light.png",
+    heroIconSrc: "/assets/icons/trophy-light.svg",
     prestigeTag: "COMPLETED",
     isPerfectPractice: false,
     selfWon: false,
@@ -227,6 +227,14 @@ Page({
 
   goHome() {
     soundUtils.play("tap");
-    wx.reLaunch({ url: "/pages/home/home" });
+    const app = getApp();
+    if (app && app.globalData) {
+      app.globalData.userInfoUpdated = true;
+    }
+    if (typeof wx !== "undefined" && typeof wx.switchTab === "function") {
+      wx.switchTab({ url: "/pages/home/home" });
+    } else if (typeof wx !== "undefined" && typeof wx.reLaunch === "function") {
+      wx.reLaunch({ url: "/pages/home/home" });
+    }
   }
 });

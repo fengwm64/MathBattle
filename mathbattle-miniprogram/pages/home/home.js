@@ -50,6 +50,9 @@ Page({
   },
 
   onShow() {
+    if (typeof wx !== "undefined" && typeof wx.showTabBar === "function") {
+      wx.showTabBar({ animation: false, fail() {} });
+    }
     this.setData({ soundEnabled: soundUtils.isEnabled() });
     const app = getApp();
     if (!this._hasInitialized || !this.data.isLoggedIn) {

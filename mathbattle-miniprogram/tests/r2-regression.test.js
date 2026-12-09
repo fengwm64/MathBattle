@@ -937,7 +937,8 @@ test("Opponent +1 progress surge fires on score increment and result page loads 
   assert.equal(navUrl, "/pages/loading/loading?mode=ranked&playlistId=2");
   resultPage.goErrorbook();
   assert.equal(switchedTab, "/pages/errorbook/errorbook");
+  switchedTab = null;
   resultPage.goHome();
-  assert.equal(relaunchedUrl, "/pages/home/home");
+  assert.equal(switchedTab, "/pages/home/home");
   resultPage.onUnload();
 });

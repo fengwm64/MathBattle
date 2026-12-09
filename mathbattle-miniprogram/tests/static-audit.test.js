@@ -113,6 +113,52 @@ test("WXSS stylesheets avoid Skyline-unsupported inset shorthand", () => {
   }
 });
 
+test("app.json tabBar satisfies WeChat spec and relative PNG constraints", () => {
+  const appJson = JSON.parse(fs.readFileSync(path.join(ROOT, "app.json"), "utf8"));
+  const tb = appJson.tabBar;
+  assert.ok(tb && Array.isArray(tb.list), "tabBar.list must exist");
+  assert.ok(tb.list.length >= 2 && tb.list.length <= 5, "tabBar.list must have 2..5 items");
+  assert.equal(appJson.pages[0], tb.list[0].pagePath, "pages[0] must match tabBar.list[0].pagePath");
+  assert.match(String(tb.backgroundColor || ""), /^#[0-9a-fA-F]{6}$/, "tabBar.backgroundColor hex required");
+  assert.match(String(tb.color || ""), /^#[0-9a-fA-F]{6}$/, "tabBar.color hex required");
+  assert.match(String(tb.selectedColor || ""), /^#[0-9a-fA-F]{6}$/, "tabBar.selectedColor hex required");
+
+  for (const item of tb.list) {
+    assert.ok(appJson.pages.includes(item.pagePath), `tabBar pagePath missing from pages: ${item.pagePath}`);
+    for (const iconKey of ["iconPath", "selectedIconPath"]) {
+      const rel = item[iconKey];
+      assert.ok(rel && !rel.startsWith("/"), `tabBar ${iconKey} must be relative without leading slash: ${rel}`);
+      assert.ok(rel.endsWith(".png"), `tabBar ${iconKey} must be PNG for WeChat compatibility: ${rel}`);
+      const diskPath = path.join(ROOT, rel);
+      assert.ok(fs.existsSync(diskPath), `Missing tabBar icon file: ${diskPath}`);
+      const stat = fs.statSync(diskPath);
+      assert.ok(stat.size > 100 && stat.size <= 40960, `tabBar icon ${rel} size out of bounds: ${stat.size}`);
+    }
+  }
+});
+
+test("all SVG vector icons satisfy WeChat Skyline compatibility rules", () => {
+  const iconsDir = path.join(ROOT, "assets", "icons");
+  const svgFiles = fs.readdirSync(iconsDir).filter((f) => f.endsWith(".svg"));
+  assert.ok(svgFiles.length >= 22, "Expected at least 22 SVG vector icons");
+
+  for (const fname of svgFiles) {
+    const content = fs.readFileSync(path.join(iconsDir, fname), "utf8");
+    assert.ok(content.includes("<svg "), `Missing <svg root in ${fname}`);
+    assert.ok(/\bwidth="\d+"/.test(content), `Missing numeric width in ${fname}`);
+    assert.ok(/\bheight="\d+"/.test(content), `Missing numeric height in ${fname}`);
+    assert.ok(content.includes('viewBox="0 0 24 24"'), `Missing explicit viewBox in ${fname}`);
+    assert.ok(!/<style\b/i.test(content), `Skyline-unsupported <style> tag in ${fname}`);
+    assert.ok(!content.includes("%"), `Skyline-unsupported percentage unit in ${fname}`);
+  }
+});
+
+test("result.js returns home via switchTab so bottom tabBar stays visible", () => {
+  const resultJs = fs.readFileSync(path.join(ROOT, "pages", "result", "result.js"), "utf8");
+  assert.ok(resultJs.includes('wx.switchTab({ url: "/pages/home/home" })'));
+  assert.ok(!resultJs.includes('goHome() {\n    soundUtils.play("tap");\n    wx.reLaunch'));
+});
+
 const legacyInference = path.resolve(
   ROOT,
   "..",

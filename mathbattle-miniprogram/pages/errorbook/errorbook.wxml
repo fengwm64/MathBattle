@@ -45,7 +45,7 @@
         <view class="stats-header card-header">
           <view class="header-title-with-icon">
             <view class="header-icon-chip">
-              <image class="header-icon-img" src="/assets/chart.png" mode="aspectFit"></image>
+              <image class="header-icon-img" src="/assets/icons/chart.svg" mode="aspectFit"></image>
             </view>
             <text class="stats-title card-title">错题统计</text>
           </view>
@@ -86,7 +86,7 @@
           <view class="header-flex">
             <view class="header-title-with-icon">
               <view class="header-icon-chip">
-                <image class="header-icon-img" src="/assets/icons/book.png" mode="aspectFit"></image>
+                <image class="header-icon-img" src="/assets/icons/book.svg" mode="aspectFit"></image>
               </view>
               <text class="errorlist-title card-title">错题列表</text>
             </view>
@@ -99,7 +99,7 @@
 
         <view class="errorlist-content">
           <view class="empty-list" wx:if="{{!errorList || errorList.length === 0}}">
-            <image class="empty-check-icon" src="/assets/icons/check.png" mode="aspectFit"></image>
+            <image class="empty-check-icon" src="/assets/icons/check.svg" mode="aspectFit"></image>
             <text>暂无待复习错题，继续保持！</text>
           </view>
 
