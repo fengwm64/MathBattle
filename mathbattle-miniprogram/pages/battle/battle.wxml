@@ -107,15 +107,15 @@
         <text wx:if="{{inferenceMode === 'DECIMAL_KEYPAD'}}">小数题请使用下方键盘输入并提交</text>
         <text wx:elif="{{handwritingReady && inferenceMode === 'SINGLE_CHAR'}}">手写单字符自动识别提交</text>
         <text wx:elif="{{handwritingReady}}">支持手写多位数，停笔自动识别提交</text>
-        <text wx:else>手写模型未就绪，请使用下方按键作答</text>
+        <text wx:else>使用下方键盘快捷作答</text>
         <text wx:if="{{cooldownSec > 0}}" class="cooldown-warn"> · 冷却 {{cooldownSec}}s</text>
       </view>
     </view>
   </view>
 
-  <!-- 下半区：纯白手写板卡片 + 底部辅助按键栏 -->
+  <!-- 下半区：手写模型就绪时展示手写板，不可用时直接隐藏手写区并展开键盘 -->
   <view class="answer-area">
-    <view class="drawing-area">
+    <view class="drawing-area" wx:if="{{handwritingReady}}">
       <view class="drawing-toolbar">
         <view class="drawing-title-group">
           <view class="drawing-dot"></view>
@@ -150,10 +150,25 @@
       </view>
     </view>
 
-    <!-- 快捷按键与多字符操作栏（手写模型就绪时默认隐藏，可手动展开） -->
+    <!-- 快捷按键与多字符操作栏（手写模型不可用时直接作为主面板显示，就绪时默认隐藏或按需展开） -->
     <view
-      class="answer-controls"
+      class="answer-controls {{!handwritingReady ? 'keyboard-only' : ''}}"
       wx:if="{{roomPhase === 'PLAYING' && (!handwritingReady || inferenceMode === 'DECIMAL_KEYPAD' || manualKeypadOpen)}}">
+      <view class="keypad-toolbar" wx:if="{{!handwritingReady}}">
+        <view class="drawing-title-group">
+          <view class="drawing-dot"></view>
+          <text class="drawing-label">快捷键盘作答</text>
+        </view>
+        <view class="drawing-actions">
+          <view class="drawing-pill-btn sound-pill" bindtap="toggleSound">
+            <image
+              class="drawing-sound-icon"
+              src="{{soundEnabled ? '/assets/icons/sound-on.svg' : '/assets/icons/sound-off.svg'}}"
+              mode="aspectFit" />
+          </view>
+          <view class="drawing-pill-btn accent" bindtap="toggleScratchpad">草稿纸</view>
+        </view>
+      </view>
       <view class="quick-keypad">
         <view
           class="keypad-key"

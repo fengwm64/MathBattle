@@ -942,3 +942,101 @@ test("Opponent +1 progress surge fires on score increment and result page loads 
   assert.equal(switchedTab, "/pages/home/home");
   resultPage.onUnload();
 });
+
+test("Battle page hides handwriting canvas and mounts direct keyboard panel when model is unavailable", async () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const wxml = fs.readFileSync(
+    path.resolve(__dirname, "..", "pages", "battle", "battle.wxml"),
+    "utf8"
+  );
+  assert.ok(wxml.includes('<view class="drawing-area" wx:if="{{handwritingReady}}">'));
+  assert.ok(wxml.includes("class=\"answer-controls {{!handwritingReady ? 'keyboard-only' : ''}}\""));
+  assert.ok(wxml.includes('<view class="keypad-toolbar" wx:if="{{!handwritingReady}}">'));
+
+  let hwInitCalls = 0;
+  let hwDestroyCalls = 0;
+  const scheduled = [];
+  const loader = createSandboxLoader({
+    setTimeout(fn, ms) {
+      const id = scheduled.length + 1;
+      scheduled.push({ fn, ms, cleared: false });
+      return id;
+    },
+    clearTimeout() {},
+    setInterval() { return 1; },
+    clearInterval() {},
+    moduleMocks: {
+      "pages/battle/utils/inference.js": {
+        initInference(_p, onReady) {
+          onReady();
+        },
+        destroyInference() {}
+      },
+      "pages/battle/utils/handwriting.js": {
+        init() { hwInitCalls += 1; },
+        destroy() { hwDestroyCalls += 1; },
+        syncSize() {},
+        clearCanvas() {},
+        setCaptureTimeout() {}
+      },
+      "pages/battle/utils/scratchpad.js": { init() {}, destroy() {} }
+    }
+  });
+
+  loader.loadModule("utils/battle-logic.js");
+  loader.loadModule("pages/battle/battle.js");
+  const pageDef = loader.getRegisteredPage();
+
+  // Case 1: Model unavailable -> verifyCachedModel returns null
+  loader.appInstance.globalData = {
+    modelReadyForSession: false,
+    practiceBundle: {
+      mode: "practice",
+      sessionId: "s-nok",
+      modeId: 1,
+      modeName: "快速加减",
+      questions: [{ questionIndex: 1, prompt: "2 + 3 = {BANK}", answerSpec: { format: "INTEGER", allowedChars: "0123456789", maxLength: 4 } }]
+    }
+  };
+  loader.appInstance.storage = {
+    getUserProfile: () => ({ userId: "101", username: "Tester" }),
+    getScratchpadBtnPos: () => null
+  };
+  loader.appInstance.modelManager = { verifyCachedModel: async () => null };
+
+  const fallbackPage = {
+    ...pageDef,
+    data: JSON.parse(JSON.stringify(pageDef.data)),
+    setData(patch) { Object.assign(this.data, patch); }
+  };
+  fallbackPage.onLoad({ mode: "practice" });
+  await new Promise((r) => setImmediate(r));
+  assert.equal(fallbackPage.data.handwritingReady, false);
+  assert.equal(hwInitCalls, 0, "handwriting canvas must NOT initialize when model is unavailable");
+  fallbackPage.onUnload();
+
+  // Case 2: Model verified -> initInference succeeds -> handwritingReady becomes true & canvas initializes
+  loader.appInstance.globalData.modelReadyForSession = true;
+  loader.appInstance.globalData.practiceBundle = {
+    mode: "practice",
+    sessionId: "s-ok",
+    modeId: 1,
+    modeName: "快速加减",
+    questions: [{ questionIndex: 1, prompt: "2 + 3 = {BANK}", answerSpec: { format: "INTEGER", allowedChars: "0123456789", maxLength: 4 } }]
+  };
+  loader.appInstance.modelManager = { verifyCachedModel: async () => "wxfile://ok.onnx" };
+
+  const readyPage = {
+    ...pageDef,
+    data: JSON.parse(JSON.stringify(pageDef.data)),
+    setData(patch) { Object.assign(this.data, patch); }
+  };
+  readyPage.onLoad({ mode: "practice" });
+  await new Promise((r) => setImmediate(r));
+  assert.equal(readyPage.data.handwritingReady, true);
+  scheduled.filter((t) => !t.cleared && t.ms === 60).forEach((t) => t.fn());
+  assert.equal(hwInitCalls, 1, "handwriting canvas should initialize once model is ready");
+  readyPage.onUnload();
+  assert.ok(hwDestroyCalls >= 1);
+});

@@ -196,16 +196,19 @@ Page({
                 console.log("端侧推理会话就绪");
                 if (!this._unloaded) {
                   this.setData({ handwritingReady: true });
-                  this.syncHandwritingCanvas();
+                  this.registerTimeout(() => this.initHandwritingCanvas(), 60);
                 }
               },
               (err) => {
                 console.error("推理会话初始化失败:", err);
                 if (!this._unloaded) {
+                  this._handwritingInited = false;
                   this.setData({ handwritingReady: false });
-                  this.syncHandwritingCanvas();
+                  if (typeof handwritingModule.destroy === "function") {
+                    handwritingModule.destroy();
+                  }
                 }
-                wx.showToast({ title: "模型加载失败，可使用底部按键辅助作答", icon: "none" });
+                wx.showToast({ title: "模型加载失败，已切换为键盘作答", icon: "none" });
               }
             );
           } catch (err) {
@@ -219,10 +222,7 @@ Page({
       console.warn("未检测到已校验的手写模型元数据，仅启用按键作答降级模式");
     }
 
-    handwritingModule.init({
-      onDraw: (isDrawing) => this.setData({ drawn: isDrawing }),
-      onImageCaptured: (imageData) => this.handleCapturedHandwriting(imageData)
-    });
+    this._handwritingInited = false;
     scratchpadModule.init();
 
     if (isPractice) {
@@ -232,12 +232,25 @@ Page({
     }
   },
 
+  initHandwritingCanvas() {
+    if (this._unloaded || !this.data.handwritingReady || this._handwritingInited) return;
+    if (typeof handwritingModule.init === "function") {
+      this._handwritingInited = true;
+      handwritingModule.init({
+        onDraw: (isDrawing) => this.setData({ drawn: isDrawing }),
+        onImageCaptured: (imageData) => this.handleCapturedHandwriting(imageData)
+      });
+    }
+    this.syncHandwritingCanvas();
+  },
+
   onReady() {
     this.syncHandwritingCanvas();
   },
 
   onUnload() {
     this._unloaded = true;
+    this._handwritingInited = false;
     staleGuard.invalidate();
     this.clearAllTimers();
     handwritingModule.destroy();
@@ -1248,9 +1261,9 @@ Page({
   // ---------------- Exit / Canvas / Scratchpad UI ----------------
 
   syncHandwritingCanvas() {
-    if (typeof handwritingModule.syncSize !== "function") return;
+    if (!this.data.handwritingReady || typeof handwritingModule.syncSize !== "function") return;
     const run = () => {
-      if (!this._unloaded) handwritingModule.syncSize();
+      if (!this._unloaded && this.data.handwritingReady) handwritingModule.syncSize();
     };
     if (typeof wx !== "undefined" && typeof wx.nextTick === "function") {
       wx.nextTick(run);
