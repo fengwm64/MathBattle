@@ -71,6 +71,19 @@ public class GameController {
         ));
     }
 
+    @Operation(summary = "单题实时判题（零信任：响应绝不包含 correctAnswer，允许错误重试）")
+    @PostMapping("/practice/answer")
+    public ApiResponse<GameAndErrorbookDtos.PracticeSingleAnswerResponse> judgePracticeAnswer(
+            @RequestAttribute(SecurityAuthInterceptor.ATTR_USER_ID) long userId,
+            @Valid @RequestBody GameAndErrorbookDtos.PracticeSingleAnswerRequest req) {
+        var result = practiceUseCase.judgePracticeAnswer(userId, req.sessionId(), req.questionIndex(), req.answer());
+        return ApiResponse.ok(new GameAndErrorbookDtos.PracticeSingleAnswerResponse(
+                result.questionIndex(),
+                result.correct(),
+                result.reason()
+        ));
+    }
+
     @Operation(summary = "提交个人练习/错题练习答卷并由服务端权威批改与入错题本")
     @PostMapping("/practice/check")
     public ApiResponse<GameAndErrorbookDtos.PracticeCheckResponse> checkPractice(

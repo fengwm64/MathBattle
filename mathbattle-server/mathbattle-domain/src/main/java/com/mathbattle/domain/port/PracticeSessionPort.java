@@ -30,5 +30,7 @@ public interface PracticeSessionPort {
 
     void save(PracticeSession session);
 
+    Optional<PracticeSession> find(String sessionId, long userId);
+
     Optional<PracticeSession> findAndDelete(String sessionId, long userId);
 }

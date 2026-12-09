@@ -196,6 +196,13 @@ function startPractice(modeId, count = 5, capabilities = config.capabilities) {
   return request(`/api/v1/game/practice/start${buildQuery({ modeId, count, capabilities: capParam })}`);
 }
 
+function judgePracticeAnswer(sessionId, questionIndex, answer) {
+  return request("/api/v1/game/practice/answer", {
+    method: "POST",
+    data: { sessionId, questionIndex, answer }
+  });
+}
+
 function checkPractice(sessionId, answers) {
   return request("/api/v1/game/practice/check", {
     method: "POST",
@@ -255,6 +262,7 @@ module.exports = {
   getHistory,
   getCategories,
   startPractice,
+  judgePracticeAnswer,
   checkPractice,
   getLeaderboard,
   getActiveBattle,

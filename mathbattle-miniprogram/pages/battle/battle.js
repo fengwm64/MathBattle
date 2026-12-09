@@ -34,6 +34,7 @@ Page({
     userAnswer: "",
     drawn: false,
     answerStatus: "",
+    feedbackBanner: "",
     isShaking: false,
     submitting: false,
     cooldownSec: 0,
@@ -232,6 +233,8 @@ Page({
       }
     });
     this._unsubs = [];
+    this._holdingCorrectAnim = false;
+    this._deferredNextQuestion = null;
   },
 
   // ---------------- Practice / Errorbook Mode ----------------
@@ -252,6 +255,7 @@ Page({
     this._practiceQuestions = bundle.questions;
     this._practiceIdx = 0;
     this._practiceAnswers = [];
+    this._practiceFirstAttempts = new Set();
 
     this.setData({
       sessionId: bundle.sessionId || "",
@@ -445,10 +449,16 @@ Page({
       if (snap.currentQuestion) {
         const cur = this.data.currentQuestion;
         if (!cur || cur.questionIndex !== snap.currentQuestion.questionIndex) {
-          this.applyActiveQuestion(battleId, snap.currentQuestion);
+          if (this._holdingCorrectAnim) {
+            this._deferredNextQuestion = { battleId, question: snap.currentQuestion };
+          } else {
+            this.applyActiveQuestion(battleId, snap.currentQuestion);
+          }
         }
       }
     } else if (snap.phase === "SETTLING") {
+      this._holdingCorrectAnim = false;
+      this._deferredNextQuestion = null;
       this.onRoomSettling();
     }
     this.updateClockDisplay();
@@ -494,6 +504,8 @@ Page({
     const allowedStr = q.answerSpec && q.answerSpec.allowedChars ? q.answerSpec.allowedChars : "0123456789";
     const keypadChars = Array.from(allowedStr);
 
+    this._holdingCorrectAnim = false;
+    this._deferredNextQuestion = null;
     this._questionShownAtMs = Date.now();
     this.setData({
       currentQuestionIndex: q.questionIndex,
@@ -504,6 +516,7 @@ Page({
       keypadChars,
       userAnswer: "",
       answerStatus: "",
+      feedbackBanner: "",
       isShaking: false,
       submitting: false
     });
@@ -513,7 +526,14 @@ Page({
 
   handleCapturedHandwriting(imageData) {
     const q = this.data.currentQuestion;
-    if (!q || this.data.roomPhase !== "PLAYING" || this.data.isGameFinished || this.data.submitting) {
+    if (
+      !q ||
+      this.data.roomPhase !== "PLAYING" ||
+      this.data.isGameFinished ||
+      this.data.submitting ||
+      this.data.answerStatus === "wrong" ||
+      this.data.answerStatus === "correct"
+    ) {
       return;
     }
     if (this.data.cooldownSec > 0) {
@@ -558,7 +578,16 @@ Page({
   onKeypadChar(e) {
     const ch = e.currentTarget.dataset.ch;
     const q = this.data.currentQuestion;
-    if (!q || !ch || this.data.roomPhase !== "PLAYING" || this.data.submitting) return;
+    if (
+      !q ||
+      !ch ||
+      this.data.roomPhase !== "PLAYING" ||
+      this.data.submitting ||
+      this.data.answerStatus === "wrong" ||
+      this.data.answerStatus === "correct"
+    ) {
+      return;
+    }
     if (this.data.inferenceMode === "SINGLE_CHAR") {
       this.setData({ userAnswer: ch });
       this.submitAnswerValue(ch);
@@ -588,7 +617,15 @@ Page({
   submitAnswerValue(rawAnswer) {
     const ans = String(rawAnswer || "").trim();
     const q = this.data.currentQuestion;
-    if (!q || !ans || this.data.submitting || this.data.roomPhase !== "PLAYING" || this.data.isGameFinished) {
+    if (
+      !q ||
+      !ans ||
+      this.data.submitting ||
+      this.data.roomPhase !== "PLAYING" ||
+      this.data.isGameFinished ||
+      this.data.answerStatus === "wrong" ||
+      this.data.answerStatus === "correct"
+    ) {
       return;
     }
     if (this.data.cooldownSec > 0) {
@@ -622,6 +659,59 @@ Page({
     }
   },
 
+  triggerVibrate(type) {
+    if (typeof wx !== "undefined" && typeof wx.vibrateShort === "function") {
+      try {
+        wx.vibrateShort({ type });
+      } catch (e) {
+        // Ignore on unsupported runtimes
+      }
+    }
+  },
+
+  triggerWrongFeedback(resetCombo = false) {
+    handwritingModule.clearCanvas();
+    this.playAudio("wrong");
+    this.triggerVibrate("medium");
+    const nextData = {
+      answerStatus: "wrong",
+      isShaking: true,
+      feedbackBanner: "回答错误，请再试一次"
+    };
+    if (resetCombo) {
+      nextData.comboCount = 0;
+    }
+    this.setData(nextData);
+
+    const wrongQIdx = this.data.currentQuestionIndex;
+    this.registerTimeout(() => {
+      if (this._unloaded || this.data.isGameFinished || this.data.currentQuestionIndex !== wrongQIdx) return;
+      this.setData({
+        answerStatus: "",
+        isShaking: false,
+        userAnswer: "",
+        feedbackBanner: ""
+      });
+    }, 700);
+  },
+
+  triggerCorrectFeedback(onAfterAnim) {
+    handwritingModule.clearCanvas();
+    this.playAudio("correct");
+    this.triggerVibrate("light");
+    this.setData({
+      answerStatus: "correct",
+      isShaking: false,
+      feedbackBanner: "回答正确！"
+    });
+    this.registerTimeout(() => {
+      if (this._unloaded || this.data.isGameFinished) return;
+      if (typeof onAfterAnim === "function") {
+        onAfterAnim();
+      }
+    }, 350);
+  },
+
   handleAnswerAck(ack) {
     if (!ack) return;
     if (this._pendingSubmitActionId && ack.actionId && ack.actionId !== this._pendingSubmitActionId) {
@@ -653,47 +743,66 @@ Page({
     }
 
     if (ack.correct) {
-      this.playAudio("correct");
+      this._holdingCorrectAnim = true;
       this.setData({
-        answerStatus: "correct",
         comboCount: ack.newCombo || 0,
         "player.score": ack.newScore
       });
-    } else {
-      this.playAudio("wrong");
-      this.setData({
-        answerStatus: "wrong",
-        isShaking: true,
-        comboCount: 0
+      this.triggerCorrectFeedback(() => {
+        this._holdingCorrectAnim = false;
+        if (this._deferredNextQuestion && !this.data.isGameFinished && this.data.roomPhase === "PLAYING") {
+          const next = this._deferredNextQuestion;
+          this._deferredNextQuestion = null;
+          this.applyActiveQuestion(next.battleId, next.question);
+        }
       });
-      const wrongQIdx = this.data.currentQuestionIndex;
-      this.registerTimeout(() => {
-        if (this.data.isGameFinished || this.data.currentQuestionIndex !== wrongQIdx) return;
-        this.setData({
-          answerStatus: "",
-          isShaking: false,
-          userAnswer: ""
-        });
-      }, 650);
+    } else {
+      this.triggerWrongFeedback(true);
     }
   },
 
-  handlePracticeSubmit(q, ans) {
-    const elapsedMs = Math.max(0, Date.now() - this._questionShownAtMs);
-    this._practiceAnswers.push({
-      questionIndex: q.questionIndex,
-      answer: ans,
-      responseTimeMs: elapsedMs
-    });
+  async handlePracticeSubmit(q, ans) {
+    if (this.data.submitting || this.data.isGameFinished) return;
+    const app = getApp();
+    const qIdx = q.questionIndex;
 
-    const nextIdx = this._practiceIdx + 1;
-    if (nextIdx < this._practiceQuestions.length) {
-      this._practiceIdx = nextIdx;
-      this.applyActiveQuestion(this.data.sessionId, this._practiceQuestions[nextIdx]);
-      return;
+    if (!this._practiceFirstAttempts) {
+      this._practiceFirstAttempts = new Set();
+    }
+    if (!this._practiceFirstAttempts.has(qIdx)) {
+      this._practiceFirstAttempts.add(qIdx);
+      const elapsedMs = Math.max(0, Date.now() - this._questionShownAtMs);
+      this._practiceAnswers.push({
+        questionIndex: qIdx,
+        answer: ans,
+        responseTimeMs: elapsedMs
+      });
     }
 
-    this.finishPracticeCheck();
+    this.setData({ submitting: true });
+    try {
+      const res = await app.api.judgePracticeAnswer(this.data.sessionId, qIdx, ans);
+      if (this._unloaded || this.data.isGameFinished) return;
+      this.setData({ submitting: false });
+
+      if (!res || !res.correct) {
+        this.triggerWrongFeedback(false);
+        return;
+      }
+
+      this.triggerCorrectFeedback(() => {
+        const nextIdx = this._practiceIdx + 1;
+        if (nextIdx < this._practiceQuestions.length) {
+          this._practiceIdx = nextIdx;
+          this.applyActiveQuestion(this.data.sessionId, this._practiceQuestions[nextIdx]);
+        } else {
+          this.finishPracticeCheck();
+        }
+      });
+    } catch (err) {
+      this.setData({ submitting: false });
+      wx.showToast({ title: (err && err.message) || "判题失败，请重试", icon: "none" });
+    }
   },
 
   async finishPracticeCheck() {

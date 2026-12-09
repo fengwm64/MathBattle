@@ -32,6 +32,24 @@ public class RedisPracticeSessionAdapter implements PracticeSessionPort {
     }
 
     @Override
+    public Optional<PracticeSession> find(String sessionId, long userId) {
+        String key = KEY_PREFIX + sessionId;
+        String json = redis.opsForValue().get(key);
+        if (json == null || json.isBlank()) {
+            return Optional.empty();
+        }
+        try {
+            PracticeSession session = objectMapper.readValue(json, PracticeSession.class);
+            if (session.userId() != userId) {
+                return Optional.empty();
+            }
+            return Optional.of(session);
+        } catch (Exception e) {
+            throw new IllegalStateException("Failed to deserialize practice session", e);
+        }
+    }
+
+    @Override
     public Optional<PracticeSession> findAndDelete(String sessionId, long userId) {
         String key = KEY_PREFIX + sessionId;
         String json = redis.opsForValue().get(key);

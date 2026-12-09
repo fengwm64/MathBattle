@@ -85,6 +85,20 @@ public final class GameAndErrorbookDtos {
     ) {
     }
 
+    public record PracticeSingleAnswerRequest(
+            @NotBlank String sessionId,
+            int questionIndex,
+            @NotNull String answer
+    ) {
+    }
+
+    public record PracticeSingleAnswerResponse(
+            int questionIndex,
+            boolean correct,
+            String reason
+    ) {
+    }
+
     public record PracticeAnswerItem(
             int questionIndex,
             String answer,

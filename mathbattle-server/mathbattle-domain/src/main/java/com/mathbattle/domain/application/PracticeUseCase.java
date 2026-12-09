@@ -46,6 +46,13 @@ public final class PracticeUseCase {
     public record AnswerSubmission(int questionIndex, String answer, Integer responseTimeMs) {
     }
 
+    public record PracticeAnswerResult(
+            int questionIndex,
+            boolean correct,
+            String reason
+    ) {
+    }
+
     public record QuestionCheckDetail(
             int questionIndex,
             boolean correct,
@@ -101,6 +108,25 @@ public final class PracticeUseCase {
         ));
 
         return new StartedPractice(sessionId, mode, questions);
+    }
+
+    /**
+     * Authoritative per-question judgment during live practice (never leaks correctAnswer).
+     */
+    public PracticeAnswerResult judgePracticeAnswer(long userId, String sessionId, int questionIndex, String rawAnswer) {
+        if (sessionId == null || sessionId.isBlank()) {
+            throw new DomainException(ErrorCode.BAD_REQUEST, "sessionId 不能为空");
+        }
+        PracticeSessionPort.PracticeSession session = sessionPort.find(sessionId.trim(), userId)
+                .orElseThrow(() -> new DomainException(ErrorCode.NOT_FOUND, "练习会话不存在、已过期或已提交"));
+        PracticeSessionPort.StoredQuestion target = session.questions().stream()
+                .filter(q -> q.questionIndex() == questionIndex)
+                .findFirst()
+                .orElseThrow(() -> new DomainException(ErrorCode.BAD_REQUEST, "题目序号无效: " + questionIndex));
+
+        String trimmed = rawAnswer == null ? "" : rawAnswer.trim();
+        AnswerJudge.JudgmentResult judge = AnswerJudge.judge(target.answerSpec(), target.correctAnswer(), trimmed);
+        return new PracticeAnswerResult(questionIndex, judge.correct(), judge.reason());
     }
 
     public PracticeCheckResult checkPractice(long userId, String sessionId, List<AnswerSubmission> answers) {

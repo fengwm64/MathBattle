@@ -286,12 +286,26 @@
   padding: 16px 16px 14px;
   background: #ffffff;
   border-radius: 20px;
+  border: 2px solid transparent;
   box-shadow: 0 12px 28px rgba(2, 6, 23, 0.24);
   display: flex;
   flex-direction: column;
   align-items: center;
   flex-shrink: 0;
   box-sizing: border-box;
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.question-area.card-wrong {
+  border-color: #ef4444;
+  background: #fff5f5;
+  box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.28), 0 12px 28px rgba(2, 6, 23, 0.24);
+}
+
+.question-area.card-correct {
+  border-color: #10b981;
+  background: #f0fdf4;
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.26), 0 12px 28px rgba(2, 6, 23, 0.24);
 }
 
 .study-tip-bar {
@@ -373,20 +387,27 @@
   color: #b91c1c;
 }
 
+@keyframes badgePop {
+  0% { transform: scale(0.3) rotate(-25deg); opacity: 0; }
+  65% { transform: scale(1.22) rotate(6deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
 .status-badge {
   position: absolute;
   top: -8px;
   right: -8px;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   color: #ffffff;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 800;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.2);
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.24);
+  animation: badgePop 0.26s ease-out forwards;
 }
 
 .status-badge.success {
@@ -399,14 +420,33 @@
 
 @keyframes shakeQuestion {
   0%, 100% { transform: translateX(0); }
-  20% { transform: translateX(-8px); }
-  40% { transform: translateX(8px); }
-  60% { transform: translateX(-5px); }
-  80% { transform: translateX(5px); }
+  15% { transform: translateX(-11px) rotate(-1.5deg); }
+  30% { transform: translateX(11px) rotate(1.5deg); }
+  45% { transform: translateX(-9px) rotate(-1deg); }
+  60% { transform: translateX(9px) rotate(1deg); }
+  75% { transform: translateX(-4px); }
 }
 
 .shake {
-  animation: shakeQuestion 0.45s ease;
+  animation: shakeQuestion 0.55s ease;
+}
+
+.feedback-banner {
+  margin-top: 6px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.feedback-banner.wrong {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.feedback-banner.correct {
+  background: #dcfce7;
+  color: #047857;
 }
 
 .input-hint-bar {

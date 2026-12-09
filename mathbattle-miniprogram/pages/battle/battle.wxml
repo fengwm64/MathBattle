@@ -81,7 +81,9 @@
   </view>
 
   <!-- 题目展示卡片 -->
-  <view class="question-area" wx:if="{{roomPhase === 'PLAYING'}}">
+  <view
+    class="question-area {{answerStatus === 'wrong' ? 'card-wrong' : (answerStatus === 'correct' ? 'card-correct' : '')}}"
+    wx:if="{{roomPhase === 'PLAYING'}}">
     <view class="study-tip-bar" wx:if="{{studyTip}}">{{studyTip}}</view>
     <view class="question-container">
       <view class="question current-question {{isShaking ? 'shake' : ''}}">
@@ -93,6 +95,7 @@
         </view>
         <text class="question-seg">{{questionAfterBank}}</text>
       </view>
+      <view class="feedback-banner {{answerStatus}}" wx:if="{{feedbackBanner}}">{{feedbackBanner}}</view>
       <view class="input-hint-bar" wx:if="{{currentQuestion && currentQuestion.answerSpec}}">
         <text wx:if="{{inferenceMode === 'SINGLE_CHAR'}}">手写单字符自动识别提交，或点下方快捷按键</text>
         <text wx:elif="{{inferenceMode === 'DECIMAL_KEYPAD'}}">支持小数输入，写完识别后点击提交</text>

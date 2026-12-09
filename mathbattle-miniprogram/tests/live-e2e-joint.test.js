@@ -407,6 +407,14 @@ test("Joint FE<->BE 4: Practice zero-leakage + all-modes errorbook (modeId=0) + 
     const q1Correct = solvePromptDeterministically(started.questions[0].prompt);
     const q2Correct = solvePromptDeterministically(started.questions[1].prompt);
     const wrongForQ2 = q2Correct === ">" ? "<" : ">";
+
+    // Per-question authoritative judge allows retry on wrong without leaking correctAnswer
+    const wrongJudge = await ctx.api.judgePracticeAnswer(started.sessionId, started.questions[1].questionIndex, wrongForQ2);
+    assert.equal(wrongJudge.correct, false);
+    assert.equal("correctAnswer" in wrongJudge, false, "Per-question judge must not expose correctAnswer");
+    const rightJudge = await ctx.api.judgePracticeAnswer(started.sessionId, started.questions[1].questionIndex, q2Correct);
+    assert.equal(rightJudge.correct, true);
+
     const check1 = await ctx.api.checkPractice(started.sessionId, [
       { questionIndex: started.questions[0].questionIndex, answer: q1Correct, responseTimeMs: 400 },
       { questionIndex: started.questions[1].questionIndex, answer: wrongForQ2, responseTimeMs: 500 }
