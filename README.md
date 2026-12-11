@@ -29,8 +29,11 @@ MathBattle/
 ├── Dockerfile                              # 多阶段构建（Maven JDK 21 编译 -> Temurin 21 JRE Alpine 非 root 运行）
 ├── .dockerignore
 ├── .env.example                            # 环境变量模板（MySQL / Redis / Kafka / RustFS / JWT / WeChat）
-├── mathbattle-server/                      # Java 21 多模块 Maven 工程
-└── mathbattle-miniprogram/                 # 微信小程序重构端源码及自动化测试套件
+├── mathbattle-server/                      # Java 21 多模块 Maven 工程（domain / protocol / infra / ws-gateway / app）
+├── mathbattle-miniprogram/                 # 微信小程序重构端源码及自动化测试套件
+├── mathbattle-bots/                        # Node.js AI 陪练机器人（常驻 5 名对手，走真实 WS 协议）
+├── mathbattle-loadtest/                    # 零外部依赖的端到端模拟用户压测与混沌探针套件
+└── branding/                               # 小程序品牌头像与视觉资产
 ```
 
 ---
@@ -42,7 +45,7 @@ MathBattle/
 | 验证维度 | 实测指标 |
 | :--- | :--- |
 | **后端测试（`RUN_LIVE_TESTS=true mvn test`）** | **35 / 35 通过**（含 MySQL / Redis / Kafka / RustFS / WS 强制交错 A–D） |
-| **前端门禁（`node --test`）** | 离线回归与静态审计 **17 / 17 通过**；直连 Live FE↔BE 联合 E2E **6 / 6 通过** |
+| **前端门禁（`node --test`）** | 离线回归与静态审计 **37 / 37 通过**（43 项用例，6 项 Live E2E 按开关跳过）；直连 Live FE↔BE 联合 E2E **6 / 6 通过** |
 | **领域引擎纯 CPU 吞吐** | 33 模式出题门禁 **595,249 q/s**（0 答案长度泄漏）；`AnswerJudge` **4,050,683 ops/s**；`BattleRoomFsm` **72,631 局/s**；`Glicko2Calculator` **3,895,351 updates/s** |
 | **实时 REST / WS 并发压测** | 32 虚拟线程 `/game/categories` 达 **9,776.5 req/s**（P50 `2.60 ms`），16,000 次练习发题 **0** 答案泄漏；**5,000** WS 长连接 + **10,000** 心跳 **100%** 成功；**50** 并发排位赛 + **20** 并发断线重连 `100%` 收敛 |
 | **前端推理预处理优化** | `1,000 × 280×280` 预处理耗时由 `358.81 ms` 降至 **`98.26 ms`**（**3.65×** 加速，零热路径日志垃圾），细竖画 `'1'` 与减号 `'-'` 召回率达 **100%** |
@@ -86,7 +89,7 @@ java -Xms512m -Xmx1g -jar mathbattle-app/target/mathbattle-app-1.0.0-SNAPSHOT.ja
 ### 4.3 小程序端测试与微信开发者工具联调
 
 ```bash
-# 运行前端离线单元测试与静态/回归门禁（17 项通过）
+# 运行前端离线单元测试与静态/回归门禁（37 项通过，6 项 Live E2E 默认跳过）
 node --test mathbattle-miniprogram/tests/*.test.js
 
 # 启动后端且设置 AUTH_DEV_MOCK_ENABLED=true HTTP_PORT=8080 WS_PORT=8081 后运行 Live FE<->BE E2E（6/6）
